@@ -2,12 +2,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Flame } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BookCover } from "@/components/BookCover";
 import { Figure, FigureRow } from "@/components/Figure";
 import { ProgressRule } from "@/components/ProgressRule";
 import Last7Chart from "./components/Last7Chart";
 import { useDashboardData } from "./hooks/useDashboardData";
 import { useAuth } from "@/auth/auth-context";
+import { usePrefetch } from "@/lib/prefetch";
 
 function todayLabel() {
   const s = new Intl.DateTimeFormat("es", {
@@ -21,6 +23,7 @@ function todayLabel() {
 export default function Dashboard() {
   const { data, goal, todayDone, goalPct } = useDashboardData();
   const { user } = useAuth();
+  usePrefetch("reader", "flashcards");
 
   const firstName = (data?.profile?.displayName || user?.email || "").split(
     /[\s@]/,
@@ -36,6 +39,37 @@ export default function Dashboard() {
   const [current, ...others] = data?.books ?? [];
   const currentPct = Math.round((current?.progress || 0) * 100);
   const remaining = Math.max(0, goal - todayDone);
+
+  // Mientras llegan los datos, un esqueleto con la forma real de la página.
+  // Antes se pintaba ya el estado vacío ("Aún no has abierto ningún libro",
+  // ceros) y luego saltaba al contenido: un parpadeo engañoso.
+  if (!data) {
+    return (
+      <div
+        aria-busy="true"
+        className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-6 sm:py-10"
+      >
+        <PageHeader
+          eyebrow={todayLabel()}
+          title={firstName ? `${greeting}, ${firstName}` : greeting}
+        />
+        <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
+          <div>
+            <Skeleton className="h-3 w-28" />
+            <div className="mt-4 flex gap-5 sm:gap-7">
+              <Skeleton className="aspect-[2/3] w-28 shrink-0 rounded-[3px] sm:w-36" />
+              <div className="flex-1 space-y-3 pt-1">
+                <Skeleton className="h-8 w-4/5" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            </div>
+          </div>
+          <Skeleton className="h-64 rounded-lg" />
+        </div>
+        <Skeleton className="h-24 rounded-none" />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-6 sm:py-10">
@@ -57,7 +91,30 @@ export default function Dashboard() {
 
       {/* ── Sigue leyendo + Hoy ─────────────────────────────────────────── */}
       <div className="rise grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
-        <section aria-labelledby="dash-reading">
+        <section
+          aria-labelledby="dash-reading"
+          className={
+            current
+              ? "card-elevated relative isolate overflow-hidden rounded-lg p-5 sm:p-7"
+              : undefined
+          }
+        >
+          {/* Ambiente del libro: su propia portada, muy difuminada, tiñe el
+              bloque con sus colores (como la carátula tras un reproductor). */}
+          {current?.coverPath && (
+            <>
+              <img
+                src={current.coverPath}
+                alt=""
+                aria-hidden
+                className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-150 object-cover opacity-25 blur-3xl saturate-150 dark:opacity-30"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-card via-card/80 to-card/40"
+              />
+            </>
+          )}
           <p id="dash-reading" className="eyebrow">
             {current ? "Sigue leyendo" : "Tu biblioteca"}
           </p>

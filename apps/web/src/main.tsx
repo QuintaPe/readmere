@@ -17,91 +17,81 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 
-// Import layouts and routes
+// Layouts que forman el "esqueleto" de la app: se cargan de inicio.
 import RootLayout from "./layouts/RootLayout";
 import { ErrorBoundary } from "./layouts/components/ErrorBoundary";
-import NotFoundRoute from "./routes/not-found/index";
 import ProtectedRoute from "./routes/_authenticated/route";
-import IndexRoute from "./routes/index/index";
-import AuthRoute from "./routes/auth/index";
-import AuthCallback from "./routes/auth/callback/index";
-import DashboardRoute from "./routes/_authenticated/dashboard/index";
-import AjustesRoute from "./routes/_authenticated/ajustes/index";
-import EstadisticasRoute from "./routes/_authenticated/estadisticas/index";
-import FlashcardsRoute from "./routes/_authenticated/flashcards/index";
-import LectorIndexRoute from "./routes/_authenticated/lector/index";
-import LectorBookRoute from "./routes/_authenticated/lector/$bookId/index";
-import MazosIndexRoute from "./routes/_authenticated/mazos/index";
-import MazosDeckRoute from "./routes/_authenticated/mazos/$deckId/index";
-import VocabularioRoute from "./routes/_authenticated/vocabulario/index";
-import AdminLayout from "./routes/_admin/route";
-import AdminIndexPage from "./routes/_admin/index";
-import AdminUsersPage from "./routes/_admin/users/index";
-import AdminBooksPage from "./routes/_admin/books/index";
-import AdminDecksPage from "./routes/_admin/decks/index";
-import AdminWordsPage from "./routes/_admin/words/index";
-import AdminUserDetailPage from "./routes/_admin/users/$id/index";
+import { AppLoader } from "./components/AppLoader";
+
+// Cada pantalla es un fragmento aparte que se descarga al visitarla: el
+// lector (epub.js) y el admin (recharts) ya no pesan en la primera carga,
+// que es lo que más se nota en el móvil. La PWA los precachea igualmente.
+type PageModule = { default: React.ComponentType };
+const page = (load: () => Promise<PageModule>) => async () => ({
+  Component: (await load()).default,
+});
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <RootLayout />,
     errorElement: <ErrorBoundary />,
+    // Mientras llega el primer fragmento de la página inicial
+    hydrateFallbackElement: <AppLoader />,
     children: [
-      {
-        index: true,
-        element: <IndexRoute />,
-      },
-      {
-        path: "auth",
-        element: <AuthRoute />,
-      },
+      { index: true, lazy: page(() => import("./routes/index/index")) },
+      { path: "auth", lazy: page(() => import("./routes/auth/index")) },
       {
         path: "auth/callback",
-        element: <AuthCallback />,
+        lazy: page(() => import("./routes/auth/callback/index")),
       },
-      {
-        path: "*",
-        element: <NotFoundRoute />,
-      },
+      { path: "*", lazy: page(() => import("./routes/not-found/index")) },
       {
         element: <ProtectedRoute />,
         children: [
           {
             path: "dashboard",
-            element: <DashboardRoute />,
+            lazy: page(() => import("./routes/_authenticated/dashboard/index")),
           },
           {
             path: "ajustes",
-            element: <AjustesRoute />,
+            lazy: page(() => import("./routes/_authenticated/ajustes/index")),
           },
           {
             path: "estadisticas",
-            element: <EstadisticasRoute />,
+            lazy: page(
+              () => import("./routes/_authenticated/estadisticas/index"),
+            ),
           },
           {
             path: "flashcards",
-            element: <FlashcardsRoute />,
+            lazy: page(() => import("./routes/_authenticated/flashcards/index")),
           },
           {
             path: "lector",
-            element: <LectorIndexRoute />,
+            lazy: page(() => import("./routes/_authenticated/lector/index")),
           },
           {
             path: "lector/:bookId",
-            element: <LectorBookRoute />,
+            lazy: page(
+              () => import("./routes/_authenticated/lector/$bookId/index"),
+            ),
           },
           {
             path: "mazos",
-            element: <MazosIndexRoute />,
+            lazy: page(() => import("./routes/_authenticated/mazos/index")),
           },
           {
             path: "mazos/:deckId",
-            element: <MazosDeckRoute />,
+            lazy: page(
+              () => import("./routes/_authenticated/mazos/$deckId/index"),
+            ),
           },
           {
             path: "vocabulario",
-            element: <VocabularioRoute />,
+            lazy: page(
+              () => import("./routes/_authenticated/vocabulario/index"),
+            ),
           },
         ],
       },
@@ -109,14 +99,18 @@ const router = createBrowserRouter([
   },
   {
     path: "/admin",
-    element: <AdminLayout />,
+    lazy: page(() => import("./routes/_admin/route")),
+    hydrateFallbackElement: <AppLoader />,
     children: [
-      { index: true, element: <AdminIndexPage /> },
-      { path: "users", element: <AdminUsersPage /> },
-      { path: "users/:id", element: <AdminUserDetailPage /> },
-      { path: "books", element: <AdminBooksPage /> },
-      { path: "decks", element: <AdminDecksPage /> },
-      { path: "words", element: <AdminWordsPage /> },
+      { index: true, lazy: page(() => import("./routes/_admin/index")) },
+      { path: "users", lazy: page(() => import("./routes/_admin/users/index")) },
+      {
+        path: "users/:id",
+        lazy: page(() => import("./routes/_admin/users/$id/index")),
+      },
+      { path: "books", lazy: page(() => import("./routes/_admin/books/index")) },
+      { path: "decks", lazy: page(() => import("./routes/_admin/decks/index")) },
+      { path: "words", lazy: page(() => import("./routes/_admin/words/index")) },
     ],
   },
 ]);

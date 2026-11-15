@@ -158,67 +158,78 @@ export default function FlashCard({
 
   return (
     // Una ficha de papel: esquina con el nivel, palabra grande en Fraunces y
-    // la respuesta bajo un filete, como el reverso escrito a mano.
-    <div
-      role={canFlip ? "button" : undefined}
-      tabIndex={canFlip ? 0 : undefined}
-      aria-label={canFlip ? "Mostrar respuesta" : undefined}
-      className={`card-elevated relative mt-6 flex min-h-[340px] flex-col items-center justify-center rounded-lg px-6 py-12 text-center outline-none sm:px-12 ${
-        canFlip
-          ? "cursor-pointer focus-visible:ring-2 focus-visible:ring-ring"
-          : ""
-      }`}
-      onClick={() => canFlip && onReveal()}
-    >
-      <div className="absolute left-5 top-4 flex items-center gap-2 text-[11px] text-muted-foreground figures">
-        <span
-          aria-hidden
-          className="h-2 w-2 rounded-full"
-          style={{ background: color }}
-        />
-        Nivel {lv} · {levelLabel}
-      </div>
-
-      {front}
-
-      {showAnswer ? (
-        <div
-          key={card.id}
-          className="popup-rise mt-8 w-full border-t border-border pt-7"
-        >
-          {back}
-        </div>
-      ) : mode === "typing" ? (
-        <div
-          className="mt-8 flex w-full max-w-xs items-center gap-2"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <input
-            ref={inputRef}
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") submitTyped();
-            }}
-            placeholder="Escribe la palabra…"
-            aria-label="Escribe la palabra"
-            className="h-11 flex-1 border-0 border-b-2 border-border bg-transparent px-2 text-center font-display text-xl outline-none transition-colors placeholder:font-sans placeholder:text-sm placeholder:text-muted-foreground focus:border-primary"
-            autoFocus
+    // la respuesta bajo un filete, como el reverso escrito a mano. Asoma por
+    // debajo el resto del taco de fichas.
+    <div className="relative mt-6 pb-3">
+      <div
+        aria-hidden
+        className="card-elevated absolute inset-x-6 bottom-0 top-3 rotate-[1.2deg] rounded-lg opacity-60"
+      />
+      <div
+        aria-hidden
+        className="card-elevated absolute inset-x-3 bottom-1.5 top-1.5 -rotate-[0.8deg] rounded-lg opacity-80"
+      />
+      <div
+        role={canFlip ? "button" : undefined}
+        tabIndex={canFlip ? 0 : undefined}
+        aria-label={canFlip ? "Mostrar respuesta" : undefined}
+        className={`card-elevated relative flex min-h-[340px] flex-col items-center justify-center rounded-lg px-6 py-12 text-center outline-none sm:px-12 ${
+          canFlip
+            ? "cursor-pointer focus-visible:ring-2 focus-visible:ring-ring"
+            : ""
+        }`}
+        onClick={() => canFlip && onReveal()}
+      >
+        <div className="absolute left-5 top-4 flex items-center gap-2 text-[11px] text-muted-foreground figures">
+          <span
+            aria-hidden
+            className="h-2 w-2 rounded-full"
+            style={{ background: color }}
           />
+        Nivel {lv} · {levelLabel}
         </div>
-      ) : (
-        <div className="mt-8 flex items-center gap-1 text-xs text-muted-foreground">
-          {/* En táctil no hay teclado: la tarjeta se voltea tocándola. */}
-          <span className="touch:hidden flex items-center gap-1">
+
+        {front}
+
+        {showAnswer ? (
+          <div
+            key={card.id}
+            className="popup-rise mt-8 w-full border-t border-border pt-7"
+          >
+            {back}
+          </div>
+        ) : mode === "typing" ? (
+          <div
+            className="mt-8 flex w-full max-w-xs items-center gap-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              ref={inputRef}
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") submitTyped();
+              }}
+              placeholder="Escribe la palabra…"
+              aria-label="Escribe la palabra"
+              className="h-11 flex-1 border-0 border-b-2 border-border bg-transparent px-2 text-center font-display text-xl outline-none transition-colors placeholder:font-sans placeholder:text-sm placeholder:text-muted-foreground focus:border-primary"
+              autoFocus
+            />
+          </div>
+        ) : (
+          <div className="mt-8 flex items-center gap-1 text-xs text-muted-foreground">
+            {/* En táctil no hay teclado: la tarjeta se voltea tocándola. */}
+            <span className="touch:hidden flex items-center gap-1">
             Pulsa{" "}
-            <kbd className="mx-1 rounded border border-border bg-muted px-1.5 py-0.5 text-xs">
+              <kbd className="mx-1 rounded border border-border bg-muted px-1.5 py-0.5 text-xs">
               espacio
-            </kbd>{" "}
+              </kbd>{" "}
             para ver
-          </span>
-          <span className="hidden touch:inline">Toca la tarjeta para ver</span>
-        </div>
-      )}
+            </span>
+            <span className="hidden touch:inline">Toca la tarjeta para ver</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

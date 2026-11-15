@@ -504,7 +504,7 @@ export default function Reader() {
 
   if (error) {
     return (
-      <div className="flex h-[calc(100dvh-3.5rem)] items-center justify-center">
+      <div className="flex h-[calc(100dvh-var(--app-header-h,3.5rem))] items-center justify-center">
         <div className="text-center space-y-4">
           <p className="text-lg text-muted-foreground">{error}</p>
           <Button asChild><Link to="/lector" viewTransition>Volver a la biblioteca</Link></Button>
@@ -523,8 +523,10 @@ export default function Reader() {
     <div
       className={
         fullscreen
-          ? "fixed inset-0 z-[100] flex flex-col overflow-hidden"
-          : "flex h-[calc(100dvh-3.5rem)] w-full flex-col overflow-hidden"
+          ? "fixed inset-0 z-[100] flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          : // Sin cabecera de la app (móvil) el lector toca el borde superior:
+            // respeta el notch / isla dinámica en la PWA instalada.
+            "flex h-[calc(100dvh-var(--app-header-h,3.5rem))] w-full flex-col overflow-hidden max-lg:pt-[env(safe-area-inset-top)] max-lg:pb-[env(safe-area-inset-bottom)]"
       }
       style={{ background: t.bg, color: t.text, maxWidth: fullscreen ? "100vw" : undefined }}
     >

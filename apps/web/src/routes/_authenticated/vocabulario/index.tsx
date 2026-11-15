@@ -378,6 +378,7 @@ export default function VocabularyPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="h-10 pl-9 touch:h-11"
+                aria-label="Buscar palabras"
                 placeholder="Buscar..."
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -484,7 +485,7 @@ export default function VocabularyPage() {
         onSaved={(updated) => setDetailWord(updated)}
       />
 
-      <div className="rise grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((w) => (
           <WordCard
             key={w.id}

@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "@/i18n";
-import { listWordsDue } from "@/modules/words";
+import { useDueCount, formatDue } from "@/hooks/useDueCount";
 import { clearSession } from "@/auth/auth-storage";
 import {
   LayoutDashboard,
@@ -54,20 +54,8 @@ export function AppSidebar() {
     if (isMobile) setOpenMobile(false);
   }, [pathname, isMobile, setOpenMobile]);
 
-  // Repasos vencidos, para el badge de Flashcards. Se refresca al cambiar de
-  // página (barato: la query usa el índice user_id+srs_due y suele traer poco).
-  const [dueCount, setDueCount] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    listWordsDue(0)
-      .then((w) => {
-        if (alive) setDueCount(w.length);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [pathname]);
+  // Repasos vencidos, para el badge de Flashcards.
+  const dueCount = useDueCount();
 
   function signOut() {
     clearSession();
@@ -109,7 +97,7 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                   {it.url === "/flashcards" && dueCount > 0 && (
                     <SidebarMenuBadge className="bg-highlight/20 text-foreground figures">
-                      {dueCount > 99 ? "99+" : dueCount}
+                      {formatDue(dueCount)}
                     </SidebarMenuBadge>
                   )}
                 </SidebarMenuItem>

@@ -57,7 +57,7 @@ export default function DecksPage() {
           y repasarlo con flashcards.
         </EmptyState>
       ) : (
-        <div className={`rise ${GRID}`}>
+        <div className={`stagger ${GRID}`}>
           {decks.map((d) => {
             const count = d.wordCount ?? 0;
             return (

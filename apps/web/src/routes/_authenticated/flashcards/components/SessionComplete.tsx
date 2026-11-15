@@ -32,6 +32,7 @@ export default function SessionComplete({
       <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
         <EmptyState
           variant="plain"
+          headingLevel="h1"
           title="Aún no hay tarjetas"
           actions={
             deckId ? (

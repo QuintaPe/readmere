@@ -83,6 +83,7 @@ export default function SettingsPage() {
             <Input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
+              aria-label={t("settings:name")}
               placeholder={t("settings:namePlaceholder")}
               className="h-8 text-sm"
             />
@@ -282,6 +283,7 @@ export default function SettingsPage() {
               type="password"
               value={aiApiKey}
               onChange={(e) => setAiApiKey(e.target.value)}
+              aria-label={t("settings:ai.apiKeyLabel", { provider: selectedProvider.label })}
               placeholder={selectedProvider.placeholder}
               className="text-sm"
             />

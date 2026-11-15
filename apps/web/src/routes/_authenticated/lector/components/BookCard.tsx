@@ -29,13 +29,21 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
         viewTransition
         state={{ coverPath: b.coverPath, title: b.title }}
         aria-label={`${pct > 0 ? "Continuar" : "Leer"} ${b.title}`}
-        className="block rounded-[3px] outline-none transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background active:translate-y-0"
+        className="relative block rounded-[3px] outline-none [perspective:900px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
+        {/* Sombra del libro sobre la balda: se abre al "sacarlo" */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-2.5 left-[8%] right-[4%] h-4 rounded-[50%] bg-black/25 blur-md transition-all duration-500 group-hover:left-[14%] group-hover:bg-black/15 dark:bg-black/60 dark:group-hover:bg-black/45"
+        />
+        {/* Al pasar el ratón, la portada gira sobre el lomo como al sacar
+            un libro de la estantería. */}
         <BookCover
           title={b.title}
           author={b.author}
           src={b.coverPath}
           transitionName={coverName}
+          className="origin-left motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:[transform:translateY(-4px)_rotateY(-16deg)] motion-safe:group-active:[transform:none]"
         />
       </Link>
 
