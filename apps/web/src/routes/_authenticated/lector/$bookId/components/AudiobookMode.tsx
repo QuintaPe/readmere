@@ -71,7 +71,8 @@ export default function AudiobookMode({
   const hasNext = idx < state.chapters.length - 1;
 
   const timerLabel = sleepTimerLabel(sleepTimer.timer);
-  const dim = `${t.text}55`;
+  // Tinta secundaria legible (antes al 33 %, sin contraste suficiente)
+  const dim = `${t.text}99`;
 
   // Esc sale del modo; espacio pausa/reanuda. En captura y cortando la
   // propagación para que el mapa de teclas del lector (Esc = salir de
@@ -192,7 +193,7 @@ export default function AudiobookMode({
           <p className="truncate" style={{ fontSize: "13px", color: dim }}>
             {chTitle || state.fileName}
             {hasChapters && (
-              <span style={{ color: `${t.text}35` }}>
+              <span style={{ color: `${t.text}99` }}>
                 {"  ·  "}{idx + 1} / {state.chapters.length}
               </span>
             )}
@@ -219,10 +220,10 @@ export default function AudiobookMode({
             onSeekRatio={(r) => controls.seek(chStart + r * chDur)}
             previewTime={(r) => fmt(r * chDur)}
           />
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: `${t.text}45`, fontVariantNumeric: "tabular-nums" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: `${t.text}99`, fontVariantNumeric: "tabular-nums" }}>
             <span>{fmt(chElapsed)}</span>
             {hasChapters && state.duration > 0 && (
-              <span style={{ color: `${t.text}30` }}>
+              <span style={{ color: `${t.text}80` }}>
                 total {fmt(state.currentTime)} / {fmt(state.duration)} · {Math.round(totalPct)}%
               </span>
             )}
@@ -322,7 +323,7 @@ export default function AudiobookMode({
             <div style={{ position: "relative" }}>
               {popup === "volume" && (
                 <PopupCard t={t}>
-                  <VolumeX size={12} style={{ color: `${t.text}40`, flexShrink: 0 }} />
+                  <VolumeX size={12} style={{ color: dim, flexShrink: 0 }} />
                   <input
                     type="range" min={0} max={1} step={0.02}
                     value={volume}
@@ -334,7 +335,7 @@ export default function AudiobookMode({
                       background: `linear-gradient(to right, ${t.link} ${volume * 100}%, ${t.text}20 ${volume * 100}%)`,
                     }}
                   />
-                  <Volume2 size={12} style={{ color: `${t.text}40`, flexShrink: 0 }} />
+                  <Volume2 size={12} style={{ color: dim, flexShrink: 0 }} />
                 </PopupCard>
               )}
               <PillBtn
@@ -352,7 +353,7 @@ export default function AudiobookMode({
           <div style={{ position: "relative" }}>
             {popup === "sleep" && (
               <PopupCard t={t} column>
-                <span style={{ fontSize: "10px", fontWeight: 600, color: `${t.text}40`, textTransform: "uppercase", letterSpacing: "0.06em", padding: "2px 4px" }}>
+                <span style={{ fontSize: "10px", fontWeight: 600, color: `${t.text}99`, textTransform: "uppercase", letterSpacing: "0.06em", padding: "2px 4px" }}>
                   Apagar en
                 </span>
                 {SLEEP_MINUTES.map((m) => (
@@ -436,7 +437,7 @@ function PillBtn({ t, active, onClick, title, children }: {
         fontSize: "12px", fontWeight: 500,
         padding: isTouchDevice ? "11px 16px" : "7px 13px",
         borderRadius: "99px",
-        color: active ? t.link : `${t.text}55`,
+        color: active ? t.link : `${t.text}b3`,
         background: active ? `${t.link}14` : `${t.text}08`,
         border: `1px solid ${active ? `${t.link}30` : `${t.text}10`}`,
       }}

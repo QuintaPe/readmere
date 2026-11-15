@@ -3,11 +3,17 @@ import { useAuth } from "@/auth/auth-context";
 import { listWords } from "@/modules/words";
 import { listBooks } from "@/modules/books";
 import { getProfile, getProfileStats } from "@/modules/profiles";
+import { localDayKey } from "../lib/dashboard-picks";
+import type { Word } from "@/types";
 
 type DashboardData = {
   profile: Awaited<ReturnType<typeof getProfile>> | null;
   dueCount: number;
   totalWords: number;
+  words: Word[];
+  /** Todos los libros (los `books` de abajo son solo los 3 más recientes). */
+  allBooks: Awaited<ReturnType<typeof listBooks>>;
+  totalBooks: number;
   last7: Awaited<ReturnType<typeof getProfileStats>>;
   todayReviews: number;
   todayAdded: number;
@@ -19,7 +25,9 @@ export function useDashboardData() {
   const [data, setData] = useState<DashboardData | undefined>();
 
   useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    // Día LOCAL, como lo guarda bumpStudyToday (con toISOString, entre la
+    // medianoche y la 1-2 h de España "hoy" mostraba la actividad de ayer).
+    const today = localDayKey();
     Promise.all([
       getProfile().catch(() => null),
       listWords().catch(() => []),
@@ -47,6 +55,9 @@ export function useDashboardData() {
         profile,
         dueCount,
         totalWords: words.length,
+        words,
+        allBooks: books,
+        totalBooks: books.length,
         last7,
         todayReviews: todaySession?.reviews ?? 0,
         todayAdded: todaySession?.wordsAdded ?? 0,

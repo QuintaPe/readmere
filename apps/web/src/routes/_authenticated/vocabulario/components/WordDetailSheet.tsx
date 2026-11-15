@@ -7,24 +7,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Volume2, Pencil, Check, Eye, EyeOff, Trash2, Bug } from "lucide-react";
 import { srsToLevel, levelColor, isLeech } from "@/lib/srs";
+import { srsDueLabel } from "../lib/due-label";
 import { speak } from "@/lib/speech";
 import { toast } from "sonner";
 import type { Word } from "@/types";
 
-function srsDueLabel(due: string): { label: string; urgent: boolean } {
-  const d = new Date(due);
-  const now = new Date();
-  const diff = Math.round(
-    (d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
-  );
-  if (diff <= 0) return { label: "Hoy", urgent: true };
-  if (diff === 1) return { label: "Mañana", urgent: false };
-  if (diff < 7) return { label: `${diff}d`, urgent: false };
-  return {
-    label: d.toLocaleDateString("es", { day: "numeric", month: "short" }),
-    urgent: false,
-  };
-}
 
 type EditDraft = Partial<
   Pick<

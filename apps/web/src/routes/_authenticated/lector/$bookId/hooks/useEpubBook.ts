@@ -4,6 +4,7 @@ import { fetchApi } from "@/lib/api";
 import { invalidateBooks } from "@/hooks/useCollections";
 import { bumpStudyToday } from "@/lib/streak";
 import { getEpubFromCache, saveEpubToCache } from "../lib/epub-cache";
+import { isForeignPosition, spineStep } from "../lib/position-sync";
 import { buildThemeObj, injectAppFonts, loadSettings } from "../lib/reader-theme";
 import type { Chapter } from "@/types/reader";
 
@@ -32,6 +33,27 @@ export interface EpubBookEvents {
   onRendered(): void;
   /** Tras cada relocated, con el índice del capítulo actual en el TOC plano. */
   onRelocated(chapterIdx: number): void;
+}
+
+/** Progreso que muestra el pie del lector. */
+export interface ReadingStats {
+  /** 0–1 del libro entero. */
+  bookProgress: number;
+  /** Minutos estimados para acabar el capítulo; null hasta tener datos. */
+  chapterMinutesLeft: number | null;
+}
+
+// Cada "location" de epub.js equivale a ~1600 caracteres (generate(1600)).
+const CHARS_PER_LOCATION = 1600;
+// Ritmo de lectura medio en un idioma que se está aprendiendo (~200
+// palabras/min ≈ 1100 caracteres/min). Solo para una estimación orientativa.
+const CHARS_PER_MINUTE = 1100;
+
+
+/** Otra sesión (otro dispositivo o pestaña) guardó una posición distinta. */
+export interface PositionConflict {
+  cfi: string;
+  progress: number;
 }
 
 interface UseEpubBookOptions {
@@ -66,6 +88,28 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
   const currentExcerptRef = useRef("");
 
   const saveProgressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ── Sincronización de la posición entre dispositivos ──────────────────
+  // `ownCfis` son las posiciones que esta sesión cargó o intentó guardar.
+  // Si al ir a guardar el servidor tiene una que NO está ahí, la escribió
+  // otra sesión (otro dispositivo o pestaña): en vez de pisarla (ganaba el
+  // último en escribir y se perdía la lectura del otro dispositivo)
+  // pausamos el guardado y preguntamos. Se compara la posición y no la hora
+  // porque cada dispositivo pone la hora con su propio reloj; y es un
+  // conjunto (no "la última") para no confundir con otra sesión un guardado
+  // nuestro que aún estaba en vuelo.
+  const syncRef = useRef({
+    ownCfis: new Set<string>(),
+    paused: false,
+    lastProgress: 0,
+    pending: null as null | { cfi: string; progress: number },
+  });
+  const [conflict, setConflict] = useState<PositionConflict | null>(null);
+  const [readingStats, setReadingStats] = useState<ReadingStats | null>(null);
+  const saveRef = useRef<(cfi: string, progress: number) => Promise<void>>(
+    async () => {},
+  );
+  const checkRemoteRef = useRef<() => Promise<void>>(async () => {});
   const lastPreloadedSpineIdx = useRef(-1);
 
   // Callbacks siempre frescos sin que el efecto de montaje dependa de ellos.
@@ -115,6 +159,68 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
         coverPath: book.coverPath ?? null,
       });
       bookLanguageRef.current = book.language || "en";
+      syncRef.current = {
+        ownCfis: new Set(book.currentCfi ? [book.currentCfi] : []),
+        paused: false,
+        lastProgress: Number(book.progress) || 0,
+        pending: null,
+      };
+
+      /** Lee la posición del servidor; si otra sesión la cambió, avisa. */
+      const detectConflict = async (localCfi: string): Promise<boolean> => {
+        const sync = syncRef.current;
+        let remote: { currentCfi?: string | null; progress?: number } | null;
+        try {
+          remote = await fetchApi(`/books/${bookId}`);
+        } catch {
+          return false; // sin red: no bloqueamos el guardado
+        }
+        const remoteCfi = remote?.currentCfi;
+        const remoteProgress = Number(remote?.progress) || 0;
+        const foreign = isForeignPosition({
+          remoteCfi,
+          remoteProgress,
+          ownCfis: sync.ownCfis,
+          localCfi,
+          localProgress: sync.lastProgress,
+        });
+        // Otra sesión en la misma página: se da por buena sin avisar.
+        if (!foreign && remoteCfi) sync.ownCfis.add(remoteCfi);
+        if (foreign && remoteCfi) {
+          sync.paused = true;
+          if (!cancelled) {
+            setConflict({ cfi: remoteCfi, progress: remoteProgress });
+          }
+          return true;
+        }
+        return false;
+      };
+
+      setReadingStats({
+        bookProgress: Number(book.progress) || 0,
+        chapterMinutesLeft: null,
+      });
+
+      checkRemoteRef.current = async () => {
+        const sync = syncRef.current;
+        if (sync.paused || cancelled) return;
+        await detectConflict(currentCfiRef.current);
+      };
+
+      saveRef.current = async (cfi: string, progress: number) => {
+        const sync = syncRef.current;
+        sync.pending = null;
+        if (sync.paused) return;
+        if (await detectConflict(cfi)) return;
+        sync.ownCfis.add(cfi);
+        await fetchApi(`/books/${bookId}`, {
+          method: "PUT",
+          body: JSON.stringify({ currentCfi: cfi, progress, lastOpenedAt: new Date().toISOString() }),
+        });
+        // La Biblioteca cachea la lista: refrescarla para que muestre el
+        // progreso y la fecha de apertura recién guardados.
+        invalidateBooks();
+      };
 
       let buf = await getEpubFromCache(bookId);
       if (!buf || buf.byteLength === 0) {
@@ -223,42 +329,74 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
       ro.observe(container);
       (rendition as Any)._ro = ro;
 
-      rendition.display(book.currentCfi || undefined);
-
       // epub.js sólo rellena `location.start.percentage` si el índice de
       // "locations" del libro está generado. Sin esto el porcentaje de
-      // progreso es siempre 0. Lo generamos en segundo plano (puede tardar en
-      // libros grandes) para no bloquear el render inicial. Al terminar,
-      // reguardamos el progreso del CFI actual ya con el porcentaje real.
-      // Solo cuando la generación TERMINA el porcentaje es fiable: mientras
-      // corre, `locations.length()` ya es > 0 pero con un índice a medias
-      // que da porcentajes falsos (a menudo 0).
+      // progreso es siempre 0. Solo cuando la generación TERMINA el
+      // porcentaje es fiable: mientras corre, `locations.length()` ya es > 0
+      // pero con un índice a medias que da porcentajes falsos (a menudo 0).
+      //
+      // Generarlo cuesta (~1 min en un libro de 1000 páginas), así que se
+      // guarda en el dispositivo: desde la segunda apertura el progreso y el
+      // tiempo del capítulo son correctos al instante. La clave incluye el
+      // tamaño del archivo para invalidarla si el EPUB cambia.
       let locationsReady = false;
-      // Último progreso conocido: el del servidor al abrir, y después el que
-      // vayamos calculando con las locations completas.
-      let lastProgress = Number(book.progress) || 0;
-      epubBook.locations
-        .generate(1600)
-        .then(() => {
-          if (cancelled) return;
-          locationsReady = true;
-          const cfi = currentCfiRef.current;
-          if (!cfi) return;
-          try {
-            const progress = epubBook.locations.percentageFromCfi(cfi) ?? lastProgress;
-            lastProgress = progress;
-            if (saveProgressTimer.current) clearTimeout(saveProgressTimer.current);
-            fetchApi(`/books/${bookId}`, {
-              method: "PUT",
-              body: JSON.stringify({ currentCfi: cfi, progress, lastOpenedAt: new Date().toISOString() }),
-            })
-              // La Biblioteca cachea la lista: refrescarla para que muestre
-              // el progreso y la fecha de apertura recién guardados.
-              .then(() => invalidateBooks())
-              .catch(() => { });
-          } catch { /* noop */ }
-        })
-        .catch(() => { });
+      const locationsKey = `epub-locations:v1:${bookId}:${buf.byteLength}:${CHARS_PER_LOCATION}`;
+      try {
+        const cached = localStorage.getItem(locationsKey);
+        if (cached) {
+          epubBook.locations.load(cached);
+          locationsReady = epubBook.locations.length() > 0;
+        }
+      } catch { /* caché corrupta o sin localStorage: se regenera */ }
+
+      /** Minutos para acabar el capítulo de `cfi`, con las locations listas. */
+      const chapterMinutesLeft = (cfi: string): number | null => {
+        try {
+          const locs: string[] = epubBook.locations._locations ?? [];
+          const step = spineStep(cfi);
+          if (!step || locs.length === 0) return null;
+          let i = epubBook.locations.locationFromCfi(cfi);
+          if (typeof i !== "number" || i < 0) return null;
+          let left = 0;
+          while (i + 1 < locs.length && spineStep(locs[i + 1]) === step) {
+            left++;
+            i++;
+          }
+          return Math.max(1, Math.round((left * CHARS_PER_LOCATION) / CHARS_PER_MINUTE));
+        } catch {
+          return null;
+        }
+      };
+
+      // Con las locations ya cargadas, el primer "relocated" usa el
+      // porcentaje real; por eso se muestra el libro después de cargarlas.
+      rendition.display(book.currentCfi || undefined);
+
+      // Sin caché: generarlas en segundo plano (no bloquea el render). Al
+      // terminar se guardan y se reguarda el progreso con el porcentaje real.
+      if (!locationsReady) {
+        epubBook.locations
+          .generate(CHARS_PER_LOCATION)
+          .then(() => {
+            if (cancelled) return;
+            locationsReady = true;
+            try {
+              localStorage.setItem(locationsKey, epubBook.locations.save());
+            } catch { /* sin espacio: se regenerará la próxima vez */ }
+            const cfi = currentCfiRef.current;
+            if (!cfi) return;
+            try {
+              const sync = syncRef.current;
+              const progress =
+                epubBook.locations.percentageFromCfi(cfi) ?? sync.lastProgress;
+              sync.lastProgress = progress;
+              setReadingStats({ bookProgress: progress, chapterMinutesLeft: chapterMinutesLeft(cfi) });
+              if (saveProgressTimer.current) clearTimeout(saveProgressTimer.current);
+              saveRef.current(cfi, progress).catch(() => { });
+            } catch { /* noop */ }
+          })
+          .catch(() => { });
+      }
 
       rendition.on("rendered", () => {
         const el = container.querySelector(".epub-container") as HTMLElement | null;
@@ -277,12 +415,14 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
         // valor nativo vale 0 y guardarlo borraba el progreso cuando se salía
         // del libro pronto (en libros grandes la generación tarda): se
         // conserva el último progreso conocido.
-        let progress = lastProgress;
+        const sync = syncRef.current;
+        let progress = sync.lastProgress;
         if (locationsReady) {
           try {
             progress = epubBook.locations.percentageFromCfi(cfi) ?? progress;
-            lastProgress = progress;
+            sync.lastProgress = progress;
           } catch { /* noop */ }
+          setReadingStats({ bookProgress: progress, chapterMinutesLeft: chapterMinutesLeft(cfi) });
         }
         try {
           const views = rendition.manager?.views?._views || [];
@@ -293,15 +433,11 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
           }
         } catch { /* noop */ }
         if (saveProgressTimer.current) clearTimeout(saveProgressTimer.current);
+        // Guardado con debounce; `pending` permite volcarlo al instante si se
+        // sale del lector o la app pasa a segundo plano antes de 1,5 s.
+        sync.pending = { cfi, progress };
         saveProgressTimer.current = setTimeout(() => {
-          fetchApi(`/books/${bookId}`, {
-            method: "PUT",
-            body: JSON.stringify({ currentCfi: cfi, progress, lastOpenedAt: new Date().toISOString() }),
-          })
-            // La Biblioteca cachea la lista: refrescarla para que muestre
-            // el progreso y la fecha de apertura recién guardados.
-            .then(() => invalidateBooks())
-            .catch(() => { });
+          saveRef.current(cfi, progress).catch(() => { });
         }, 1500);
 
         const idx = location?.start?.index ?? 0;
@@ -342,6 +478,10 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
     return () => {
       cancelled = true;
       if (saveProgressTimer.current) clearTimeout(saveProgressTimer.current);
+      // Al salir del libro, guardar ya la última posición (antes se perdía
+      // si se salía antes de que venciera el debounce).
+      const pending = syncRef.current.pending;
+      if (pending) saveRef.current(pending.cfi, pending.progress).catch(() => { });
       const minutes = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
       bumpStudyToday({ readingMinutes: minutes }).catch(() => { });
       const r = renditionRef.current as Any;
@@ -353,7 +493,52 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookId, userId]);
 
+  // Al volver a la pestaña/app: comprobar si otro dispositivo avanzó (para
+  // avisar ANTES de seguir leyendo aquí). Al irse a segundo plano (cambiar
+  // de app en el móvil, bloquear la pantalla): guardar ya la posición.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void checkRemoteRef.current();
+        return;
+      }
+      const pending = syncRef.current.pending;
+      if (pending) {
+        if (saveProgressTimer.current) clearTimeout(saveProgressTimer.current);
+        saveRef.current(pending.cfi, pending.progress).catch(() => { });
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  /**
+   * Resuelve un conflicto de posición:
+   * - "remote": ir a donde se quedó la otra sesión.
+   * - "local": quedarse aquí; esta posición pasa a ser la buena.
+   */
+  function resolveConflict(choice: "remote" | "local") {
+    const sync = syncRef.current;
+    const c = conflict;
+    if (!c) return;
+    setConflict(null);
+    // En ambos casos, la posición remota pasa a ser "conocida": ya no es
+    // un cambio inesperado.
+    sync.ownCfis.add(c.cfi);
+    sync.paused = false;
+    if (choice === "remote") {
+      sync.lastProgress = c.progress;
+      renditionRef.current?.display(c.cfi);
+    } else {
+      const cfi = currentCfiRef.current;
+      if (cfi) saveRef.current(cfi, sync.lastProgress).catch(() => { });
+    }
+  }
+
   return {
+    readingStats,
+    conflict,
+    resolveConflict,
     bookMeta,
     ready,
     error,

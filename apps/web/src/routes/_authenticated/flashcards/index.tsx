@@ -12,7 +12,10 @@ import {
 import SessionComplete from "./components/SessionComplete";
 import FlashCard from "./components/FlashCard";
 import RatingButtons from "./components/RatingButtons";
+import SwipeableCard from "./components/SwipeableCard";
+import type { SrsRating } from "@/lib/srs";
 import { ProgressRule } from "@/components/ProgressRule";
+import { useTranslation } from "@/i18n";
 
 const CHIP =
   "flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground figures";
@@ -30,6 +33,8 @@ export default function FlashcardsPage() {
     sessionDone,
     sessionAgain,
     sessionLevelUps,
+    sessionFailed,
+    reviewFailed,
     cramMode,
     lastAction,
     reviewCount,
@@ -42,6 +47,7 @@ export default function FlashcardsPage() {
     refetchSession,
     startCram,
   } = useFlashcardSession();
+  const { t } = useTranslation("study");
 
   const [mode, setMode] = useState<StudyMode>(() => {
     const saved = localStorage.getItem(STUDY_MODE_KEY);
@@ -80,8 +86,19 @@ export default function FlashcardsPage() {
         deckId={deckId}
         onRefetch={refetchSession}
         onCram={startCram}
+        failedWords={sessionFailed}
+        onReviewFailed={reviewFailed}
       />
     );
+  }
+
+  // Valorar con respuesta háptica (donde exista: Android; iOS la ignora):
+  // un toque corto al acertar, uno doble al fallar.
+  function rateWithFeedback(rating: SrsRating) {
+    try {
+      navigator.vibrate?.(rating === 0 ? [28, 40, 28] : 14);
+    } catch { /* noop */ }
+    void rate(rating);
   }
 
   const progress = idx / cards.length;
@@ -170,12 +187,19 @@ export default function FlashcardsPage() {
         ))}
       </div>
 
-      <FlashCard
-        card={card}
-        showAnswer={showAnswer}
-        onReveal={() => setShowAnswer(true)}
-        mode={mode}
-      />
+      <SwipeableCard
+        enabled={showAnswer && !alreadyReviewedToday}
+        onSwipe={(dir) => rateWithFeedback(dir === "right" ? 2 : 0)}
+      >
+        <div className={showAnswer ? "card-flip" : "card-deal"}>
+          <FlashCard
+            card={card}
+            showAnswer={showAnswer}
+            onReveal={() => setShowAnswer(true)}
+            mode={mode}
+          />
+        </div>
+      </SwipeableCard>
 
       {!showAnswer ? (
         <Button
@@ -195,7 +219,12 @@ export default function FlashcardsPage() {
           Siguiente <ChevronRight className="h-4 w-4" />
         </Button>
       ) : (
-        <RatingButtons card={card} onRate={rate} />
+        <>
+          <RatingButtons card={card} onRate={rateWithFeedback} />
+          <p className="mt-3 hidden text-center text-xs text-muted-foreground touch:block">
+            {t("swipeHint")}
+          </p>
+        </>
       )}
     </div>
   );

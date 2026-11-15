@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { createWordsBatch, updateWord, deleteWord } from "@/modules/words";
 import { addWordToDeck } from "@/modules/decks";
@@ -12,17 +12,17 @@ import { useUndoableDelete } from "@/hooks/useUndoableDelete";
 import { useEnrichWords } from "./hooks/useEnrichWords";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
+import { useTranslation, Trans } from "@/i18n";
 import { EmptyState } from "@/components/EmptyState";
 import { Input } from "@/components/ui/input";
 import {
   Plus,
   Download,
   Upload,
-  Layers,
   BookOpen,
   Search,
-  Sparkles,
-  Loader2,
+  LayoutGrid,
+  List as ListIcon,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
@@ -42,21 +42,26 @@ import {
 } from "@/components/ui/select";
 import { srsToLevel, isLeech, levelColor } from "@/lib/srs";
 import WordCard from "./components/WordCard";
+import WordRow from "./components/WordRow";
+import SelectionBar from "./components/SelectionBar";
 import WordDetailSheet from "./components/WordDetailSheet";
 import AddWordDialog from "./components/AddWordDialog";
 import type { Word } from "@/types";
 
 // Filtros por nivel; el punto usa la tinta del tramo (misma rampa que las fichas).
 const LEVEL_FILTERS = [
-  { key: "all", label: "Todas", dot: null },
-  { key: "1-3", label: "Nivel 1–3", dot: levelColor(2) },
-  { key: "4-6", label: "Nivel 4–6", dot: levelColor(5) },
-  { key: "7-9", label: "Nivel 7–9", dot: levelColor(8) },
-  { key: "10", label: "Nivel 10", dot: levelColor(10) },
-  { key: "leech", label: "Difíciles", dot: "var(--warning)" },
+  { key: "all", label: "all", dot: null },
+  { key: "1-3", label: "l13", dot: levelColor(2) },
+  { key: "4-6", label: "l46", dot: levelColor(5) },
+  { key: "7-9", label: "l79", dot: levelColor(8) },
+  { key: "10", label: "l10", dot: levelColor(10) },
+  { key: "leech", label: "leech", dot: "var(--warning)" },
 ] as const;
 
+const VIEW_KEY = "vocab-view";
+
 export default function VocabularyPage() {
+  const { t } = useTranslation("study");
   // ?q= permite llegar con la búsqueda ya puesta (p. ej. desde la búsqueda global)
   const [searchParams] = useSearchParams();
   const [q, setQ] = useState(() => searchParams.get("q") ?? "");
@@ -76,12 +81,26 @@ export default function VocabularyPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [deckOpen, setDeckOpen] = useState(false);
   const [detailWord, setDetailWord] = useState<Word | null>(null);
+  // Fichas o lista compacta; se recuerda en este dispositivo
+  const [view, setView] = useState<"cards" | "list">(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "cards";
+    } catch {
+      return "cards";
+    }
+  });
+  function changeView(v: "cards" | "list") {
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch { /* noop */ }
+  }
   const fileRef = useRef<HTMLInputElement>(null);
 
   const { pendingDelete, queueDelete } = useUndoableDelete({
     onDelete: deleteWord,
     onDeleted: invalidateWords,
-    label: "Palabra eliminada",
+    label: t("vocab.deleted"),
   });
   const { enriching, enrichWords } = useEnrichWords();
 
@@ -93,6 +112,16 @@ export default function VocabularyPage() {
     [rawDecks],
   );
   const invalidate = invalidateWords;
+
+  // ?word=<id> abre directamente la ficha de esa palabra (p. ej. desde el
+  // resumen de una sesión de flashcards). Una vez por id, cuando ya hay datos.
+  const urlWordId = searchParams.get("word");
+  const [openedUrlWord, setOpenedUrlWord] = useState<string | null>(null);
+  if (urlWordId && urlWordId !== openedUrlWord && words.length > 0) {
+    setOpenedUrlWord(urlWordId);
+    const w = words.find((x) => x.id === urlWordId);
+    if (w) setDetailWord(w);
+  }
 
   const sourceBooks = useMemo(() => {
     const ids = new Set<string>(
@@ -200,6 +229,8 @@ export default function VocabularyPage() {
     });
   }
 
+  const clearSelection = useCallback(() => setSelected(new Set()), []);
+
   async function enrichSelected() {
     const ok = await enrichWords(words.filter((w) => selected.has(w.id)));
     if (ok) {
@@ -225,66 +256,18 @@ export default function VocabularyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div
+      className={`mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 ${
+        selected.size > 0 ? "pb-28" : ""
+      }`}
+    >
       <PageHeader
-        eyebrow={`${words.length} ${words.length === 1 ? "palabra" : "palabras"}${
-          selected.size > 0 ? ` · ${selected.size} seleccionadas` : ""
+        eyebrow={`${t("vocab.count", { count: words.length })}${
+          selected.size > 0 ? t("vocab.selectedSuffix", { count: selected.size }) : ""
         }`}
-        title="Vocabulario"
+        title={t("vocab.title")}
         actions={
           <>
-            {selected.size > 0 && (
-              <Button
-                variant="secondary"
-                size="sm"
-                className="gap-2"
-                disabled={enriching}
-                onClick={enrichSelected}
-                title="Rellena con IA los campos vacíos (fonética, ejemplo, sinónimos...) de las palabras seleccionadas"
-              >
-                {enriching ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="h-4 w-4" />
-                )}
-              Completar con IA
-              </Button>
-            )}
-            {selected.size > 0 && (
-              <Dialog open={deckOpen} onOpenChange={setDeckOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="secondary" size="sm" className="gap-2">
-                    <Layers className="h-4 w-4" /> A mazo ({selected.size})
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Añadir a mazo</DialogTitle>
-                  </DialogHeader>
-                  {decks.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                    Aún no tienes mazos.
-                    </p>
-                  ) : (
-                    <div className="space-y-1">
-                      {decks.map((d) => (
-                        <button
-                          key={d.id}
-                          onClick={() => addSelectedToDeck(d.id)}
-                          className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left hover:bg-accent"
-                        >
-                          <div
-                            className="h-4 w-4 rounded-full"
-                            style={{ background: d.color }}
-                          />
-                          <span className="text-sm">{d.name}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </DialogContent>
-              </Dialog>
-            )}
             <input
               ref={fileRef}
               type="file"
@@ -302,7 +285,7 @@ export default function VocabularyPage() {
               onClick={() => fileRef.current?.click()}
               className="gap-2"
             >
-              <Upload className="h-4 w-4" /> Importar
+              <Upload className="h-4 w-4" /> {t("vocab.import")}
             </Button>
             <Button
               variant="outline"
@@ -323,7 +306,7 @@ export default function VocabularyPage() {
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" className="gap-2">
-                  <Plus className="h-4 w-4" /> Añadir
+                  <Plus className="h-4 w-4" /> {t("vocab.add")}
                 </Button>
               </DialogTrigger>
               <AddWordDialog
@@ -342,7 +325,7 @@ export default function VocabularyPage() {
         <>
           <div
             role="group"
-            aria-label="Filtrar por nivel"
+            aria-label={t("vocab.filterLevel")}
             className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
           >
             {LEVEL_FILTERS.map(({ key, label, dot }) => {
@@ -366,7 +349,7 @@ export default function VocabularyPage() {
                       style={{ background: dot }}
                     />
                   )}
-                  {label}
+                  {t(`vocab.filters.${label}`)}
                   <span className="opacity-60 figures">{count}</span>
                 </button>
               );
@@ -378,8 +361,8 @@ export default function VocabularyPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="h-10 pl-9 touch:h-11"
-                aria-label="Buscar palabras"
-                placeholder="Buscar..."
+                aria-label={t("study:vocab.searchLabel")}
+                placeholder={t("vocab.searchPlaceholder")}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
@@ -388,10 +371,10 @@ export default function VocabularyPage() {
               {languages.length > 1 && (
                 <Select value={langFilter} onValueChange={setLangFilter}>
                   <SelectTrigger className="h-10 w-full touch:h-11 sm:w-32">
-                    <SelectValue placeholder="Idioma" />
+                    <SelectValue placeholder={t("vocab.language")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
+                    <SelectItem value="all">{t("vocab.allLanguages")}</SelectItem>
                     {languages.map((l) => (
                       <SelectItem key={l} value={l}>
                         {l.toUpperCase()}
@@ -403,10 +386,10 @@ export default function VocabularyPage() {
               {sourceBooks.length > 0 && (
                 <Select value={bookFilter} onValueChange={setBookFilter}>
                   <SelectTrigger className="h-10 w-full touch:h-11 sm:w-44">
-                    <SelectValue placeholder="Libro" />
+                    <SelectValue placeholder={t("vocab.book")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos los libros</SelectItem>
+                    <SelectItem value="all">{t("vocab.allBooks")}</SelectItem>
                     {sourceBooks.map((b) => (
                       <SelectItem key={b.id} value={b.id}>
                         {b.title}
@@ -423,11 +406,39 @@ export default function VocabularyPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="recent">Más recientes</SelectItem>
-                  <SelectItem value="due">Próximo repaso</SelectItem>
-                  <SelectItem value="alpha">Alfabético</SelectItem>
+                  <SelectItem value="recent">{t("vocab.sort.recent")}</SelectItem>
+                  <SelectItem value="due">{t("vocab.sort.due")}</SelectItem>
+                  <SelectItem value="alpha">{t("vocab.sort.alpha")}</SelectItem>
                 </SelectContent>
               </Select>
+              {/* Fichas o lista compacta */}
+              <div
+                role="group"
+                aria-label={t("study:vocab.view")}
+                className="flex shrink-0 rounded-md border border-input bg-card p-0.5"
+              >
+                {(
+                  [
+                    { v: "cards", label: t("study:vocab.cards"), Icon: LayoutGrid },
+                    { v: "list", label: t("study:vocab.list"), Icon: ListIcon },
+                  ] as const
+                ).map(({ v, label, Icon }) => (
+                  <button
+                    key={v}
+                    onClick={() => changeView(v)}
+                    aria-pressed={view === v}
+                    aria-label={t("study:vocab.viewOf", { name: label.toLowerCase() })}
+                    title={label}
+                    className={`grid h-9 w-9 place-items-center rounded-[5px] transition-colors touch:h-10 touch:w-10 ${
+                      view === v
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </>
@@ -443,7 +454,7 @@ export default function VocabularyPage() {
 
       {!loading && filtered.length === 0 && words.length === 0 && (
         <EmptyState
-          title="Aún no hay palabras"
+          title={t("vocab.emptyTitle")}
           actions={
             <>
               <Link
@@ -451,30 +462,68 @@ export default function VocabularyPage() {
                 viewTransition
                 className={buttonVariants({ className: "gap-2" })}
               >
-                <BookOpen className="h-4 w-4" /> Ir a la biblioteca
+                <BookOpen className="h-4 w-4" /> {t("vocab.goLibrary")}
               </Link>
               <Button
                 variant="outline"
                 onClick={() => setOpen(true)}
                 className="gap-2"
               >
-                <Plus className="h-4 w-4" /> Añadir a mano
+                <Plus className="h-4 w-4" /> {t("vocab.addManually")}
               </Button>
             </>
           }
         >
-          La forma natural de llenar esto: abre un libro y{" "}
-          <strong className="font-medium text-foreground">
-            toca cualquier palabra
-          </strong>{" "}
-          que no conozcas. Se traduce y se guarda aquí sola.
+          <Trans
+            t={t}
+            i18nKey="vocab.emptyBody"
+            components={{ b: <strong className="font-medium text-foreground" /> }}
+          />
         </EmptyState>
       )}
 
       {!loading && filtered.length === 0 && words.length > 0 && (
-        <EmptyState variant="plain" title="Sin coincidencias">
-          Ninguna palabra coincide con los filtros.
+        <EmptyState variant="plain" title={t("vocab.noMatchesTitle")}>
+          {t("vocab.noMatchesBody")}
         </EmptyState>
+      )}
+
+      <Dialog open={deckOpen} onOpenChange={setDeckOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t("vocab.toDeckTitle", { count: selected.size })}
+            </DialogTitle>
+          </DialogHeader>
+          {decks.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("vocab.noDecks")}</p>
+          ) : (
+            <div className="space-y-1">
+              {decks.map((d) => (
+                <button
+                  key={d.id}
+                  onClick={() => addSelectedToDeck(d.id)}
+                  className="flex w-full items-center gap-3 rounded-md p-2.5 text-left hover:bg-accent touch:p-3.5"
+                >
+                  <span className="h-4 w-4 rounded-full" style={{ background: d.color }} />
+                  <span className="text-sm">{d.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {selected.size > 0 && (
+        <SelectionBar
+          count={selected.size}
+          visibleCount={filtered.length}
+          enriching={enriching}
+          onEnrich={enrichSelected}
+          onAddToDeck={() => setDeckOpen(true)}
+          onSelectAll={() => setSelected(new Set(filtered.map((w) => w.id)))}
+          onClear={clearSelection}
+        />
       )}
 
       <WordDetailSheet
@@ -485,19 +534,35 @@ export default function VocabularyPage() {
         onSaved={(updated) => setDetailWord(updated)}
       />
 
-      <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((w) => (
-          <WordCard
-            key={w.id}
-            word={w}
-            isSelected={selected.has(w.id)}
-            onToggleSelect={() => toggleSel(w.id)}
-            onOpenDetail={() => setDetailWord(w)}
-            onToggleIgnore={() => toggleIgnore(w.id, w.status)}
-            onDelete={() => handleDeleteWord(w.id)}
-          />
-        ))}
-      </div>
+      {view === "list" ? (
+        filtered.length > 0 && (
+          <ul className="rise divide-y divide-border border-y border-border">
+            {filtered.map((w) => (
+              <WordRow
+                key={w.id}
+                word={w}
+                isSelected={selected.has(w.id)}
+                onToggleSelect={() => toggleSel(w.id)}
+                onOpenDetail={() => setDetailWord(w)}
+              />
+            ))}
+          </ul>
+        )
+      ) : (
+        <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((w) => (
+            <WordCard
+              key={w.id}
+              word={w}
+              isSelected={selected.has(w.id)}
+              onToggleSelect={() => toggleSel(w.id)}
+              onOpenDetail={() => setDetailWord(w)}
+              onToggleIgnore={() => toggleIgnore(w.id, w.status)}
+              onDelete={() => handleDeleteWord(w.id)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

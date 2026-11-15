@@ -21,6 +21,7 @@ import type {
   ReaderThemeColors,
 } from "@/types/reader";
 import ReaderPanel from "./ReaderPanel";
+import { useTranslation } from "@/i18n";
 
 interface SettingsPanelProps {
   theme: ReaderThemeColors;
@@ -39,10 +40,11 @@ export default function SettingsPanel({
   onApply,
   onSetSettings,
 }: SettingsPanelProps) {
+  const { t: tr } = useTranslation("reader");
   return (
     <ReaderPanel
       theme={t}
-      title="Ajustes de lectura"
+      title={tr("settings")}
       onClose={onClose}
     >
       <div className="flex-1 space-y-6 overflow-y-auto p-4">

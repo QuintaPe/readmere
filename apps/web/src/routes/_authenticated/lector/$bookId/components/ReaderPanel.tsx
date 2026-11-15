@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import type { ReaderThemeColors } from "@/types/reader";
+import { useTranslation } from "@/i18n";
 
 interface ReaderPanelProps {
   theme: ReaderThemeColors;
@@ -27,6 +28,7 @@ export default function ReaderPanel({
   onClose,
   children,
 }: ReaderPanelProps) {
+  const { t: tr } = useTranslation("reader");
   return (
     <aside
       aria-label={title}
@@ -54,7 +56,7 @@ export default function ReaderPanel({
         </div>
         <button
           onClick={onClose}
-          aria-label={`Cerrar ${title.toLowerCase()}`}
+          aria-label={tr("panelClose", { title: title.toLowerCase() })}
           className="tap-target -mr-2 grid place-items-center rounded-md transition-colors hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]"
         >
           <X className="h-4 w-4" />

@@ -1,0 +1,43 @@
+{
+  "back": "Volver a la biblioteca",
+  "library": "Biblioteca",
+  "prevChapter": "Capítulo anterior",
+  "nextChapter": "Capítulo siguiente",
+  "chapters": "Capítulos",
+  "chaptersNow": "Capítulos. Ahora: {{chapter}}",
+  "loading": "Cargando…",
+  "search": "Buscar en el libro",
+  "bookmarks": "Marcadores",
+  "bookmarksCount": "Marcadores ({{count}})",
+  "settings": "Ajustes de lectura",
+  "fullscreen": "Pantalla completa",
+  "exitFullscreen": "Salir de pantalla completa",
+  "more": "Más opciones",
+  "footer": {
+    "lessThanMin": "Menos de 1 min para acabar el capítulo",
+    "minutes": "≈ {{count}} min para acabar el capítulo",
+    "percentLabel": "Has leído el {{count}} % del libro"
+  },
+  "conflict": {
+    "title": "Has seguido leyendo en otro dispositivo",
+    "bodyPct": "Allí vas por el {{count}} %. ¿Continúas desde ahí o te quedas en esta página?",
+    "body": "¿Continúas desde donde lo dejaste allí o te quedas en esta página?",
+    "goThere": "Ir allí",
+    "stay": "Quedarme aquí"
+  },
+  "lookup": {
+    "dialog": "Traducción de {{term}}",
+    "listen": "Escuchar la pronunciación de {{term}}",
+    "listenShort": "Escuchar pronunciación",
+    "close": "Cerrar",
+    "translating": "Traduciendo",
+    "lemma": "forma base:",
+    "save": "Guardar en vocabulario",
+    "saved": "Ya en vocabulario",
+    "addBookmark": "Añadir marcador",
+    "noteless": "Marcador sin nota",
+    "missingAi": "Para traducir palabras necesitas una clave de IA (Groq o Gemini, <b>ambas gratuitas</b>). Se configura una sola vez y se guarda solo en tu navegador.",
+    "setupAi": "Configurar IA en Ajustes"
+  },
+  "panelClose": "Cerrar {{title}}"
+}

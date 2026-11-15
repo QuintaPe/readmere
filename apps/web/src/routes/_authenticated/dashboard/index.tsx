@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Flame } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -6,13 +7,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BookCover } from "@/components/BookCover";
 import { Figure, FigureRow } from "@/components/Figure";
 import { ProgressRule } from "@/components/ProgressRule";
-import Last7Chart from "./components/Last7Chart";
+import WeekStreak from "./components/WeekStreak";
+import WordOfTheDay from "./components/WordOfTheDay";
+import WelcomeGuide from "./components/WelcomeGuide";
+import { shouldShowGuide } from "./lib/onboarding";
+import { pickWordOfDay } from "./lib/dashboard-picks";
 import { useDashboardData } from "./hooks/useDashboardData";
 import { useAuth } from "@/auth/auth-context";
 import { usePrefetch } from "@/lib/prefetch";
+import { useTranslation } from "@/i18n";
 
-function todayLabel() {
-  const s = new Intl.DateTimeFormat("es", {
+function todayLabel(language: string) {
+  const s = new Intl.DateTimeFormat(language, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -23,6 +29,7 @@ function todayLabel() {
 export default function Dashboard() {
   const { data, goal, todayDone, goalPct } = useDashboardData();
   const { user } = useAuth();
+  const { t, i18n } = useTranslation("dashboard");
   usePrefetch("reader", "flashcards");
 
   const firstName = (data?.profile?.displayName || user?.email || "").split(
@@ -30,8 +37,10 @@ export default function Dashboard() {
   )[0];
 
   const hour = new Date().getHours();
-  const greeting =
-    hour < 13 ? "Buenos días" : hour < 20 ? "Buenas tardes" : "Buenas noches";
+  const greeting = t(
+    hour < 13 ? "greeting.morning" : hour < 20 ? "greeting.afternoon" : "greeting.evening",
+  );
+  const title = firstName ? t("greeting.withName", { greeting, name: firstName }) : greeting;
 
   const streak = data?.profile?.streakCurrent ?? 0;
   const longest = data?.profile?.streakLongest ?? 0;
@@ -39,6 +48,12 @@ export default function Dashboard() {
   const [current, ...others] = data?.books ?? [];
   const currentPct = Math.round((current?.progress || 0) * 100);
   const remaining = Math.max(0, goal - todayDone);
+
+  const [guideHidden, setGuideHidden] = useState(false);
+  const wordOfDay = useMemo(() => pickWordOfDay(data?.words ?? []), [data?.words]);
+  const wordBook = wordOfDay?.sourceBookId
+    ? data?.allBooks.find((b) => b.id === wordOfDay.sourceBookId)?.title
+    : null;
 
   // Mientras llegan los datos, un esqueleto con la forma real de la página.
   // Antes se pintaba ya el estado vacío ("Aún no has abierto ningún libro",
@@ -50,8 +65,8 @@ export default function Dashboard() {
         className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-6 sm:py-10"
       >
         <PageHeader
-          eyebrow={todayLabel()}
-          title={firstName ? `${greeting}, ${firstName}` : greeting}
+          eyebrow={todayLabel(i18n.language)}
+          title={title}
         />
         <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
           <div>
@@ -74,8 +89,8 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow={todayLabel()}
-        title={firstName ? `${greeting}, ${firstName}` : greeting}
+        eyebrow={todayLabel(i18n.language)}
+        title={title}
         actions={
           streak > 0 ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -83,11 +98,20 @@ export default function Dashboard() {
               <span className="font-display text-xl font-medium text-foreground figures">
                 {streak}
               </span>
-              {streak === 1 ? "día seguido" : "días seguidos"}
+              {t("streak", { count: streak })}
             </p>
           ) : undefined
         }
       />
+
+      {!guideHidden && shouldShowGuide(data.words.length) && (
+        <WelcomeGuide
+          books={data.allBooks}
+          nativeLanguage={data.profile?.nativeLanguage ?? "es"}
+          targetLanguage={data.profile?.targetLanguage ?? "en"}
+          onDismiss={() => setGuideHidden(true)}
+        />
+      )}
 
       {/* ── Sigue leyendo + Hoy ─────────────────────────────────────────── */}
       <div className="rise grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
@@ -116,7 +140,7 @@ export default function Dashboard() {
             </>
           )}
           <p id="dash-reading" className="eyebrow">
-            {current ? "Sigue leyendo" : "Tu biblioteca"}
+            {current ? t("reading.continue") : t("reading.library")}
           </p>
           {current ? (
             <div className="mt-4 flex gap-5 sm:gap-7">
@@ -139,7 +163,7 @@ export default function Dashboard() {
                   {current.title}
                 </h2>
                 <p className="mt-1.5 truncate text-sm text-muted-foreground">
-                  {current.author || "Sin autor"}
+                  {current.author || t("common:noAuthor")}
                 </p>
                 <div className="mt-auto pt-5">
                   <div className="flex items-center gap-3 text-xs text-muted-foreground figures">
@@ -155,7 +179,7 @@ export default function Dashboard() {
                     }}
                     className={buttonVariants({ className: "mt-4 gap-2" })}
                   >
-                    {currentPct > 0 ? "Continuar" : "Empezar a leer"}
+                    {currentPct > 0 ? t("reading.continueBtn") : t("reading.startBtn")}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -164,18 +188,17 @@ export default function Dashboard() {
           ) : (
             <div className="mt-4">
               <h2 className="font-display text-2xl font-medium leading-tight sm:text-[2rem]">
-                Aún no has abierto ningún libro
+                {t("reading.emptyTitle")}
               </h2>
               <p className="mt-2 max-w-md text-sm text-muted-foreground">
-                Sube un EPUB y toca las palabras que no conozcas: de ahí salen
-                tus repasos.
+                {t("reading.emptyBody")}
               </p>
               <Link
                 to="/lector"
                 viewTransition
                 className={buttonVariants({ className: "mt-5 gap-2" })}
               >
-                Ir a la biblioteca <ArrowRight className="h-4 w-4" />
+                {t("reading.goLibrary")} <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           )}
@@ -186,17 +209,13 @@ export default function Dashboard() {
           className="card-elevated flex flex-col rounded-lg p-6"
         >
           <p id="dash-today" className="eyebrow">
-            Hoy
+            {t("today.title")}
           </p>
           <p className="mt-3 font-display text-5xl font-medium leading-none figures">
             {due}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            {due === 1
-              ? "tarjeta para repasar"
-              : due === 0
-                ? "Nada pendiente: estás al día."
-                : "tarjetas para repasar"}
+            {due === 0 ? t("today.upToDate") : t("today.due", { count: due })}
           </p>
           <Link
             to="/flashcards"
@@ -206,13 +225,13 @@ export default function Dashboard() {
               className: "mt-5 w-full justify-between",
             })}
           >
-            {due > 0 ? "Empezar el repaso" : "Repaso libre"}
+            {due > 0 ? t("today.startReview") : t("today.freeReview")}
             <ArrowRight className="h-4 w-4" />
           </Link>
 
           <div className="mt-6 border-t border-border pt-5">
             <div className="flex items-baseline justify-between text-sm">
-              <span>Meta diaria</span>
+              <span>{t("today.goal")}</span>
               <span className="figures">
                 <span className="font-semibold">{todayDone}</span>
                 <span className="text-muted-foreground"> / {goal}</span>
@@ -222,12 +241,12 @@ export default function Dashboard() {
               className="mt-3"
               value={goalPct}
               barClassName={goalPct >= 100 ? "bg-success" : "bg-highlight"}
-              label="Meta diaria"
+              label={t("today.goal")}
             />
             <p className="mt-2.5 text-xs text-muted-foreground">
               {goalPct >= 100
-                ? "Meta de hoy completada."
-                : `Te ${remaining === 1 ? "queda 1 acción" : `quedan ${remaining} acciones`} para completarla.`}
+                ? t("today.goalDone")
+                : t("today.goalLeft", { count: remaining })}
             </p>
           </div>
         </section>
@@ -236,27 +255,31 @@ export default function Dashboard() {
       {/* ── Cifras ──────────────────────────────────────────────────────── */}
       <FigureRow>
         <Figure
-          label="Vocabulario"
+          label={t("figures.vocabulary")}
           value={data?.totalWords ?? 0}
-          hint="palabras guardadas"
+          hint={t("figures.vocabularyHint")}
         />
         <Figure
-          label="Racha actual"
+          label={t("figures.streak")}
           value={streak}
-          unit={streak === 1 ? "día" : "días"}
+          unit={t("figures.day", { count: streak })}
         />
         <Figure
-          label="Racha récord"
+          label={t("figures.record")}
           value={longest}
-          unit={longest === 1 ? "día" : "días"}
+          unit={t("figures.day", { count: longest })}
         />
-        <Figure label="Hechas hoy" value={todayDone} hint="repasos y palabras" />
+        <Figure
+          label={t("figures.doneToday")}
+          value={todayDone}
+          hint={t("figures.doneTodayHint")}
+        />
       </FigureRow>
 
-      {/* ── Semana + otros libros ───────────────────────────────────────── */}
+      {/* ── Semana + palabra del día / otros libros ──────────────────────── */}
       <div
         className={
-          others.length > 0
+          others.length > 0 || wordOfDay
             ? "grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-12"
             : "grid"
         }
@@ -264,69 +287,74 @@ export default function Dashboard() {
         <section aria-labelledby="dash-week">
           <div className="flex items-baseline justify-between">
             <h2 id="dash-week" className="font-display text-xl font-medium">
-              Esta semana
+              {t("week.title")}
             </h2>
             <Link
               to="/estadisticas"
               viewTransition
               className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
-              Ver estadísticas
+              {t("week.seeStats")}
             </Link>
           </div>
           <div className="mt-5">
-            <Last7Chart data={data?.last7 ?? []} loading={!data} />
+            <WeekStreak sessions={data.last7} goal={goal} />
           </div>
         </section>
 
-        {others.length > 0 && (
-          <section aria-labelledby="dash-shelf">
-            <div className="flex items-baseline justify-between">
-              <h2 id="dash-shelf" className="font-display text-xl font-medium">
-                También en tu mesilla
-              </h2>
-              <Link
-                to="/lector"
-                viewTransition
-                className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              >
-                Ver todos
-              </Link>
-            </div>
-            <ul className="mt-3 divide-y divide-border">
-              {others.map((b) => {
-                const pct = Math.round((b.progress || 0) * 100);
-                return (
-                  <li key={b.id}>
-                    <Link
-                      to={`/lector/${b.id}`}
-                      viewTransition
-                      state={{ coverPath: b.coverPath, title: b.title }}
-                      className="group flex items-center gap-4 py-3"
-                    >
-                      <span className="w-10 shrink-0">
-                        <BookCover
-                          title={b.title}
-                          src={b.coverPath}
-                        />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-display text-[15px] font-medium group-hover:text-primary">
-                          {b.title}
-                        </span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {b.author || "Sin autor"}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-xs text-muted-foreground figures">
-                        {pct} %
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+        {(wordOfDay || others.length > 0) && (
+          <div className="space-y-10">
+            {wordOfDay && <WordOfTheDay word={wordOfDay} bookTitle={wordBook} />}
+            {others.length > 0 && (
+              <section aria-labelledby="dash-shelf">
+                <div className="flex items-baseline justify-between">
+                  <h2 id="dash-shelf" className="font-display text-xl font-medium">
+                    {t("shelf.title")}
+                  </h2>
+                  <Link
+                    to="/lector"
+                    viewTransition
+                    className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    {t("shelf.seeAll")}
+                  </Link>
+                </div>
+                <ul className="mt-3 divide-y divide-border">
+                  {others.map((b) => {
+                    const pct = Math.round((b.progress || 0) * 100);
+                    return (
+                      <li key={b.id}>
+                        <Link
+                          to={`/lector/${b.id}`}
+                          viewTransition
+                          state={{ coverPath: b.coverPath, title: b.title }}
+                          className="group flex items-center gap-4 py-3"
+                        >
+                          <span className="w-10 shrink-0">
+                            <BookCover
+                              title={b.title}
+                              src={b.coverPath}
+                            />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-display text-[15px] font-medium group-hover:text-primary">
+                              {b.title}
+                            </span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {b.author || t("common:noAuthor")}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-xs text-muted-foreground figures">
+                            {pct} %
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+          </div>
         )}
       </div>
     </div>

@@ -21,5 +21,12 @@
     "loading": "Loading…",
     "saving": "Saving…",
     "empty": "Nothing here yet"
+  },
+  "noAuthor": "No author",
+  "globalSearch": {
+    "placeholder": "Search words, books, decks…",
+    "short": "Search words, books…",
+    "title": "Global search",
+    "noResults": "No results for “{{q}}”"
   }
 }

@@ -10,6 +10,7 @@ import { addDemoBook, findDemoBook } from "@/lib/demo-book";
 import { activeAiProvider } from "@/lib/ai.functions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
+import { useTranslation } from "@/i18n";
 import { EmptyState } from "@/components/EmptyState";
 import { BookCover } from "@/components/BookCover";
 import { ProgressRule } from "@/components/ProgressRule";
@@ -64,6 +65,7 @@ export default function Library() {
   >("recent");
 
   const { books, loading } = useBooks();
+  const { t } = useTranslation("library");
   usePrefetch("reader");
 
   // Borrado con deshacer: el libro desaparece al instante y el DELETE real
@@ -76,6 +78,12 @@ export default function Library() {
       // Limpieza best-effort del EPUB: copia local y archivo en Storage
       // (antes ambos quedaban huérfanos para siempre).
       void deleteEpubFromCache(id);
+      // Y el índice de posiciones (locations) que el lector guardó en local
+      try {
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith(`epub-locations:v1:${id}:`))
+          .forEach((k) => localStorage.removeItem(k));
+      } catch { /* noop */ }
       if (filePath) deleteEpubFromStorage(filePath).catch(() => {});
     },
     onDeleted: invalidateBooks,
@@ -247,14 +255,14 @@ export default function Library() {
       <PageHeader
         eyebrow={
           books.length > 0
-            ? `${books.length} ${books.length === 1 ? "libro" : "libros"}`
-            : "Tu estantería"
+            ? t("count", { count: books.length })
+            : t("shelfEyebrow")
         }
-        title="Biblioteca"
+        title={t("title")}
         subtitle={
           books.length > 0
-            ? "Toca cualquier palabra para traducirla mientras lees."
-            : "Sube tus EPUB y léelos con traducción al instante."
+            ? t("subtitle")
+            : t("subtitleEmpty")
         }
         actions={
           <Button
@@ -263,7 +271,7 @@ export default function Library() {
             className="gap-2"
           >
             <Upload className="h-4 w-4" />
-            {uploading ? "Subiendo..." : "Subir EPUB"}
+            {uploading ? t("uploading") : t("upload")}
           </Button>
         }
       />
@@ -285,12 +293,12 @@ export default function Library() {
             />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="eyebrow">Leyendo ahora</p>
+            <p className="eyebrow">{t("readingNow")}</p>
             <h2 className="mt-2 font-display text-2xl font-medium leading-tight line-clamp-2 sm:text-3xl">
               {reading.title}
             </h2>
             <p className="mt-1 truncate text-sm text-muted-foreground">
-              {reading.author || "Sin autor"}
+              {reading.author || t("common:noAuthor")}
             </p>
             <div className="mt-4 flex max-w-sm items-center gap-3 text-xs text-muted-foreground figures">
               <ProgressRule value={readingPct} />
@@ -302,7 +310,7 @@ export default function Library() {
               state={{ coverPath: reading.coverPath, title: reading.title }}
               className={buttonVariants({ className: "mt-5 gap-2" })}
             >
-              Continuar leyendo <ArrowRight className="h-4 w-4" />
+              {t("continueReading")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </section>
@@ -315,8 +323,8 @@ export default function Library() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="h-10 pl-9 touch:h-11"
-                aria-label="Buscar libros por título o autor"
-                placeholder="Buscar por título o autor..."
+                aria-label={t("searchLabel")}
+                placeholder={t("searchPlaceholder")}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
@@ -331,17 +339,17 @@ export default function Library() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="recent">Más recientes</SelectItem>
-                <SelectItem value="alpha">Alfabético</SelectItem>
-                <SelectItem value="progress">Por progreso</SelectItem>
-                <SelectItem value="year">Por año</SelectItem>
+                <SelectItem value="recent">{t("sort.recent")}</SelectItem>
+                <SelectItem value="alpha">{t("sort.alpha")}</SelectItem>
+                <SelectItem value="progress">{t("sort.progress")}</SelectItem>
+                <SelectItem value="year">{t("sort.year")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           {genres.length > 0 && (
             <div
               role="group"
-              aria-label="Filtrar por género"
+              aria-label={t("genreFilter")}
               className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
             >
               {["all", ...genres].map((g) => {
@@ -357,7 +365,7 @@ export default function Library() {
                         : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
                     }`}
                   >
-                    {g === "all" ? "Todos" : g}
+                    {g === "all" ? t("allGenres") : g}
                   </button>
                 );
               })}
@@ -453,7 +461,7 @@ export default function Library() {
         <>
           {/* Título solo para lectores de pantalla: ordena la jerarquía
             (h1 Biblioteca → h2 Estantería → h3 cada libro). */}
-          <h2 className="sr-only">Estantería</h2>
+          <h2 className="sr-only">{t("shelf")}</h2>
           <div className={`stagger ${SHELF_GRID}`}>
             {filtered.length === 0 ? (
               <div className="col-span-full py-16 text-center">
@@ -461,7 +469,7 @@ export default function Library() {
                 ⁂
                 </span>
                 <p className="mt-4 text-sm text-muted-foreground">
-                No hay libros que coincidan con tu búsqueda.
+                  {t("noMatches")}
                 </p>
               </div>
             ) : null}

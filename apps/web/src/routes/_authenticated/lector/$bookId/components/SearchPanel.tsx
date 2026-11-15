@@ -5,6 +5,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { escapeRegex } from "../lib/epub-highlight";
 import type { ReaderThemeColors } from "@/types/reader";
 import ReaderPanel from "./ReaderPanel";
+import { useTranslation } from "@/i18n";
 
 interface SearchResult {
   cfi: string;
@@ -29,12 +30,13 @@ export default function SearchPanel({
   onGoToResult,
   onSearch,
 }: SearchPanelProps) {
+  const { t: tr } = useTranslation("reader");
   const [query, setQuery] = useState("");
 
   return (
     <ReaderPanel
       theme={t}
-      title="Buscar en el libro"
+      title={tr("search")}
       onClose={onClose}
     >
       <div

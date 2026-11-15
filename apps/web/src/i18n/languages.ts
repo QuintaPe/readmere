@@ -48,6 +48,10 @@ export const NAMESPACES = [
   "settings", // ajustes
   "validation", // mensajes de validación de formularios
   "errors", // errores y páginas de error
+  "dashboard", // inicio: saludo, hoy, semana, palabra del día, primeros pasos
+  "library", // biblioteca y estantería
+  "reader", // lector de EPUB
+  "study", // flashcards y vocabulario
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

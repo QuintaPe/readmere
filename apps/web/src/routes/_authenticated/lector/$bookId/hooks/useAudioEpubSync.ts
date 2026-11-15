@@ -48,24 +48,25 @@ export function useAudioEpubSync({
   // Audio chapter changed → navigate EPUB
   useEffect(() => {
     if (!audiobookState.hasFile || audiobookState.chapters.length === 0) return;
+    // El audio acaba de quedar listo: empieza el periodo de asentamiento.
+    if (audioReadyAtRef.current === 0) audioReadyAtRef.current = Date.now();
     const audioIdx = audiobookState.currentChapterIdx;
     if (audioIdx === prevAudioChapterIdxRef.current) return;
-    const isInitial = prevAudioChapterIdxRef.current === -1;
     prevAudioChapterIdxRef.current = audioIdx;
-    // Al cargar, el capítulo del audio es solo su posición restaurada, no
-    // un avance. Navegar aquí llevaba el texto a donde quedó el audio y
-    // guardaba esa posición ENCIMA de la de lectura (se perdía por dónde
-    // ibas leyendo). Texto y audio conservan cada uno su sitio al abrir.
-    if (isInitial) {
-      audioReadyAtRef.current = Date.now();
-      return;
-    }
+    // Al cargar, el audio arranca en el capítulo 0 y un instante después
+    // restaura su posición guardada (p. ej. el capítulo 6): ese salto NO es
+    // un avance. Seguirlo llevaba el texto a donde quedó el audio y guardaba
+    // esa posición ENCIMA de la de lectura (se perdía por dónde ibas
+    // leyendo). Mientras no suene, los cambios del asentamiento se ignoran;
+    // si está sonando, el texto sigue al audio como siempre.
+    const settling = Date.now() - audioReadyAtRef.current < SETTLE_MS;
+    if (settling && !audiobookState.isPlaying) return;
     const epubIdx = a2eRef.current[audioIdx] ?? -1;
     if (epubIdx < 0 || epubIdx >= chapters.length) return;
     audioSyncRef.current = true;
     renditionRef.current?.display(chaptersRef.current[epubIdx].href);
     setTimeout(() => { audioSyncRef.current = false; }, 600);
-  }, [audiobookState.currentChapterIdx, audiobookState.hasFile, audiobookState.chapters.length, chapters.length, a2eRef, chaptersRef, renditionRef]);
+  }, [audiobookState.currentChapterIdx, audiobookState.hasFile, audiobookState.chapters.length, audiobookState.isPlaying, chapters.length, a2eRef, chaptersRef, renditionRef]);
 
   // EPUB chapter changed → seek audio
   useEffect(() => {
