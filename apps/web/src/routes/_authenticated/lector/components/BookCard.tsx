@@ -36,7 +36,7 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
         {/* Sombra del libro sobre la balda: se abre al "sacarlo" */}
         <span
           aria-hidden
-          className="pointer-events-none absolute -bottom-2.5 left-[8%] right-[4%] h-4 rounded-[50%] bg-black/25 blur-md transition-all duration-500 group-hover:left-[14%] group-hover:bg-black/15 dark:bg-black/60 dark:group-hover:bg-black/45"
+          className="pointer-events-none absolute -bottom-2.5 left-[8%] right-[4%] h-4 rounded-[50%] bg-black/25 blur-md transition-all duration-400 group-hover:left-[14%] group-hover:bg-black/15 dark:bg-black/60 dark:group-hover:bg-black/45"
         />
         {/* Al pasar el ratón, la portada gira sobre el lomo como al sacar
             un libro de la estantería. */}
@@ -45,13 +45,13 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
           author={b.author}
           src={b.coverPath}
           transitionName={coverName}
-          className="origin-left motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:[transform:translateY(-4px)_rotateY(-16deg)] motion-safe:group-active:[transform:none]"
+          className="origin-left motion-safe:transition-transform motion-safe:duration-400 motion-safe:group-hover:[transform:translateY(-4px)_rotateY(-16deg)] motion-safe:group-active:[transform:none]"
         />
       </Link>
 
       <div className="mt-3 flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-[15px] font-medium leading-snug line-clamp-2">
+          <h3 className="font-display text-reading font-medium leading-snug line-clamp-2">
             {b.title}
           </h3>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -67,16 +67,16 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
         </button>
       </div>
 
-      <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground figures">
+      <div className="mt-2 flex items-center gap-2 text-micro text-muted-foreground figures">
         {done ? (
-          <span className="eyebrow !text-[10px] !text-success">{t("card.finished")}</span>
+          <span className="eyebrow !text-micro !text-success">{t("card.finished")}</span>
         ) : pct > 0 ? (
           <>
             <ProgressRule value={pct} label={t("card.progress", { title: b.title })} />
             <span className="shrink-0">{pct} %</span>
           </>
         ) : (
-          <span className="eyebrow !text-[10px]">
+          <span className="eyebrow !text-micro">
             {b.genre || t("card.notStarted")}
           </span>
         )}

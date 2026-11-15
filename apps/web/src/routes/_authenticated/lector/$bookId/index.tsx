@@ -701,7 +701,7 @@ export default function Reader() {
           <div
             ref={viewerRef}
             className="h-full w-full"
-            style={{ overflow: "hidden", opacity: transitioning ? 0 : 1, transition: "opacity 0.25s ease" }}
+            style={{ overflow: "hidden", opacity: transitioning ? 0 : 1, transition: "opacity var(--motion-base) ease" }}
           />
 
           {showAddBookmark && (
@@ -753,8 +753,8 @@ export default function Reader() {
                 border: `1px solid ${followScroll ? t.link : t.text}22`,
                 color: followScroll ? t.selText : `${t.text}70`,
                 backdropFilter: "blur(12px)",
-                boxShadow: followScroll ? `0 0 0 3px ${t.link}33` : "none",
-                transition: "all .2s",
+                boxShadow: "none",
+                transition: "all var(--motion-fast)",
               }}
             >
               <Locate size={17} />

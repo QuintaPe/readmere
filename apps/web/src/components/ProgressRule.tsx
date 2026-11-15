@@ -27,7 +27,7 @@ export function ProgressRule({
       className={cn("h-[3px] w-full overflow-hidden rounded-full bg-border", className)}
     >
       <div
-        className={cn("h-full rounded-full transition-[width] duration-500", barClassName)}
+        className={cn("h-full rounded-full transition-[width] duration-400", barClassName)}
         style={{ width: `${pct}%` }}
       />
     </div>

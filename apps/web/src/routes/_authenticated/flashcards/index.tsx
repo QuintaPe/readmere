@@ -63,7 +63,7 @@ export default function FlashcardsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col px-4 py-6 sm:px-6 sm:py-8">
+      <div className="page page-narrow flex flex-col">
         <div className="mb-3 flex items-center justify-between">
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-4 w-20" />
@@ -107,7 +107,7 @@ export default function FlashcardsPage() {
     !!card?.lastReviewedAt && card.lastReviewedAt.slice(0, 10) === todayStr;
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col px-4 py-6 sm:px-6 sm:py-8">
+    <div className="page page-narrow flex flex-col">
       {deckId && deck && (
         <div className="mb-4 flex items-center gap-2 text-sm">
           <Layers className="h-4 w-4" style={{ color: deck.color }} />
@@ -156,7 +156,7 @@ export default function FlashcardsPage() {
             </button>
           )}
           <span className="flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-primary" /> {sessionDone} hechas
+            <Sparkles className="h-3 w-3" /> {sessionDone} hechas
             {sessionAgain > 0 && (
               <span className="ml-1 text-destructive">· {sessionAgain} ✗</span>
             )}

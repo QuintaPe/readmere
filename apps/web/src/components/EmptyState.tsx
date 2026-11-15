@@ -35,7 +35,7 @@ export function EmptyState({
       )}
     >
       {Icon ? (
-        <Icon className="h-7 w-7 text-primary/70" />
+        <Icon className="h-7 w-7 text-muted-foreground" />
       ) : (
         <span aria-hidden className="asterism">
           ⁂

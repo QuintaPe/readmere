@@ -13,7 +13,7 @@ const TABS = [
 ] as const;
 
 const ITEM =
-  "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[11px] outline-none transition-colors focus-visible:bg-accent";
+  "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-micro outline-none transition-colors focus-visible:bg-accent";
 
 /**
  * Barra inferior para teléfono y tablet en vertical (mismo rango en que la
@@ -59,7 +59,7 @@ export function MobileTabBar() {
                 <span className="relative">
                   <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.8} />
                   {url === "/flashcards" && due > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-highlight px-1 text-center text-[10px] font-semibold leading-[18px] text-[oklch(0.2_0.02_60)] figures">
+                    <span className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-primary px-1 text-center text-micro font-semibold leading-[18px] text-primary-foreground figures">
                       {formatDue(due)}
                     </span>
                   )}

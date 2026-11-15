@@ -57,10 +57,10 @@ export default function RatingButtons({ card, onRate }: RatingButtonsProps) {
               className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-[var(--tone)]"
             />
             <span className="text-[var(--tone)]">{label}</span>
-            <span className="text-[11px] font-normal text-muted-foreground figures">
+            <span className="text-micro font-normal text-muted-foreground figures">
               {when}
             </span>
-            <kbd className="touch:hidden absolute right-1.5 top-1.5 rounded border border-border px-1 font-sans text-[9px] font-normal text-muted-foreground">
+            <kbd className="touch:hidden absolute right-1.5 top-1.5 rounded border border-border px-1 font-sans text-micro font-normal text-muted-foreground">
               {rating + 1}
             </kbd>
           </button>

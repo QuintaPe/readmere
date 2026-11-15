@@ -67,7 +67,7 @@ function paint(resolved: ResolvedTheme) {
   // Barra del navegador / PWA del color del papel (sRGB de --background).
   document
     .querySelector("meta[name=\"theme-color\"]")
-    ?.setAttribute("content", resolved === "dark" ? "#100e0c" : "#f9f5ed");
+    ?.setAttribute("content", resolved === "dark" ? "#0e0c09" : "#f9f5ed");
   listeners.forEach((fn) => fn(resolved));
 }
 

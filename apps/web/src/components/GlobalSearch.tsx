@@ -112,7 +112,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
           placeholder={t("globalSearch.placeholder")}
           className="h-9 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
-        <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline touch:hidden">
+        <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-micro text-muted-foreground sm:inline touch:hidden">
           esc
         </kbd>
       </div>
@@ -182,7 +182,7 @@ export default function GlobalSearch() {
         <span className="hidden flex-1 text-left sm:inline">
           {t("globalSearch.short")}
         </span>
-        <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] sm:inline touch:hidden">
+        <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-micro sm:inline touch:hidden">
           Ctrl K
         </kbd>
       </button>

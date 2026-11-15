@@ -28,7 +28,7 @@ export default function DeckDetail() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
+    <div className="page page-medium space-y-8">
       <Link
         to="/mazos"
         viewTransition
@@ -124,7 +124,7 @@ export default function DeckDetail() {
                       <p className="truncate font-display text-lg font-medium">
                         {w.term}
                       </p>
-                      <p className="prose-reading truncate text-[15px] text-muted-foreground">
+                      <p className="prose-reading truncate text-reading text-muted-foreground">
                         {w.translation || "—"}
                       </p>
                     </div>

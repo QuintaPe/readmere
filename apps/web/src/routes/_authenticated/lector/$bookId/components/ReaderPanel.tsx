@@ -42,7 +42,7 @@ export default function ReaderPanel({
         style={{ borderColor: `${t.text}14` }}
       >
         <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="truncate font-display text-[17px] font-medium">
+          <h2 className="truncate font-display text-lg font-medium">
             {title}
           </h2>
           {count !== undefined && count > 0 && (

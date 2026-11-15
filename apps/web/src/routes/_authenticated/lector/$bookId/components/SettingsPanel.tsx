@@ -51,7 +51,7 @@ export default function SettingsPanel({
         {/* Theme */}
         <div>
           <p
-            className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-50"
+            className="mb-2.5 text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
             style={{ color: t.text }}
           >
             Tema
@@ -61,13 +61,13 @@ export default function SettingsPanel({
               <button
                 key={th}
                 onClick={() => onUpdate({ theme: th })}
-                className="flex-1 rounded-lg py-2 text-xs font-medium border transition-all"
+                className="flex-1 rounded-md border py-2.5 text-xs font-medium transition-colors"
                 style={{
                   fontFamily: FONT_MAP["sans"],
                   background: THEMES[th].bg,
                   color: THEMES[th].text,
                   borderColor:
-                    settings.theme === th ? t.link : "rgba(128,128,128,0.3)",
+                    settings.theme === th ? t.link : `${t.text}2e`,
                   borderWidth: settings.theme === th ? 2 : 1,
                 }}
               >
@@ -94,7 +94,7 @@ export default function SettingsPanel({
         <div>
           <div className="flex items-center justify-between mb-2">
             <p
-              className="text-xs font-semibold uppercase tracking-wider opacity-50"
+              className="text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
               style={{ color: t.text }}
             >
               Tamaño
@@ -111,7 +111,7 @@ export default function SettingsPanel({
             onValueChange={([v]) => onUpdate({ fontSize: v })}
           />
           <div
-            className="flex justify-between mt-1 text-[10px] opacity-40"
+            className="flex justify-between mt-1 text-micro opacity-60"
             style={{ color: t.text }}
           >
             <span>A</span>
@@ -122,7 +122,7 @@ export default function SettingsPanel({
         {/* Font family */}
         <div>
           <p
-            className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-50"
+            className="mb-2.5 text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
             style={{ color: t.text }}
           >
             Fuente
@@ -136,7 +136,7 @@ export default function SettingsPanel({
               <button
                 key={id}
                 onClick={() => onUpdate({ fontFamily: id })}
-                className="rounded-lg py-2 px-1 text-center border transition-all"
+                className="rounded-md border px-1 py-2 text-center transition-colors"
                 style={{
                   fontFamily: FONT_MAP[id],
                   background:
@@ -145,12 +145,12 @@ export default function SettingsPanel({
                   borderColor:
                     settings.fontFamily === id
                       ? t.link
-                      : "rgba(128,128,128,0.3)",
+                      : `${t.text}2e`,
                   borderWidth: settings.fontFamily === id ? 2 : 1,
                 }}
               >
                 <div className="text-base">Aa</div>
-                <div className="text-[10px] mt-0.5 opacity-70">{label}</div>
+                <div className="text-micro mt-0.5 opacity-70">{label}</div>
               </button>
             ))}
           </div>
@@ -160,7 +160,7 @@ export default function SettingsPanel({
         <div>
           <div className="flex items-center justify-between mb-2">
             <p
-              className="text-xs font-semibold uppercase tracking-wider opacity-50"
+              className="text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
               style={{ color: t.text }}
             >
               Interlineado
@@ -177,7 +177,7 @@ export default function SettingsPanel({
             onValueChange={([v]) => onUpdate({ lineHeight: v })}
           />
           <div
-            className="flex justify-between mt-1 text-[10px] opacity-40"
+            className="flex justify-between mt-1 text-micro opacity-60"
             style={{ color: t.text }}
           >
             <span>Compacto</span>
@@ -188,7 +188,7 @@ export default function SettingsPanel({
         {/* Alignment */}
         <div>
           <p
-            className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-50"
+            className="mb-2.5 text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
             style={{ color: t.text }}
           >
             Alineación
@@ -215,12 +215,12 @@ export default function SettingsPanel({
                   borderColor:
                     settings.textAlign === id
                       ? t.link
-                      : "rgba(128,128,128,0.3)",
+                      : `${t.text}2e`,
                   borderWidth: settings.textAlign === id ? 2 : 1,
                 }}
               >
                 <Icon className="h-4 w-4" />
-                <span className="text-[10px]">{label}</span>
+                <span className="text-micro">{label}</span>
               </button>
             ))}
           </div>
@@ -230,7 +230,7 @@ export default function SettingsPanel({
         <div>
           <div className="flex items-center justify-between mb-2">
             <p
-              className="text-xs font-semibold uppercase tracking-wider opacity-50"
+              className="text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
               style={{ color: t.text }}
             >
               Márgenes
@@ -247,7 +247,7 @@ export default function SettingsPanel({
             onValueChange={([v]) => onUpdate({ marginH: v })}
           />
           <div
-            className="flex justify-between mt-1 text-[10px] opacity-40"
+            className="flex justify-between mt-1 text-micro opacity-60"
             style={{ color: t.text }}
           >
             <span>Sin margen</span>
@@ -266,7 +266,7 @@ export default function SettingsPanel({
           className="w-full text-xs py-2 rounded-lg border"
           style={{
             color: t.text,
-            borderColor: "rgba(128,128,128,0.3)",
+            borderColor: `${t.text}2e`,
             opacity: 0.6,
           }}
         >

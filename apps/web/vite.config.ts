@@ -15,8 +15,8 @@ export default defineConfig({
         description: "Lectura de EPUBs con vocabulario inteligente y flashcards",
         lang: "es",
         // Papel nocturno (tema por defecto) — ver --background en index.css
-        theme_color: "#100e0c",
-        background_color: "#100e0c",
+        theme_color: "#0e0c09",
+        background_color: "#0e0c09",
         display: "standalone",
         start_url: "/",
         icons: [

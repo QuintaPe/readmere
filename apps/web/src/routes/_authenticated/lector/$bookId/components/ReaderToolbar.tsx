@@ -103,7 +103,7 @@ export default function ReaderToolbar({
     <TooltipProvider delayDuration={400}>
       <div
         ref={barRef}
-        className="relative z-30 flex shrink-0 items-center gap-1 border-b px-2 py-1.5 transition-transform duration-300 sm:gap-2 sm:px-3"
+        className="relative z-30 flex shrink-0 items-center gap-1 border-b px-2 py-1.5 transition-transform duration-250 sm:gap-2 sm:px-3"
         style={{
           color: t.text,
           borderColor: `${t.text}1f`,
@@ -156,7 +156,7 @@ export default function ReaderToolbar({
           className="mx-auto flex min-w-0 max-w-full items-center justify-center gap-1 rounded-md px-2 py-1.5 outline-none transition-colors hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)] focus-visible:ring-2 focus-visible:ring-[currentColor]/40"
           style={showToc ? { color: t.link } : { color: `${t.text}d9` }}
         >
-          <span className="truncate font-display text-[14px] font-medium">
+          <span className="truncate font-display text-sm font-medium">
             {currentChapter || bookTitle || tr("loading")}
           </span>
           <ChevronDown
@@ -314,7 +314,7 @@ function MoreMenu({ theme: t, items }: { theme: ReaderThemeColors; items: MenuIt
             background: t.bg,
             color: t.text,
             borderColor: `${t.text}26`,
-            boxShadow: `0 16px 40px -16px ${t.text}50`,
+            boxShadow: "0 16px 40px -16px rgb(0 0 0 / 0.45)",
           }}
         >
           {items.map(({ label, icon: Icon, onSelect, active, disabled }) => (
@@ -326,7 +326,7 @@ function MoreMenu({ theme: t, items }: { theme: ReaderThemeColors; items: MenuIt
                 setOpen(false);
                 onSelect();
               }}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] outline-none transition-colors hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)] focus-visible:bg-[color-mix(in_srgb,currentColor_10%,transparent)] disabled:opacity-35"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left text-reading outline-none transition-colors hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)] focus-visible:bg-[color-mix(in_srgb,currentColor_10%,transparent)] disabled:opacity-35"
               style={active ? { color: t.link } : undefined}
             >
               <Icon className="h-4 w-4 shrink-0 opacity-80" />

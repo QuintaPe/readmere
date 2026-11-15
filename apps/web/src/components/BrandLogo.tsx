@@ -4,8 +4,8 @@ import { BrandMark } from "@/components/BrandMark";
 type Size = "sm" | "md" | "lg";
 
 const SIZES: Record<Size, { chip: string; mark: string; text: string; gap: string }> = {
-  sm: { chip: "h-7 w-7 rounded-lg", mark: "h-4 w-4", text: "text-[17px]", gap: "gap-2" },
-  md: { chip: "h-8 w-8 rounded-lg", mark: "h-5 w-5", text: "text-[19px]", gap: "gap-2.5" },
+  sm: { chip: "h-7 w-7 rounded-lg", mark: "h-4 w-4", text: "text-lg", gap: "gap-2" },
+  md: { chip: "h-8 w-8 rounded-lg", mark: "h-5 w-5", text: "text-lg", gap: "gap-2.5" },
   lg: { chip: "h-10 w-10 rounded-xl", mark: "h-6 w-6", text: "text-[24px]", gap: "gap-3" },
 };
 

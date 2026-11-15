@@ -2,7 +2,7 @@
 import { updateWord } from "@/modules/words";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/Field";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Volume2, Pencil, Check, Eye, EyeOff, Trash2, Bug } from "lucide-react";
@@ -109,12 +109,12 @@ export default function WordDetailSheet({
                     )}
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       {detailWord.partOfSpeech && (
-                        <span className="prose-reading text-sm italic text-primary">
+                        <span className="prose-reading text-sm italic text-muted-foreground">
                           {detailWord.partOfSpeech}
                         </span>
                       )}
                       {detailWord.difficulty && (
-                        <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+                        <span className="rounded-full border border-border px-2 py-0.5 text-micro text-muted-foreground">
                           {detailWord.difficulty}
                         </span>
                       )}
@@ -199,35 +199,35 @@ export default function WordDetailSheet({
                         multiline: boolean;
                       }[]
                     ).map(({ label, key, multiline }) => (
-                      <div key={key}>
-                        <Label className="text-xs text-muted-foreground">
-                          {label}
-                        </Label>
-                        {multiline ? (
-                          <Textarea
-                            className="mt-1"
-                            rows={2}
-                            value={editDraft[key] ?? ""}
-                            onChange={(e) =>
-                              setEditDraft((d) => ({
-                                ...d,
-                                [key]: e.target.value,
-                              }))
-                            }
-                          />
-                        ) : (
-                          <Input
-                            className="mt-1"
-                            value={editDraft[key] ?? ""}
-                            onChange={(e) =>
-                              setEditDraft((d) => ({
-                                ...d,
-                                [key]: e.target.value,
-                              }))
-                            }
-                          />
-                        )}
-                      </div>
+                      <Field key={key} label={label}>
+                        {(id) =>
+                          multiline ? (
+                            <Textarea
+                              id={id}
+                              className="prose-reading"
+                              rows={2}
+                              value={editDraft[key] ?? ""}
+                              onChange={(e) =>
+                                setEditDraft((d) => ({
+                                  ...d,
+                                  [key]: e.target.value,
+                                }))
+                              }
+                            />
+                          ) : (
+                            <Input
+                              id={id}
+                              value={editDraft[key] ?? ""}
+                              onChange={(e) =>
+                                setEditDraft((d) => ({
+                                  ...d,
+                                  [key]: e.target.value,
+                                }))
+                              }
+                            />
+                          )
+                        }
+                      </Field>
                     ))}
                   </div>
                 ) : (
@@ -238,12 +238,12 @@ export default function WordDetailSheet({
                       </p>
                     )}
                     {detailWord.definition && (
-                      <p className="prose-reading text-[15px] text-foreground/85">
+                      <p className="prose-reading text-reading text-foreground/85">
                         {detailWord.definition}
                       </p>
                     )}
                     {detailWord.example && (
-                      <blockquote className="prose-reading border-l-2 border-highlight pl-4 text-[15px] italic text-foreground/80">
+                      <blockquote className="prose-reading border-l-2 border-highlight pl-4 text-reading italic text-foreground/80">
                         {detailWord.example}
                       </blockquote>
                     )}

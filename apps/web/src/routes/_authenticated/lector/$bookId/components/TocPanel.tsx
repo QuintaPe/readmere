@@ -26,35 +26,45 @@ export default function TocPanel({
       width="narrow"
       onClose={onClose}
     >
-      <ScrollArea className="flex-1 h-0">
-        <div className="p-2">
+      <ScrollArea className="h-0 flex-1">
+        <nav aria-label={tr("chapters")} className="py-2">
           {chapters.length === 0 ? (
-            <div className="p-4 text-xs opacity-50" style={{ color: t.text }}>
+            <p className="px-4 py-6 text-center text-sm" style={{ color: `${t.text}99` }}>
               No se encontraron capítulos
-            </div>
+            </p>
           ) : (
-            chapters.map((ch, i) => (
-              <button
-                key={i}
-                onClick={() => onGoToChapter(ch.href)}
-                style={{
-                  paddingLeft: `${0.75 + ch.depth * 0.9}rem`,
-                  color:
-                    ch.label === currentChapter
-                      ? t.link
-                      : ch.depth === 0
-                        ? t.text
-                        : `${t.text}99`,
-                  background:
-                    ch.label === currentChapter ? `${t.link}22` : "transparent",
-                }}
-                className="w-full rounded-md py-2 pr-3 text-left text-sm transition-colors hover:opacity-80"
-              >
-                {ch.label}
-              </button>
-            ))
+            <ol>
+              {chapters.map((ch, i) => {
+                const current = ch.label === currentChapter;
+                return (
+                  <li key={i}>
+                    <button
+                      onClick={() => onGoToChapter(ch.href)}
+                      aria-current={current ? "location" : undefined}
+                      style={{
+                        paddingLeft: `${1 + ch.depth * 0.9}rem`,
+                        color: current ? t.link : ch.depth === 0 ? t.text : `${t.text}b3`,
+                      }}
+                      className={`relative w-full py-2.5 pr-4 text-left text-sm leading-snug outline-none transition-colors hover:bg-[color-mix(in_srgb,currentColor_7%,transparent)] focus-visible:bg-[color-mix(in_srgb,currentColor_10%,transparent)] touch:py-3 ${
+                        current ? "font-semibold" : ""
+                      }`}
+                    >
+                      {/* Filete de tinta en el capítulo actual, como en la barra lateral */}
+                      {current && (
+                        <span
+                          aria-hidden
+                          className="absolute inset-y-1.5 left-0 w-[2px] rounded-full"
+                          style={{ background: t.link }}
+                        />
+                      )}
+                      {ch.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           )}
-        </div>
+        </nav>
       </ScrollArea>
     </ReaderPanel>
   );

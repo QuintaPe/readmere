@@ -43,8 +43,8 @@ function AdminSidebar() {
           <ShieldCheck className="h-4 w-4" />
         </div>
         <div className="flex flex-col leading-tight">
-          <span className="font-display text-[17px] font-medium leading-none">Admin</span>
-          <span className="text-[10px] text-muted-foreground">Readmere</span>
+          <span className="font-display text-lg font-medium leading-none">Admin</span>
+          <span className="text-micro text-muted-foreground">Readmere</span>
         </div>
       </div>
 
@@ -109,7 +109,7 @@ export default function AdminRoute() {
         <AdminSidebar />
         <div className="flex flex-1 flex-col">
           <header className="sticky top-0 z-20 flex h-14 items-center border-b border-border bg-background/85 px-5 backdrop-blur">
-            <span className="font-display text-[15px] font-medium text-foreground/80">
+            <span className="font-display text-reading font-medium text-foreground/80">
               Panel de Administración
             </span>
           </header>

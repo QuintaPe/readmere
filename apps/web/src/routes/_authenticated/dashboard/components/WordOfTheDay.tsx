@@ -53,7 +53,7 @@ export default function WordOfTheDay({ word: w, bookTitle }: WordOfTheDayProps) 
       </p>
       <p className="mt-3 font-display text-xl font-medium text-primary">{w.translation}</p>
       {w.example && (
-        <blockquote className="prose-reading mt-4 border-l-2 border-highlight pl-3 text-[15px] italic text-foreground/85">
+        <blockquote className="prose-reading mt-4 border-l-2 border-highlight pl-3 text-reading italic text-foreground/85">
           {highlight(w.example, w.term)}
           {bookTitle && (
             <footer className="mt-1.5 not-italic text-xs text-muted-foreground">

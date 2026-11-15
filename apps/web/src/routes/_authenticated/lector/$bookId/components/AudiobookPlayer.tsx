@@ -8,7 +8,8 @@ import { useState } from "react";
 import type { AudiobookState, AudiobookControls } from "../hooks/useAudiobook";
 import SeekBar from "./SeekBar";
 import type { ReaderThemeColors } from "@/types/reader";
-import { isTouchDevice } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { readerVars } from "../lib/reader-theme";
 import { useIsPhone } from "@/hooks/use-mobile";
 
 interface Props {
@@ -69,30 +70,23 @@ export default function AudiobookPlayer({
   const hasPrev = idx > 0;
   const hasNext = idx < state.chapters.length - 1;
 
-  // Tinta de los controles secundarios. Antes al 25 % (`40`): casi invisible
-  // y sin contraste suficiente; al 60 % se lee en los tres papeles.
-  const dim = `${t.text}99`;
-  const panelBorder = `${t.text}1f`;
-  const panelShadow = `0 16px 40px -18px ${t.text}55`;
-
   if (!state.hasFile) {
     const hasStored = Boolean(state.savedFileName);
     return (
       <button
         onClick={controls.pickFile}
         title={hasStored ? `Reconectar: ${state.savedFileName}` : "Vincular audiolibro"}
-        className="fixed right-5 z-50 transition-opacity hover:opacity-75"
-        style={{
-          bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))",
-          background: `${t.bg}ee`, border: `1px solid ${t.text}20`,
-          color: hasStored ? t.link : `${t.text}50`, borderRadius: "999px",
-          padding: "0.45rem 1rem", display: "flex", alignItems: "center", gap: "0.5rem",
-          backdropFilter: "blur(12px)", fontSize: "12px", fontWeight: 500,
-        }}
+        style={readerVars(t)}
+        className={cn(
+          "reader-ui reader-float fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-50",
+          "flex items-center gap-2 rounded-full px-4 py-[0.45rem] text-xs font-medium",
+          "transition-opacity hover:opacity-75",
+          hasStored ? "text-(--r-accent)" : "text-(--r-ink-faint)",
+        )}
       >
         <Headphones size={14} />
         {hasStored
-          ? <span className="truncate" style={{ maxWidth: "9rem" }}>{state.savedFileName}</span>
+          ? <span className="max-w-36 truncate">{state.savedFileName}</span>
           : <span>audiolibro</span>}
       </button>
     );
@@ -105,23 +99,19 @@ export default function AudiobookPlayer({
       {sleepTimerLabel && (
         <span
           title="Temporizador de apagado activo"
-          style={{
-            display: "flex", alignItems: "center", gap: "3px",
-            fontSize: "10px", fontWeight: 600, color: t.link,
-            fontVariantNumeric: "tabular-nums",
-          }}
+          className="flex items-center gap-[3px] text-micro font-semibold text-(--r-accent) figures"
         >
           <Moon size={11} />
           {sleepTimerLabel}
         </span>
       )}
       {state.opfsSaving && (
-        <span style={{ fontSize: "9px", color: `${t.text}35` }}>
+        <span className="text-micro text-(--r-ink-faint) figures">
           {Math.round(state.opfsSaveProgress * 100)}%
         </span>
       )}
       {mappingLoading && !state.opfsSaving && (
-        <Loader2 size={10} className="animate-spin" style={{ color: `${t.text}35` }} />
+        <Loader2 size={11} className="animate-spin text-(--r-ink-faint)" />
       )}
     </>
   );
@@ -131,18 +121,14 @@ export default function AudiobookPlayer({
       onClick={() => { setShowSpeed((s) => !s); setShowVolume(false); setShowSettings(false); }}
       aria-label={`Velocidad de reproducción: ${state.playbackRate}×`}
       aria-expanded={showSpeed}
-      style={{
-        display: "flex", alignItems: "center", gap: "4px",
-        fontSize: "11px", fontWeight: 500,
-        color: showSpeed ? t.link : dim,
-        padding: isTouchDevice ? "10px 8px" : "2px 4px", borderRadius: "6px",
-        background: showSpeed ? `${t.link}12` : "transparent",
-        transition: "all .1s",
-      }}
-      className="hover:opacity-75"
+      className={cn(
+        TOGGLE,
+        "gap-1 text-micro font-medium",
+        showSpeed ? "bg-(--r-accent-soft) text-(--r-accent)" : "text-(--r-ink-dim)",
+      )}
     >
       <Gauge size={13} />
-      <span style={{ fontVariantNumeric: "tabular-nums" }}>{state.playbackRate}×</span>
+      <span className="figures">{state.playbackRate}×</span>
     </button>
   );
 
@@ -151,11 +137,7 @@ export default function AudiobookPlayer({
       onClick={() => { closeAll(); onEnterAudioMode(); }}
       title="Modo audiolibro"
       aria-label="Modo audiolibro a pantalla completa"
-      style={{
-        display: "flex", alignItems: "center",
-        padding: isTouchDevice ? "10px" : "3px", color: dim,
-      }}
-      className="hover:opacity-70 transition-opacity"
+      className={cn(ICON_BTN, "text-(--r-ink-dim)")}
     >
       <Expand size={14} />
     </button>
@@ -167,238 +149,166 @@ export default function AudiobookPlayer({
       title="Ajustes"
       aria-label="Ajustes del audiolibro"
       aria-expanded={showSettings}
-      style={{
-        display: "flex", alignItems: "center",
-        padding: isTouchDevice ? "10px" : "3px",
-        color: showSettings || scrollSync ? t.link : dim,
-        transition: "color .15s",
-      }}
-      className="hover:opacity-70"
+      className={cn(ICON_BTN, showSettings || scrollSync ? "text-(--r-accent)" : "text-(--r-ink-dim)")}
     >
       <Settings2 size={15} />
     </button>
   );
 
   const transport = (
-    <div style={{ display: "flex", alignItems: "center", gap: isTouchDevice ? "10px" : "12px" }}>
-      <GhostBtn label="Capítulo anterior" onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev} color={t.text}>
+    <div className="flex items-center gap-3 touch:gap-2.5">
+      <GhostBtn label="Capítulo anterior" onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev}>
         <SkipBack size={17} />
       </GhostBtn>
 
-      <GhostBtn label="Retroceder 10 segundos" onClick={() => controls.skip(-10)} color={t.text}>
-        <span style={{ position: "relative", display: "inline-flex" }}>
-          <RotateCcw size={17} />
-          <span style={{ position: "absolute", fontSize: "5.5px", fontWeight: 700, bottom: "1px", right: "-1px", lineHeight: 1 }}>10</span>
-        </span>
+      <GhostBtn label="Retroceder 10 segundos" onClick={() => controls.skip(-10)}>
+        <SkipGlyph dir="back" />
       </GhostBtn>
 
       <button
         onClick={controls.togglePlay}
         aria-label={state.isPlaying ? "Pausar" : "Reproducir"}
-        style={{
-          width: isTouchDevice ? "44px" : "36px",
-          height: isTouchDevice ? "44px" : "36px",
-          borderRadius: "50%",
-          background: t.link, color: t.selText,
-          display: "flex", alignItems: "center", justifyContent: "center",
-          flexShrink: 0, transition: "opacity .12s",
-        }}
-        className="hover:opacity-85"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-(--r-accent) text-(--r-on-accent) transition-opacity hover:opacity-85 touch:size-11"
       >
         {state.isPlaying ? <Pause size={15} /> : <Play size={15} />}
       </button>
 
-      <GhostBtn label="Avanzar 10 segundos" onClick={() => controls.skip(10)} color={t.text}>
-        <span style={{ position: "relative", display: "inline-flex" }}>
-          <RotateCw size={17} />
-          <span style={{ position: "absolute", fontSize: "5.5px", fontWeight: 700, bottom: "1px", left: "-1px", lineHeight: 1 }}>10</span>
-        </span>
+      <GhostBtn label="Avanzar 10 segundos" onClick={() => controls.skip(10)}>
+        <SkipGlyph dir="forward" />
       </GhostBtn>
 
-      <GhostBtn label="Capítulo siguiente" onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext} color={t.text}>
+      <GhostBtn label="Capítulo siguiente" onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext}>
         <SkipForward size={17} />
       </GhostBtn>
     </div>
   );
 
   const progressRow = (
-    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-      <span style={{ fontSize: "10px", color: dim, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
-        {fmt(chElapsed)}
-      </span>
-
-      <div style={{ flex: 1 }}>
+    <div className="flex items-center gap-2.5">
+      <span className="shrink-0 text-micro text-(--r-ink-dim) figures">{fmt(chElapsed)}</span>
+      <div className="flex-1">
         <SeekBar
           pct={chPct}
-          theme={t}
           trackHeight={3}
           touchPadding={10}
           onSeekRatio={(r) => controls.seek(chStart + r * chDur)}
           previewTime={(r) => fmt(r * chDur)}
         />
       </div>
-
-      <span style={{ fontSize: "10px", color: dim, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
-        {fmt(chDur)}
-      </span>
+      <span className="shrink-0 text-micro text-(--r-ink-dim) figures">{fmt(chDur)}</span>
     </div>
   );
 
   return (
     <div
-      className="absolute left-1/2 z-50 -translate-x-1/2"
-      style={{
-        bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))",
+      style={readerVars(t)}
+      className={cn(
+        "reader-ui reader-float absolute left-1/2 z-50 -translate-x-1/2 rounded-xl",
+        "bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]",
         // En móvil apuramos los márgenes: cada px de barra cuenta.
-        width: isPhone
-          ? "min(600px, calc(100% - 1.25rem))"
-          : "min(600px, calc(100% - 3rem))",
-        borderRadius: "12px",
-        background: `${t.bg}f2`,
-        border: `1px solid ${panelBorder}`,
-        boxShadow: panelShadow,
-        backdropFilter: "blur(24px)",
-        overflow: "visible",
-      }}
+        isPhone ? "w-[min(600px,calc(100%-1.25rem))]" : "w-[min(600px,calc(100%-3rem))]",
+      )}
     >
-      {/* Volume slider floating above (no en móvil: allí el volumen se
-          controla con los botones físicos; iOS además ignora audio.volume) */}
+      {/* Volumen flotante (no en móvil: allí el volumen se controla con los
+          botones físicos; iOS además ignora audio.volume) */}
       {showVolume && !isPhone && (
-        <div
-          style={{
-            position: "absolute", bottom: "calc(100% + 8px)", left: "14px",
-            background: `${t.bg}f4`, border: `1px solid ${panelBorder}`,
-            borderRadius: "10px", backdropFilter: "blur(24px)", boxShadow: panelShadow,
-            display: "flex", alignItems: "center", gap: "8px", padding: "8px 12px",
-          }}
-        >
-          <VolumeX size={12} style={{ color: dim, flexShrink: 0 }} />
+        <div className={cn(POPOVER, "left-3.5 flex items-center gap-2 px-3 py-2")}>
+          <VolumeX size={12} className="shrink-0 text-(--r-ink-dim)" />
           <input
             type="range" min={0} max={1} step={0.02}
             aria-label="Volumen"
             value={volume}
             onChange={(e) => controls.setVolume(Number(e.target.value))}
+            className="h-[3px] w-20 cursor-pointer accent-(--r-accent)"
             style={{
-              width: "80px", height: "3px", accentColor: t.link,
-              cursor: "pointer",
-              background: `linear-gradient(to right, ${t.link} ${volume * 100}%, ${t.text}20 ${volume * 100}%)`,
+              background: `linear-gradient(to right, var(--r-accent) ${volume * 100}%, var(--r-line) ${volume * 100}%)`,
             }}
           />
-          <Volume2 size={12} style={{ color: dim, flexShrink: 0 }} />
+          <Volume2 size={12} className="shrink-0 text-(--r-ink-dim)" />
         </div>
       )}
 
-      {/* Speed picker floating above */}
+      {/* Velocidad */}
       {showSpeed && (
-        <div
-          style={{
-            position: "absolute", bottom: "calc(100% + 8px)", left: "14px",
-            background: `${t.bg}f4`, border: `1px solid ${panelBorder}`,
-            borderRadius: "10px", backdropFilter: "blur(24px)", boxShadow: panelShadow,
-            display: "flex", gap: "2px", padding: "5px 6px",
-          }}
-        >
-          {RATES.map((r) => (
-            <button
-              key={r}
-              onClick={() => { controls.setRate(r); setShowSpeed(false); }}
-              aria-pressed={state.playbackRate === r}
-              aria-label={`Velocidad ${r}×`}
-              style={{
-                fontSize: "11px", fontWeight: state.playbackRate === r ? 600 : 400,
-                padding: isTouchDevice ? "10px 11px" : "4px 9px", borderRadius: "8px",
-                background: state.playbackRate === r ? `${t.link}20` : "transparent",
-                color: state.playbackRate === r ? t.link : `${t.text}b3`,
-                transition: "all .1s",
-              }}
-            >
-              {r}×
-            </button>
-          ))}
+        <div className={cn(POPOVER, "left-3.5 flex gap-0.5 px-1.5 py-[5px]")}>
+          {RATES.map((r) => {
+            const on = state.playbackRate === r;
+            return (
+              <button
+                key={r}
+                onClick={() => { controls.setRate(r); setShowSpeed(false); }}
+                aria-pressed={on}
+                aria-label={`Velocidad ${r}×`}
+                className={cn(
+                  "rounded-md px-[9px] py-1 text-micro figures transition-colors touch:px-[11px] touch:py-2.5",
+                  on ? "bg-(--r-accent-soft) font-semibold text-(--r-accent)" : "text-(--r-ink-soft)",
+                )}
+              >
+                {r}×
+              </button>
+            );
+          })}
         </div>
       )}
 
-      {/* Settings popup floating above */}
+      {/* Ajustes */}
       {showSettings && (
-        <div
-          style={{
-            position: "absolute", bottom: "calc(100% + 8px)", right: "14px",
-            background: `${t.bg}f4`, border: `1px solid ${panelBorder}`,
-            borderRadius: "10px", backdropFilter: "blur(24px)", boxShadow: panelShadow,
-            padding: "10px 14px", display: "flex", flexDirection: "column", gap: "10px",
-            minWidth: "180px",
-          }}
-        >
-          {/* Seguir toggle */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <Navigation size={12} style={{ color: scrollSync ? t.link : dim }} />
-              <span style={{ fontSize: "11px", color: t.text }}>Seguir texto</span>
+        <div className={cn(POPOVER, "right-3.5 flex min-w-[180px] flex-col gap-2.5 px-3.5 py-2.5")}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5">
+              <Navigation size={12} className={scrollSync ? "text-(--r-accent)" : "text-(--r-ink-dim)"} />
+              <span className="text-micro">Seguir texto</span>
             </div>
             <button
               onClick={onToggleScrollSync}
               role="switch"
               aria-checked={!!scrollSync}
               aria-label="Seguir el texto mientras suena"
-              style={{
-                width: "32px", height: "18px", borderRadius: "99px", flexShrink: 0,
-                background: scrollSync ? t.link : `${t.text}20`,
-                position: "relative", transition: "background .2s",
-              }}
+              className={cn(
+                "relative h-[18px] w-8 shrink-0 rounded-full transition-colors",
+                scrollSync ? "bg-(--r-accent)" : "bg-(--r-ink-ghost)",
+              )}
             >
-              <span style={{
-                position: "absolute", top: "2px",
-                left: scrollSync ? "16px" : "2px",
-                width: "14px", height: "14px", borderRadius: "50%",
-                background: "#fff", transition: "left .2s",
-                boxShadow: "0 1px 3px #0003",
-              }} />
+              <span
+                className={cn(
+                  "absolute top-0.5 size-3.5 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.2)] transition-[left] duration-250",
+                  scrollSync ? "left-4" : "left-0.5",
+                )}
+              />
             </button>
           </div>
 
-          {/* Reset mapping */}
           {onResetMapping && (
             <button
               onClick={() => { onResetMapping(); closeAll(); }}
-              style={{
-                fontSize: "11px", color: `${t.text}b3`, textAlign: "left",
-                padding: isTouchDevice ? "8px 0" : "2px 0",
-              }}
-              className="hover:opacity-60 transition-opacity"
+              className="py-0.5 text-left text-micro text-(--r-ink-soft) transition-opacity hover:opacity-60 touch:py-2"
             >
               Resetear mapeo de capítulos
             </button>
           )}
 
-          {/* Offset — solo si seguir activo */}
+          {/* Desfase de la línea — solo si "seguir" está activo */}
           {scrollSync && onAdjustCursor && (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
-              <span style={{ fontSize: "11px", color: `${t.text}b3` }}>Línea</span>
-              <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-micro text-(--r-ink-soft)">Línea</span>
+              <div className="flex items-center gap-0.5">
                 <button
                   onClick={() => onAdjustCursor(-2)}
                   aria-label="Adelantar la línea resaltada 2 segundos"
-                  className="hover:opacity-60 transition-opacity"
-                  style={{
-                    fontSize: "15px", color: `${t.text}b3`, lineHeight: 1,
-                    padding: isTouchDevice ? "10px 12px" : "0 6px",
-                  }}
+                  className={STEP_BTN}
                 >−</button>
-                <span style={{
-                  fontSize: "11px", fontWeight: 600, minWidth: "2.5rem", textAlign: "center",
-                  fontVariantNumeric: "tabular-nums",
-                  color: cursorOffset !== 0 ? t.link : `${t.text}80`,
-                }}>
+                <span
+                  className={cn(
+                    "min-w-10 text-center text-micro font-semibold figures",
+                    cursorOffset !== 0 ? "text-(--r-accent)" : "text-(--r-ink-faint)",
+                  )}
+                >
                   {cursorOffset > 0 ? `+${cursorOffset}s` : cursorOffset !== 0 ? `${cursorOffset}s` : "0 s"}
                 </span>
                 <button
                   onClick={() => onAdjustCursor(2)}
                   aria-label="Retrasar la línea resaltada 2 segundos"
-                  className="hover:opacity-60 transition-opacity"
-                  style={{
-                    fontSize: "15px", color: `${t.text}b3`, lineHeight: 1,
-                    padding: isTouchDevice ? "10px 12px" : "0 6px",
-                  }}
+                  className={STEP_BTN}
                 >+</button>
               </div>
             </div>
@@ -409,8 +319,7 @@ export default function AudiobookPlayer({
           {isPhone && (
             <button
               onClick={() => { closeAll(); controls.removeFile(); }}
-              style={{ fontSize: "11px", color: "#e5484d", textAlign: "left", padding: "8px 0" }}
-              className="hover:opacity-60 transition-opacity"
+              className="py-2 text-left text-micro text-(--r-danger) transition-opacity hover:opacity-60"
             >
               Desvincular audiolibro
             </button>
@@ -418,24 +327,22 @@ export default function AudiobookPlayer({
         </div>
       )}
 
-      <div style={{ padding: "10px 16px 12px", display: "flex", flexDirection: "column", gap: isPhone ? "4px" : "8px" }}>
+      <div className={cn("flex flex-col px-4 pt-2.5 pb-3", isPhone ? "gap-1" : "gap-2")}>
         {isPhone ? (
           <>
             {/* ── Móvil: transporte / progreso / secundarios ──
                 Tres filas: la única forma de que los 5 botones de transporte
                 tengan zona pulsable decente en un móvil estrecho. */}
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              {transport}
-            </div>
+            <div className="flex justify-center">{transport}</div>
 
             {progressRow}
 
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
                 {speedBtn}
                 {statusChips}
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+              <div className="flex items-center gap-1">
                 {expandBtn}
                 {settingsBtn}
               </div>
@@ -443,24 +350,19 @@ export default function AudiobookPlayer({
           </>
         ) : (
           <>
-            {/* ── iPad/escritorio · Row 1: left | center controls | right ── */}
-            <div style={{ display: "flex", alignItems: "center", gap: "0" }}>
-              {/* Left: volume + speed + status */}
-              <div style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1 }}>
+            {/* ── iPad/escritorio · fila 1: izquierda | transporte | derecha ── */}
+            <div className="flex items-center">
+              <div className="flex flex-1 items-center gap-1.5">
                 <button
                   onClick={() => { setShowVolume((s) => !s); setShowSpeed(false); setShowSettings(false); }}
                   aria-label="Volumen"
                   aria-expanded={showVolume}
-                  style={{
-                    display: "flex", alignItems: "center",
-                    color: showVolume ? t.link : volume === 0 ? `${t.text}80` : dim,
-                    // En iPad (táctil pero ancho) también engorda la zona pulsable.
-                    padding: isTouchDevice ? "10px 8px" : "2px 4px",
-                    borderRadius: "6px",
-                    background: showVolume ? `${t.link}12` : "transparent",
-                    transition: "all .1s",
-                  }}
-                  className="hover:opacity-75"
+                  className={cn(
+                    TOGGLE,
+                    showVolume
+                      ? "bg-(--r-accent-soft) text-(--r-accent)"
+                      : volume === 0 ? "text-(--r-ink-faint)" : "text-(--r-ink-dim)",
+                  )}
                 >
                   <VolumeIcon size={14} />
                 </button>
@@ -469,20 +371,14 @@ export default function AudiobookPlayer({
                 {statusChips}
               </div>
 
-              {/* Center: transport */}
               {transport}
 
-              {/* Right: audio mode + settings + close */}
-              <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "8px" }}>
+              <div className="flex flex-1 items-center justify-end gap-2">
                 {expandBtn}
                 {settingsBtn}
                 <button
                   onClick={controls.removeFile}
-                  style={{
-                    color: `${t.text}80`, display: "flex",
-                    padding: isTouchDevice ? "10px" : "2px",
-                  }}
-                  className="transition-opacity hover:opacity-60"
+                  className="flex p-0.5 text-(--r-ink-faint) transition-opacity hover:opacity-60 touch:p-2.5"
                   title="Desvincular"
                   aria-label="Desvincular audiolibro"
                 >
@@ -491,7 +387,7 @@ export default function AudiobookPlayer({
               </div>
             </div>
 
-            {/* ── Escritorio · Row 2: progress bar ── */}
+            {/* ── Escritorio · fila 2: progreso ── */}
             {progressRow}
           </>
         )}
@@ -500,8 +396,35 @@ export default function AudiobookPlayer({
   );
 }
 
-function GhostBtn({ onClick, faded, color, label, children }: {
-  onClick?: () => void; faded?: boolean; color: string; label: string; children: React.ReactNode;
+/* Clases compartidas. Las variantes `touch:` engordan la zona pulsable en
+   pantallas táctiles (iPad incluido) sin agrandar los iconos. */
+const TOGGLE =
+  "flex items-center rounded-md px-1 py-0.5 transition-colors hover:opacity-75 touch:px-2 touch:py-2.5";
+const ICON_BTN = "flex items-center p-[3px] transition-[color,opacity] hover:opacity-70 touch:p-2.5";
+const STEP_BTN =
+  "px-1.5 text-[15px] leading-none text-(--r-ink-soft) transition-opacity hover:opacity-60 touch:px-3 touch:py-2.5";
+const POPOVER = "reader-float absolute bottom-[calc(100%+8px)] rounded-[10px]";
+
+/** Icono de saltar 10 s con la cifra dentro de la flecha. */
+function SkipGlyph({ dir }: { dir: "back" | "forward" }) {
+  const Icon = dir === "back" ? RotateCcw : RotateCw;
+  return (
+    <span className="relative inline-flex">
+      <Icon size={17} />
+      <span
+        className={cn(
+          "absolute bottom-px text-[5.5px] font-bold leading-none",
+          dir === "back" ? "-right-px" : "-left-px",
+        )}
+      >
+        10
+      </span>
+    </span>
+  );
+}
+
+function GhostBtn({ onClick, faded, label, children }: {
+  onClick?: () => void; faded?: boolean; label: string; children: React.ReactNode;
 }) {
   return (
     <button
@@ -510,14 +433,8 @@ function GhostBtn({ onClick, faded, color, label, children }: {
       disabled={faded}
       aria-label={label}
       title={label}
-      className="flex items-center justify-center rounded-full transition-opacity hover:opacity-50"
-      style={{
-        // En táctil, zona pulsable ~40px sin que el icono crezca.
-        padding: isTouchDevice ? "11px" : "5px",
-        opacity: faded ? 0.25 : 1,
-        cursor: faded ? "default" : "pointer",
-        color,
-      }}
+      // En táctil, zona pulsable ~40px sin que el icono crezca.
+      className="flex items-center justify-center rounded-full p-[5px] transition-opacity enabled:hover:opacity-50 disabled:cursor-default disabled:opacity-25 touch:p-[11px]"
     >
       {children}
     </button>

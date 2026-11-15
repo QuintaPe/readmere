@@ -4,6 +4,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,35 +54,40 @@ export function CoverPickerDialog({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Elige una portada</DialogTitle>
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium">{title}</span>
+          <DialogDescription>
+            <span className="font-display text-foreground">{title}</span>
             {author && <span> · {author}</span>}
-          </p>
+          </DialogDescription>
         </DialogHeader>
 
         {loading ? (
-          <div className="grid grid-cols-4 gap-3 py-4">
+          <div className="grid grid-cols-3 gap-4 py-2 sm:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="aspect-[2/3] rounded-lg" />
+              <Skeleton key={i} className="aspect-[2/3] rounded-[3px]" />
             ))}
           </div>
         ) : covers.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-8 text-center text-muted-foreground">
-            <BookOpen className="h-10 w-10" />
-            <p className="text-sm">
-              No se encontraron portadas para este libro.
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <BookOpen className="h-7 w-7 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              No se encontraron portadas para este libro. Se usará una cubierta con su título.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-4 gap-3 py-4">
+          <div role="radiogroup" aria-label="Portadas encontradas" className="grid grid-cols-3 gap-4 py-2 sm:grid-cols-4">
             {covers.map((c, i) => (
               <button
                 key={i}
+                role="radio"
+                aria-checked={selected === c.url}
+                aria-label={`Portada ${i + 1}`}
                 onClick={() => setSelected(c.url === selected ? null : c.url)}
-                className={`relative aspect-[2/3] overflow-hidden rounded-lg border-2 transition-all ${
+                className={`relative aspect-[2/3] overflow-hidden rounded-[3px] outline-none ring-offset-2 ring-offset-background transition-[box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-ring ${
                   selected === c.url
-                    ? "border-primary shadow-lg scale-105"
-                    : "border-transparent hover:border-muted-foreground/40"
+                    ? "ring-2 ring-primary"
+                    : selected
+                      ? "opacity-60 hover:opacity-100"
+                      : "hover:opacity-90"
                 }`}
               >
                 <img
@@ -95,18 +101,16 @@ export function CoverPickerDialog({
                   }}
                 />
                 {selected === c.url && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-primary/20">
-                    <div className="rounded-full bg-primary p-1">
-                      <Check className="h-4 w-4 text-primary-foreground" />
-                    </div>
-                  </div>
+                  <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  </span>
                 )}
               </button>
             ))}
           </div>
         )}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={handleSkip}>
             Sin portada
           </Button>

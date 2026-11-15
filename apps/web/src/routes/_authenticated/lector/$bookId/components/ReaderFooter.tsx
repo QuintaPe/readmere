@@ -28,11 +28,11 @@ export default function ReaderFooter({ theme: t, stats }: ReaderFooterProps) {
         style={{ background: `${t.text}14` }}
       >
         <div
-          className="h-full transition-[width] duration-700"
+          className="h-full transition-[width] duration-400"
           style={{ width: `${pct}%`, background: `${t.link}99` }}
         />
       </div>
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 text-[11px] tabular-nums">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 text-micro tabular-nums">
         <span>
           {mins === null
             ? " "

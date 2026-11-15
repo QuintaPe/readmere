@@ -33,7 +33,7 @@ export default function PositionConflictBanner({
         background: t.bg,
         color: t.text,
         borderColor: `${t.text}26`,
-        boxShadow: `0 16px 40px -18px ${t.text}55`,
+        boxShadow: "0 16px 40px -18px rgb(0 0 0 / 0.45)",
       }}
     >
       <div className="flex gap-3">
@@ -43,7 +43,7 @@ export default function PositionConflictBanner({
           style={{ color: t.link }}
         />
         <div className="min-w-0 flex-1">
-          <p id="pos-conflict-title" className="font-display text-[17px] font-medium leading-snug">
+          <p id="pos-conflict-title" className="font-display text-lg font-medium leading-snug">
             {tr("conflict.title")}
           </p>
           <p

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
 
 const BASE =
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-micro font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 const variantClasses: Record<BadgeVariant, string> = {
   default: "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",

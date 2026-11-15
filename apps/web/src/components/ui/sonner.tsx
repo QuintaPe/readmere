@@ -55,9 +55,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
           info:
             "!border-l-primary [&>[data-icon]]:!bg-primary/15 " +
             "[&>[data-icon]>svg]:!text-primary",
-          title: "text-[13.5px] font-medium leading-snug text-foreground",
+          title: "text-sm font-medium leading-snug text-foreground",
           description:
-            "!text-muted-foreground text-[12.5px] leading-relaxed mt-0.5",
+            "!text-muted-foreground text-xs leading-relaxed mt-0.5",
           actionButton:
             "!bg-primary !text-primary-foreground !rounded-md !px-2.5 !py-1 " +
             "!text-xs !font-medium hover:!bg-primary/90 transition-colors",

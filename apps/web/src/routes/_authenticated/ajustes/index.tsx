@@ -22,7 +22,7 @@ import { useSettingsForm } from "./hooks/useSettingsForm";
 // del tema activo.
 const THEME_PREVIEW = {
   light: { bg: "oklch(0.972 0.012 85)", ink: "oklch(0.22 0.014 60)" },
-  dark: { bg: "oklch(0.165 0.006 70)", ink: "oklch(0.93 0.012 85)" },
+  dark: { bg: "oklch(0.155 0.006 70)", ink: "oklch(0.93 0.012 85)" },
 } as const;
 
 export default function SettingsPage() {
@@ -63,7 +63,7 @@ export default function SettingsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-10 px-4 py-6 sm:px-6 sm:py-10">
+    <div className="page page-narrow space-y-10">
       <div className="flex items-center gap-4">
         <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-border bg-card font-display text-xl font-medium text-primary">
           {initials}
@@ -141,7 +141,7 @@ export default function SettingsPage() {
                 value={[dailyGoal]}
                 onValueChange={([v]) => setDailyGoal(v)}
               />
-              <p className="text-right text-xs font-semibold text-primary">
+              <p className="text-right text-xs font-semibold text-foreground figures">
                 {t("settings:dailyGoalValue", { count: dailyGoal })}
               </p>
             </div>
@@ -158,7 +158,7 @@ export default function SettingsPage() {
                 value={[newCardsPerDay]}
                 onValueChange={([v]) => setNewCardsPerDay(v)}
               />
-              <p className="text-right text-xs font-semibold text-primary">
+              <p className="text-right text-xs font-semibold text-foreground figures">
                 {t("settings:newCardsPerDayValue", { count: newCardsPerDay })}
               </p>
             </div>

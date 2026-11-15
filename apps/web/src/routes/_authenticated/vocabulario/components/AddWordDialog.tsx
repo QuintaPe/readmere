@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createWord } from "@/modules/words";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/Field";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -15,9 +15,10 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { X } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 import { translateWord } from "@/lib/ai.functions";
 import { toast } from "sonner";
 
@@ -83,107 +84,137 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
   }
 
   return (
-    <DialogContent>
+    <DialogContent className="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>Añadir palabra</DialogTitle>
+        <DialogDescription>
+          Escribe la palabra y deja que la IA rellene el resto, o complétalo a mano.
+        </DialogDescription>
       </DialogHeader>
-      <div className="space-y-3">
-        <div className="flex gap-2">
-          <div className="flex-1">
-            <Label>Palabra *</Label>
-            <Input
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              autoFocus
-              onKeyDown={(e) => e.key === "Enter" && fillWithAi()}
-            />
-          </div>
-          <div>
-            <Label>Idioma</Label>
-            <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger className="w-24">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="en">EN</SelectItem>
-                <SelectItem value="fr">FR</SelectItem>
-                <SelectItem value="de">DE</SelectItem>
-                <SelectItem value="it">IT</SelectItem>
-                <SelectItem value="pt">PT</SelectItem>
-                <SelectItem value="ja">JA</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
+      >
+        <div className="grid grid-cols-[1fr_auto] gap-3">
+          <Field label="Palabra" required>
+            {(id) => (
+              <Input
+                id={id}
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                autoFocus
+                required
+                className="font-display text-base"
+                onKeyDown={(e) => {
+                  // Intro en la palabra: rellenar con IA (no enviar)
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    fillWithAi();
+                  }
+                }}
+              />
+            )}
+          </Field>
+          <Field label="Idioma">
+            {(id) => (
+              <Select value={language} onValueChange={setLanguage}>
+                <SelectTrigger id={id} className="w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {["en", "fr", "de", "it", "pt", "ja"].map((l) => (
+                    <SelectItem key={l} value={l}>
+                      {l.toUpperCase()}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
         </div>
+
         <Button
-          variant="secondary"
-          size="sm"
+          type="button"
+          variant="outline"
           className="w-full gap-2"
           onClick={fillWithAi}
           disabled={loadingAi || !term.trim()}
         >
           {loadingAi ? (
-            <>
-              <X className="h-3.5 w-3.5 animate-spin" /> Buscando...
-            </>
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            "✨ Rellenar con IA"
+            <Sparkles className="h-4 w-4" />
           )}
+          {loadingAi ? "Buscando…" : "Rellenar con IA"}
         </Button>
-        <div>
-          <Label>Traducción</Label>
-          <Input
-            value={translation}
-            onChange={(e) => setTranslation(e.target.value)}
-          />
+
+        <Field label="Traducción">
+          {(id) => (
+            <Input id={id} value={translation} onChange={(e) => setTranslation(e.target.value)} />
+          )}
+        </Field>
+
+        <div className="grid grid-cols-[1fr_auto] gap-3">
+          <Field label="Forma base">
+            {(id) => (
+              <Input
+                id={id}
+                value={lemma}
+                onChange={(e) => setLemma(e.target.value)}
+                placeholder="ej.: run"
+              />
+            )}
+          </Field>
+          <Field label="Nivel CEFR">
+            {(id) => (
+              <Select value={difficulty} onValueChange={setDifficulty}>
+                <SelectTrigger id={id} className="w-24">
+                  <SelectValue placeholder="—" />
+                </SelectTrigger>
+                <SelectContent>
+                  {["A1", "A2", "B1", "B2", "C1", "C2"].map((l) => (
+                    <SelectItem key={l} value={l}>
+                      {l}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
         </div>
-        <div className="flex gap-2">
-          <div className="flex-1">
-            <Label>Forma base</Label>
-            <Input
-              value={lemma}
-              onChange={(e) => setLemma(e.target.value)}
-              placeholder="ej: run"
+
+        <Field label="Definición">
+          {(id) => (
+            <Textarea
+              id={id}
+              value={definition}
+              onChange={(e) => setDefinition(e.target.value)}
+              rows={2}
+              className="prose-reading"
             />
-          </div>
-          <div>
-            <Label>Nivel CEFR</Label>
-            <Select value={difficulty} onValueChange={setDifficulty}>
-              <SelectTrigger className="w-28">
-                <SelectValue placeholder="Nivel" />
-              </SelectTrigger>
-              <SelectContent>
-                {["A1", "A2", "B1", "B2", "C1", "C2"].map((l) => (
-                  <SelectItem key={l} value={l}>
-                    {l}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div>
-          <Label>Definición</Label>
-          <Textarea
-            value={definition}
-            onChange={(e) => setDefinition(e.target.value)}
-            rows={2}
-          />
-        </div>
-        <div>
-          <Label>Ejemplo</Label>
-          <Textarea
-            value={example}
-            onChange={(e) => setExample(e.target.value)}
-            rows={2}
-          />
-        </div>
-      </div>
-      <DialogFooter>
-        <Button onClick={save} disabled={loading || !term.trim()}>
-          Guardar
-        </Button>
-      </DialogFooter>
+          )}
+        </Field>
+        <Field label="Ejemplo" hint="La frase en la que la encontraste ayuda a recordarla.">
+          {(id) => (
+            <Textarea
+              id={id}
+              value={example}
+              onChange={(e) => setExample(e.target.value)}
+              rows={2}
+              className="prose-reading italic"
+            />
+          )}
+        </Field>
+
+        <DialogFooter>
+          <Button type="submit" disabled={loading || !term.trim()}>
+            {loading ? "Guardando…" : "Guardar palabra"}
+          </Button>
+        </DialogFooter>
+      </form>
     </DialogContent>
   );
 }

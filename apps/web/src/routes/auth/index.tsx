@@ -97,7 +97,6 @@ export default function AuthPage() {
 
       {/* ── Brand panel ─────────────────────────────────────────────────────── */}
       <aside className="relative hidden overflow-hidden border-r border-border/40 bg-gradient-to-br from-card/50 via-background to-background md:flex md:flex-col md:justify-between md:p-14">
-        <div className="landing-grid pointer-events-none absolute inset-0 opacity-50" />
 
         <div className="relative z-10">
           <Wordmark />
@@ -122,7 +121,7 @@ export default function AuthPage() {
           </p>
         </div>
 
-        <p className="relative z-10 text-[12px] uppercase tracking-[0.2em] text-muted-foreground/70">
+        <p className="relative z-10 text-xs uppercase tracking-[0.2em] text-muted-foreground/70">
           {t("brandFeatures")}
         </p>
       </aside>
@@ -137,7 +136,7 @@ export default function AuthPage() {
           <h1 className="font-display text-[32px] font-medium leading-tight tracking-tight">
             {heading.title}
           </h1>
-          <p className="mt-2 text-[15px] text-muted-foreground">{heading.sub}</p>
+          <p className="mt-2 text-reading text-muted-foreground">{heading.sub}</p>
 
           <Button
             type="button"
@@ -153,7 +152,7 @@ export default function AuthPage() {
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-border/60" />
             </div>
-            <div className="relative flex justify-center text-[11px] uppercase tracking-[0.18em]">
+            <div className="relative flex justify-center text-micro uppercase tracking-[0.18em]">
               <span className="bg-background px-3 text-muted-foreground">{t("orWithEmail")}</span>
             </div>
           </div>
@@ -191,7 +190,7 @@ export default function AuthPage() {
             </TabsContent>
           </Tabs>
 
-          <p className="mt-8 text-center text-[12px] text-muted-foreground/70">
+          <p className="mt-8 text-center text-xs text-muted-foreground/70">
             {t("footerPerks")}
             <Link to="/" viewTransition className="underline-offset-4 hover:text-foreground hover:underline">
               {t("backToHome")}

@@ -66,7 +66,7 @@ export function BookCover({
           <p className="font-display text-[clamp(0.8rem,9cqw,1.35rem)] font-medium leading-[1.08] line-clamp-5">
             {title}
           </p>
-          <p className="truncate text-[10px] uppercase tracking-[0.16em] opacity-70">
+          <p className="truncate text-micro uppercase tracking-[0.16em] opacity-70">
             {author || " "}
           </p>
         </div>
