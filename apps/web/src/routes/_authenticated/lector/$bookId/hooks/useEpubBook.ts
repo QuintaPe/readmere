@@ -230,14 +230,23 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
       // progreso es siempre 0. Lo generamos en segundo plano (puede tardar en
       // libros grandes) para no bloquear el render inicial. Al terminar,
       // reguardamos el progreso del CFI actual ya con el porcentaje real.
+      // Solo cuando la generación TERMINA el porcentaje es fiable: mientras
+      // corre, `locations.length()` ya es > 0 pero con un índice a medias
+      // que da porcentajes falsos (a menudo 0).
+      let locationsReady = false;
+      // Último progreso conocido: el del servidor al abrir, y después el que
+      // vayamos calculando con las locations completas.
+      let lastProgress = Number(book.progress) || 0;
       epubBook.locations
         .generate(1600)
         .then(() => {
           if (cancelled) return;
+          locationsReady = true;
           const cfi = currentCfiRef.current;
           if (!cfi) return;
           try {
-            const progress = epubBook.locations.percentageFromCfi(cfi) ?? 0;
+            const progress = epubBook.locations.percentageFromCfi(cfi) ?? lastProgress;
+            lastProgress = progress;
             if (saveProgressTimer.current) clearTimeout(saveProgressTimer.current);
             fetchApi(`/books/${bookId}`, {
               method: "PUT",
@@ -264,18 +273,17 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
         const cfi = location?.start?.cfi;
         if (!cfi) return;
         currentCfiRef.current = cfi;
-        // Preferimos el porcentaje calculado desde las "locations" ya
-        // generadas. Si aún no están listas, el valor nativo vale 0: guardar
-        // ese 0 borraba el progreso real cuando se salía del libro antes de
-        // que terminara la generación (en libros grandes tarda). En ese caso
-        // conservamos el último progreso conocido del servidor.
-        let progress: number =
-          location?.start?.percentage || Number(book.progress) || 0;
-        try {
-          if (epubBook.locations?.length()) {
+        // Porcentaje real solo con las locations completas. Antes de eso el
+        // valor nativo vale 0 y guardarlo borraba el progreso cuando se salía
+        // del libro pronto (en libros grandes la generación tarda): se
+        // conserva el último progreso conocido.
+        let progress = lastProgress;
+        if (locationsReady) {
+          try {
             progress = epubBook.locations.percentageFromCfi(cfi) ?? progress;
-          }
-        } catch { /* noop */ }
+            lastProgress = progress;
+          } catch { /* noop */ }
+        }
         try {
           const views = rendition.manager?.views?._views || [];
           if (views[0]) {

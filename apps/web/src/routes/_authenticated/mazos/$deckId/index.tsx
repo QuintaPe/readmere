@@ -99,6 +99,7 @@ export default function DeckDetail() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="h-10 pl-9 touch:h-11"
+                aria-label="Buscar en el mazo"
                 placeholder="Buscar en el mazo..."
                 value={q}
                 onChange={(e) => setQ(e.target.value)}

@@ -95,7 +95,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
 
   return (
     <div onKeyDown={onKeyDown}>
-      <div className="flex items-center gap-2 border-b border-border px-4 pb-3">
+      <div className="flex items-center gap-2 border-b border-border pb-3 pl-4 pr-12">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
@@ -110,7 +110,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
           placeholder="Buscar palabras, libros, mazos…"
           className="h-9 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
-        <kbd className="touch:hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+        <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline touch:hidden">
           esc
         </kbd>
       </div>
@@ -172,18 +172,19 @@ export default function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="ml-auto flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:w-64"
+        aria-label="Buscar"
+        className="ml-auto flex h-10 w-10 items-center justify-center gap-2 rounded-md text-muted-foreground transition-colors hover:text-foreground sm:h-9 sm:w-64 sm:justify-start sm:border sm:border-border sm:bg-card sm:px-3 sm:text-sm sm:hover:border-foreground/30"
       >
-        <Search className="h-3.5 w-3.5" />
+        <Search className="h-5 w-5 sm:h-3.5 sm:w-3.5" />
         <span className="hidden flex-1 text-left sm:inline">
           Buscar palabras, libros…
         </span>
-        <kbd className="touch:hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px]">
+        <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] sm:inline touch:hidden">
           Ctrl K
         </kbd>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="gap-0 p-0 pt-4 sm:max-w-lg">
+        <DialogContent className="gap-0 p-0 pt-4 max-sm:top-3 max-sm:translate-y-0 sm:max-w-lg">
           <DialogTitle className="sr-only">Búsqueda global</DialogTitle>
           {open && <SearchContent onClose={() => setOpen(false)} />}
         </DialogContent>

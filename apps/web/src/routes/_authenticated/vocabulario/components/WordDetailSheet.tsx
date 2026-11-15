@@ -341,7 +341,7 @@ export default function WordDetailSheet({
                   </div>
                 )}
 
-                <div className="flex gap-2 border-t border-border p-6">
+                <div className="flex gap-2 border-t border-border p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                   {editing ? (
                     <>
                       <Button

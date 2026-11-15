@@ -8,5 +8,9 @@
   "stats": "Statistics",
   "admin": "Administration",
   "settings": "Settings",
-  "signOut": "Sign out"
+  "signOut": "Sign out",
+  "tabHome": "Home",
+  "tabReview": "Review",
+  "tabMore": "More",
+  "mainNav": "Main navigation"
 }

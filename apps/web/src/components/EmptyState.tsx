@@ -9,6 +9,9 @@ interface EmptyStateProps {
   actions?: ReactNode;
   /** `sheet` lo pinta como una hoja; `plain` lo deja sobre el fondo. */
   variant?: "sheet" | "plain";
+  /** h1 cuando el estado vacío es todo el contenido de la página. */
+
+  headingLevel?: "h1" | "h2";
   className?: string;
 }
 
@@ -19,8 +22,10 @@ export function EmptyState({
   children,
   actions,
   variant = "sheet",
+  headingLevel = "h2",
   className,
 }: EmptyStateProps) {
+  const Heading = headingLevel;
   return (
     <div
       className={cn(
@@ -36,9 +41,9 @@ export function EmptyState({
           ⁂
         </span>
       )}
-      <h2 className="mt-5 font-display text-2xl font-medium md:text-3xl">
+      <Heading className="mt-5 font-display text-2xl font-medium md:text-3xl">
         {title}
-      </h2>
+      </Heading>
       {children && (
         <div className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
           {children}

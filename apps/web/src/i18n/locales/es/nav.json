@@ -8,5 +8,9 @@
   "stats": "Estadísticas",
   "admin": "Administración",
   "settings": "Ajustes",
-  "signOut": "Cerrar sesión"
+  "signOut": "Cerrar sesión",
+  "tabHome": "Inicio",
+  "tabReview": "Repasar",
+  "tabMore": "Más",
+  "mainNav": "Navegación principal"
 }

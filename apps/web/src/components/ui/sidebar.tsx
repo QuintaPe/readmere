@@ -216,10 +216,22 @@ const Sidebar = React.forwardRef<
               } as React.CSSProperties
             }
             side={side}
+            // Al abrir, el foco va a la sección actual (no al primer o último
+            // botón: llegó a caer en "Cerrar sesión", y un Intro sin querer
+            // cerraba la sesión).
+            onOpenAutoFocus={(e) => {
+              const active = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>(
+                "[data-active=\"true\"]",
+              );
+              if (active) {
+                e.preventDefault();
+                active.focus({ preventScroll: true });
+              }
+            }}
           >
             <SheetHeader className="sr-only">
-              <SheetTitle>Sidebar</SheetTitle>
-              <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+              <SheetTitle>Menú</SheetTitle>
+              <SheetDescription>Secciones de Readmere y ajustes de la cuenta.</SheetDescription>
             </SheetHeader>
             <div className="flex h-full w-full flex-col">{children}</div>
           </SheetContent>

@@ -71,6 +71,8 @@ export function useStatsData() {
   const [allSessions, setAllSessions] = useState<StudySession[]>([]);
   const [books, setBooks] = useState<Awaited<ReturnType<typeof listBooks>>>([]);
   const [reviewLogs, setReviewLogs] = useState<ReviewLog[]>([]);
+  // Sin esto la página pintaba ceros y gráficas vacías hasta recibir datos.
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const from30 = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
@@ -85,6 +87,7 @@ export function useStatsData() {
       setAllSessions(s);
       setBooks(b);
       setReviewLogs(r);
+      setLoading(false);
     });
   }, [user.id]);
 
@@ -131,6 +134,7 @@ export function useStatsData() {
       : null;
 
   return {
+    loading,
     retention,
     reviewLogCount: reviewLogs.length,
     forecast,

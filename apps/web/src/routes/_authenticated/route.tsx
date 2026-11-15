@@ -9,6 +9,9 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import GlobalSearch from "@/components/GlobalSearch";
 import { AppLoader } from "@/components/AppLoader";
+import { BrandLogo } from "@/components/BrandLogo";
+import { MobileTabBar } from "@/components/MobileTabBar";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "@/i18n";
 import { ShieldCheck } from "lucide-react";
 
@@ -71,6 +74,11 @@ export interface ProtectedOutletContext {
 export default function ProtectedRoute() {
   const { isAuthenticated, user } = useSessionGuard();
   const [chromeHidden, setChromeHidden] = useState(false);
+  const { pathname } = useLocation();
+  // Dentro de un libro el lector tiene su propia barra (con "volver"): en
+  // móvil/tablet se ocultan la cabecera de la app y la barra inferior para
+  // dejarle toda la altura de la pantalla al texto.
+  const inReader = /^\/lector\/[^/]+/.test(pathname);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -92,22 +100,51 @@ export default function ProtectedRoute() {
     <AuthContext.Provider value={{ user }}>
       {!chromeHidden && <ImpersonationBanner />}
       <SidebarProvider>
-        <div className="flex min-h-screen w-full">
+        {/* --app-header-h: alto de la cabecera visible; el lector lo resta
+            de la altura de pantalla. 0 cuando la cabecera está oculta. */}
+        <div
+          className={cn(
+            "flex min-h-screen w-full",
+            chromeHidden
+              ? "[--app-header-h:0px]"
+              : inReader
+                ? "[--app-header-h:0px] lg:[--app-header-h:calc(3.5rem+env(safe-area-inset-top))]"
+                : "[--app-header-h:calc(3.5rem+env(safe-area-inset-top))]",
+          )}
+        >
           {!chromeHidden && <AppSidebar />}
           <div className="flex min-w-0 flex-1 flex-col">
             {!chromeHidden && (
-              <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur sm:px-5">
-                <SidebarTrigger />
-                <span aria-hidden className="h-4 w-px bg-border" />
+              <header
+                className={cn(
+                  "sticky top-0 z-20 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-3 border-b border-border bg-background/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-5",
+                  inReader && "max-lg:hidden",
+                )}
+              >
+                {/* En móvil la barra inferior ("Más") abre el menú */}
+                <SidebarTrigger className="max-lg:hidden" />
+                <span aria-hidden className="h-4 w-px bg-border max-lg:hidden" />
+                <span className="flex lg:hidden">
+                  <BrandLogo size="sm" to="/dashboard" markOnly />
+                </span>
                 <SectionTitle />
                 <GlobalSearch />
               </header>
             )}
-            <main className="app-main min-w-0 flex-1">
+            <main
+              className={cn(
+                "app-main min-w-0 flex-1",
+                // Hueco para que la barra inferior no tape el final de la página
+                !chromeHidden &&
+                  !inReader &&
+                  "max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]",
+              )}
+            >
               <Outlet context={{ setChromeHidden } satisfies ProtectedOutletContext} />
             </main>
           </div>
         </div>
+        {!chromeHidden && !inReader && <MobileTabBar />}
       </SidebarProvider>
     </AuthContext.Provider>
   );

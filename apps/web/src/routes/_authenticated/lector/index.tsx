@@ -30,6 +30,7 @@ import {
 } from "@/components/CoverPickerDialog";
 import { fetchBookMetadata } from "@/lib/ai.functions";
 import BookCard from "./components/BookCard";
+import { usePrefetch } from "@/lib/prefetch";
 import BookDetailSheet from "./components/BookDetailSheet";
 import type { Book } from "@/types";
 
@@ -63,6 +64,7 @@ export default function Library() {
   >("recent");
 
   const { books, loading } = useBooks();
+  usePrefetch("reader");
 
   // Borrado con deshacer: el libro desaparece al instante y el DELETE real
   // (fila + copia local + archivo en Storage) se difiere 5s.
@@ -313,6 +315,7 @@ export default function Library() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="h-10 pl-9 touch:h-11"
+                aria-label="Buscar libros por título o autor"
                 placeholder="Buscar por título o autor..."
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -447,25 +450,30 @@ export default function Library() {
           )}
         </EmptyState>
       ) : (
-        <div className={`rise ${SHELF_GRID}`}>
-          {filtered.length === 0 ? (
-            <div className="col-span-full py-16 text-center">
-              <span aria-hidden className="asterism">
+        <>
+          {/* Título solo para lectores de pantalla: ordena la jerarquía
+            (h1 Biblioteca → h2 Estantería → h3 cada libro). */}
+          <h2 className="sr-only">Estantería</h2>
+          <div className={`stagger ${SHELF_GRID}`}>
+            {filtered.length === 0 ? (
+              <div className="col-span-full py-16 text-center">
+                <span aria-hidden className="asterism">
                 ⁂
-              </span>
-              <p className="mt-4 text-sm text-muted-foreground">
+                </span>
+                <p className="mt-4 text-sm text-muted-foreground">
                 No hay libros que coincidan con tu búsqueda.
-              </p>
-            </div>
-          ) : null}
-          {filtered.map((b) => (
-            <BookCard
-              key={b.id}
-              book={b}
-              onOpenDetail={() => setDetailBook(b)}
-            />
-          ))}
-        </div>
+                </p>
+              </div>
+            ) : null}
+            {filtered.map((b) => (
+              <BookCard
+                key={b.id}
+                book={b}
+                onOpenDetail={() => setDetailBook(b)}
+              />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
