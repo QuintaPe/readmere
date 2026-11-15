@@ -16,9 +16,8 @@ function useResolvedTheme(): ResolvedTheme {
   return resolved;
 }
 
-// Toast a juego con el tema oscuro índigo de la app: tarjeta translúcida con
-// blur (como los popovers), barra de acento a la izquierda y el icono dentro de
-// un halo circular tintado según el tipo. Sustituye a `richColors`, cuyos fondos
+// Toast a juego con el papel de la app: hoja opaca con filete de acento a la
+// izquierda y el icono dentro de un halo circular tintado según el tipo. Sustituye a `richColors`, cuyos fondos
 // rojo/verde saturados chocaban con la paleta.
 const Toaster = ({ ...props }: ToasterProps) => {
   const theme = useResolvedTheme();
@@ -31,9 +30,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast:
             "group toast pointer-events-auto flex w-full items-center gap-3 " +
-            "overflow-hidden rounded-xl !border !border-border/70 !bg-popover/85 " +
-            "p-4 text-sm !text-foreground backdrop-blur-xl " +
-            "shadow-[0_12px_36px_-10px_rgb(0_0_0/0.6)] " +
+            "overflow-hidden rounded-lg !border !border-border !bg-popover " +
+            "p-4 text-sm !text-foreground " +
+            "shadow-[0_14px_32px_-14px_rgb(0_0_0/0.45)] " +
             "!border-l-[3px] border-l-primary " +
             // Icono → halo circular con el acento del tipo
             "[&>[data-icon]]:m-0 [&>[data-icon]]:flex [&>[data-icon]]:size-8 " +

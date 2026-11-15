@@ -3,18 +3,17 @@ interface SettingSectionProps {
   children: React.ReactNode;
 }
 
+/** Un capítulo de ajustes: título serif sobre filete y filas separadas. */
 export default function SettingSection({
   title,
   children,
 }: SettingSectionProps) {
   return (
-    <div>
-      <p className="mb-1 px-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+    <section>
+      <h2 className="border-b border-foreground/70 pb-2 font-display text-xl font-medium">
         {title}
-      </p>
-      <div className="rounded-xl border border-border/50 bg-card divide-y divide-border/40 overflow-hidden">
-        {children}
-      </div>
-    </div>
+      </h2>
+      <div className="divide-y divide-border [&>div]:px-0">{children}</div>
+    </section>
   );
 }

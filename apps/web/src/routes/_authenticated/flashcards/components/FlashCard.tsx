@@ -9,6 +9,11 @@ import {
 } from "../lib/study-modes";
 import type { Word } from "@/types";
 
+const HEADWORD =
+  "font-display text-4xl font-medium leading-[1.05] text-balance sm:text-6xl";
+const ANSWER =
+  "font-display text-2xl font-medium text-primary text-balance sm:text-3xl mb-3";
+
 interface FlashCardProps {
   card: Word;
   showAnswer: boolean;
@@ -70,61 +75,67 @@ export default function FlashCard({
   const front =
     mode === "normal" ? (
       <>
-        <div className="text-4xl font-semibold">{card.term}</div>
-        {card.language && (
-          <div className="mt-1 text-xs text-muted-foreground uppercase tracking-widest">
-            {card.language}
-          </div>
-        )}
+        <div className={HEADWORD}>{card.term}</div>
+        {card.language && <div className="eyebrow mt-3">{card.language}</div>}
       </>
     ) : mode === "cloze" ? (
       <>
-        <div className="text-xl leading-relaxed italic">"{cloze}"</div>
+        <div className="prose-reading text-xl italic sm:text-2xl">
+          «{cloze}»
+        </div>
         {card.translation && (
-          <div className="mt-3 text-sm text-muted-foreground">
-            pista: {card.translation}
+          <div className="mt-4 text-sm text-muted-foreground">
+            Pista: {card.translation}
           </div>
         )}
       </>
     ) : (
       // reverse y typing muestran la traducción como pregunta
       <>
-        <div className="text-4xl font-semibold">{card.translation}</div>
+        <div className={HEADWORD}>{card.translation}</div>
         {card.partOfSpeech && (
-          <div className="mt-1 text-xs text-muted-foreground">
+          <div className="prose-reading mt-2 text-sm italic text-muted-foreground">
             {card.partOfSpeech}
           </div>
         )}
       </>
     );
 
+  const details = (
+    <>
+      {card.definition && (
+        <p className="prose-reading mx-auto max-w-md text-[15px] text-muted-foreground">
+          {card.definition}
+        </p>
+      )}
+      {card.example && (
+        <p className="prose-reading mx-auto mt-3 max-w-md border-l-2 border-highlight pl-3 text-left text-[15px] italic text-foreground/80">
+          {card.example}
+        </p>
+      )}
+    </>
+  );
+
   // Cara trasera: en clásico la respuesta es la traducción; en el resto, el término
   const back =
     mode === "normal" ? (
       <>
-        <div className="text-2xl text-primary">{card.translation || "—"}</div>
-        {card.definition && (
-          <div className="text-sm text-muted-foreground">{card.definition}</div>
-        )}
-        {card.example && (
-          <div className="mt-2 text-sm italic text-muted-foreground">
-            "{card.example}"
-          </div>
-        )}
+        <div className={ANSWER}>{card.translation || "—"}</div>
+        {details}
       </>
     ) : (
       <>
         {mode === "typing" && (
           <div
-            className={`mx-auto flex w-fit items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ${
+            className={`mx-auto mb-4 flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium ${
               typedCorrect
-                ? "bg-primary/10 text-primary"
-                : "bg-destructive/10 text-destructive"
+                ? "border-success/40 text-success"
+                : "border-destructive/40 text-destructive"
             }`}
           >
             {typedCorrect ? (
               <>
-                <Check className="h-4 w-4" /> ¡Correcto!
+                <Check className="h-4 w-4" /> Correcto
               </>
             ) : (
               <>
@@ -133,45 +144,53 @@ export default function FlashCard({
             )}
           </div>
         )}
-        <div className="text-2xl font-semibold text-primary">{card.term}</div>
+        <div className={ANSWER}>{card.term}</div>
         {card.phonetic && (
-          <div className="text-sm text-muted-foreground">{card.phonetic}</div>
-        )}
-        {card.definition && (
-          <div className="text-sm text-muted-foreground">{card.definition}</div>
-        )}
-        {card.example && (
-          <div className="mt-2 text-sm italic text-muted-foreground">
-            "{card.example}"
+          <div className="mb-3 text-sm text-muted-foreground">
+            {card.phonetic}
           </div>
         )}
+        {details}
       </>
     );
 
+  const canFlip = !showAnswer && mode !== "typing";
+
   return (
+    // Una ficha de papel: esquina con el nivel, palabra grande en Fraunces y
+    // la respuesta bajo un filete, como el reverso escrito a mano.
     <div
-      className="card-elevated mt-6 flex min-h-[320px] cursor-pointer flex-col items-center justify-center rounded-2xl p-10 text-center transition-all"
-      onClick={() => !showAnswer && mode !== "typing" && onReveal()}
+      role={canFlip ? "button" : undefined}
+      tabIndex={canFlip ? 0 : undefined}
+      aria-label={canFlip ? "Mostrar respuesta" : undefined}
+      className={`card-elevated relative mt-6 flex min-h-[340px] flex-col items-center justify-center rounded-lg px-6 py-12 text-center outline-none sm:px-12 ${
+        canFlip
+          ? "cursor-pointer focus-visible:ring-2 focus-visible:ring-ring"
+          : ""
+      }`}
+      onClick={() => canFlip && onReveal()}
     >
-      <div className="mb-4 flex items-center gap-2">
-        <div
-          className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white"
+      <div className="absolute left-5 top-4 flex items-center gap-2 text-[11px] text-muted-foreground figures">
+        <span
+          aria-hidden
+          className="h-2 w-2 rounded-full"
           style={{ background: color }}
-        >
-          {lv}
-        </div>
-        <span className="text-xs text-muted-foreground">{levelLabel}</span>
+        />
+        Nivel {lv} · {levelLabel}
       </div>
 
       {front}
 
       {showAnswer ? (
-        <div className="mt-6 w-full space-y-2 border-t border-border pt-6">
+        <div
+          key={card.id}
+          className="popup-rise mt-8 w-full border-t border-border pt-7"
+        >
           {back}
         </div>
       ) : mode === "typing" ? (
         <div
-          className="mt-6 flex w-full max-w-xs items-center gap-2"
+          className="mt-8 flex w-full max-w-xs items-center gap-2"
           onClick={(e) => e.stopPropagation()}
         >
           <input
@@ -182,12 +201,13 @@ export default function FlashCard({
               if (e.key === "Enter") submitTyped();
             }}
             placeholder="Escribe la palabra…"
-            className="h-11 flex-1 rounded-xl border border-border bg-background px-4 text-center text-base outline-none focus:border-primary"
+            aria-label="Escribe la palabra"
+            className="h-11 flex-1 border-0 border-b-2 border-border bg-transparent px-2 text-center font-display text-xl outline-none transition-colors placeholder:font-sans placeholder:text-sm placeholder:text-muted-foreground focus:border-primary"
             autoFocus
           />
         </div>
       ) : (
-        <div className="mt-6 flex items-center gap-1 text-sm text-muted-foreground">
+        <div className="mt-8 flex items-center gap-1 text-xs text-muted-foreground">
           {/* En táctil no hay teclado: la tarjeta se voltea tocándola. */}
           <span className="touch:hidden flex items-center gap-1">
             Pulsa{" "}

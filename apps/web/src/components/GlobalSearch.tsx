@@ -127,7 +127,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
           return (
             <div key={r.id}>
               {showHeader && (
-                <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="eyebrow px-3 pb-1 pt-3">
                   {r.group}
                 </p>
               )}
@@ -172,11 +172,13 @@ export default function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="ml-auto flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        className="ml-auto flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground sm:w-64"
       >
         <Search className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Buscar</span>
-        <kbd className="touch:hidden rounded border border-border bg-background px-1 text-[10px]">
+        <span className="hidden flex-1 text-left sm:inline">
+          Buscar palabras, libros…
+        </span>
+        <kbd className="touch:hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px]">
           Ctrl K
         </kbd>
       </button>

@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { fetchApi } from "@/lib/api";
+import { invalidateBooks } from "@/hooks/useCollections";
 import { bumpStudyToday } from "@/lib/streak";
 import { getEpubFromCache, saveEpubToCache } from "../lib/epub-cache";
-import { buildThemeObj, loadSettings } from "../lib/reader-theme";
+import { buildThemeObj, injectAppFonts, loadSettings } from "../lib/reader-theme";
 import type { Chapter } from "@/types/reader";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -82,8 +83,8 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
       .epub-container, .epub-view, .epub-view iframe { overflow-x: hidden !important; max-width: 100% !important; }
       .epub-container::-webkit-scrollbar { width: 6px !important; }
       .epub-container::-webkit-scrollbar-track { background: transparent !important; }
-      .epub-container::-webkit-scrollbar-thumb { background: rgba(91,124,255,0.4) !important; border-radius: 999px !important; }
-      .epub-container::-webkit-scrollbar-thumb:hover { background: rgba(91,124,255,0.7) !important; }
+      .epub-container::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.4) !important; border-radius: 999px !important; }
+      .epub-container::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.7) !important; }
     `;
     document.head.appendChild(style);
     return () => { document.head.removeChild(style); };
@@ -185,14 +186,19 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
           const doc: Document = contents.document;
           const fix = doc.createElement("style");
           fix.textContent = `
-            html, body { overflow-x: hidden !important; max-width: 100% !important; scrollbar-width: thin; scrollbar-color: rgba(91,124,255,0.4) transparent; }
+            /* Solo <html> se limita al ancho del iframe: el ancho de línea del
+               <body> lo fija el tema (buildThemeObj) para que el texto no se
+               estire a toda la pantalla en monitores anchos. */
+            html { max-width: 100% !important; }
+            html, body { overflow-x: hidden !important; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.4) transparent; }
             html::-webkit-scrollbar, body::-webkit-scrollbar { width: 6px !important; }
             html::-webkit-scrollbar-track, body::-webkit-scrollbar-track { background: transparent !important; }
-            html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb { background: rgba(91,124,255,0.4) !important; border-radius: 999px !important; }
-            html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover { background: rgba(91,124,255,0.7) !important; }
+            html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.4) !important; border-radius: 999px !important; }
+            html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.7) !important; }
             mark.lc-saved, mark.lc-bm-phrase { cursor: pointer !important; }
           `;
           doc.head.appendChild(fix);
+          injectAppFonts(doc);
           eventsRef.current.onContentDocument(doc, contents.window);
         } catch { /* noop */ }
       });
@@ -236,7 +242,11 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
             fetchApi(`/books/${bookId}`, {
               method: "PUT",
               body: JSON.stringify({ currentCfi: cfi, progress, lastOpenedAt: new Date().toISOString() }),
-            }).catch(() => { });
+            })
+              // La Biblioteca cachea la lista: refrescarla para que muestre
+              // el progreso y la fecha de apertura recién guardados.
+              .then(() => invalidateBooks())
+              .catch(() => { });
           } catch { /* noop */ }
         })
         .catch(() => { });
@@ -245,7 +255,7 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
         const el = container.querySelector(".epub-container") as HTMLElement | null;
         if (el) {
           el.style.scrollbarWidth = "thin";
-          el.style.scrollbarColor = "rgba(91,124,255,0.4) transparent";
+          el.style.scrollbarColor = "rgba(128,128,128,0.4) transparent";
         }
         eventsRef.current.onRendered();
       });
@@ -255,9 +265,12 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
         if (!cfi) return;
         currentCfiRef.current = cfi;
         // Preferimos el porcentaje calculado desde las "locations" ya
-        // generadas; si aún no están listas, caemos al valor nativo (que
-        // puede ser 0 hasta que termine la generación).
-        let progress = location?.start?.percentage ?? 0;
+        // generadas. Si aún no están listas, el valor nativo vale 0: guardar
+        // ese 0 borraba el progreso real cuando se salía del libro antes de
+        // que terminara la generación (en libros grandes tarda). En ese caso
+        // conservamos el último progreso conocido del servidor.
+        let progress: number =
+          location?.start?.percentage || Number(book.progress) || 0;
         try {
           if (epubBook.locations?.length()) {
             progress = epubBook.locations.percentageFromCfi(cfi) ?? progress;
@@ -276,7 +289,11 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
           fetchApi(`/books/${bookId}`, {
             method: "PUT",
             body: JSON.stringify({ currentCfi: cfi, progress, lastOpenedAt: new Date().toISOString() }),
-          }).catch(() => { });
+          })
+            // La Biblioteca cachea la lista: refrescarla para que muestre
+            // el progreso y la fecha de apertura recién guardados.
+            .then(() => invalidateBooks())
+            .catch(() => { });
         }, 1500);
 
         const idx = location?.start?.index ?? 0;

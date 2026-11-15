@@ -2,11 +2,19 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ArrowLeft, Brain, Search, Trash2, Plus } from "lucide-react";
 import AddWordsDialog from "./components/AddWordsDialog";
 import { useDeckDetail } from "./hooks/useDeckDetail";
+
+const STATUS: Record<string, { label: string; color: string }> = {
+  new: { label: "Nueva", color: "var(--status-new)" },
+  learning: { label: "Aprendiendo", color: "var(--status-learning)" },
+  known: { label: "Conocida", color: "var(--status-known)" },
+  ignored: { label: "Ignorada", color: "var(--status-ignored)" },
+};
 
 export default function DeckDetail() {
   const { deckId } = useParams();
@@ -20,89 +28,130 @@ export default function DeckDetail() {
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 px-6 py-8">
-      <Link to="/mazos" viewTransition>
-        <Button variant="ghost" size="sm" className="gap-1">
-          <ArrowLeft className="h-4 w-4" /> Mazos
-        </Button>
+    <div className="mx-auto max-w-4xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
+      <Link
+        to="/mazos"
+        viewTransition
+        className="-ml-1 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" /> Mazos
       </Link>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          {deck && (
-            <div
-              className="h-12 w-12 rounded-lg"
-              style={{ background: deck.color }}
-            />
-          )}
-          <div>
-            <h1 className="text-3xl font-bold">{deck?.name ?? "Mazo"}</h1>
-            <p className="text-muted-foreground">
-              {words.length} palabras
-              {deck?.description ? ` · ${deck.description}` : ""}
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Dialog open={addOpen} onOpenChange={setAddOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="gap-2">
-                <Plus className="h-4 w-4" /> Añadir
+
+      <PageHeader
+        eyebrow={
+          <span className="flex items-center gap-2">
+            {deck && (
+              <span
+                aria-hidden
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ background: deck.color }}
+              />
+            )}
+            {words.length} {words.length === 1 ? "palabra" : "palabras"}
+          </span>
+        }
+        title={deck?.name ?? "Mazo"}
+        subtitle={deck?.description || undefined}
+        actions={
+          <>
+            <Dialog open={addOpen} onOpenChange={setAddOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <Plus className="h-4 w-4" /> Añadir
+                </Button>
+              </DialogTrigger>
+              <AddWordsDialog
+                userId={user.id}
+                deckId={deckId!}
+                existingIds={new Set(words.map((w) => w.id))}
+                onDone={() => {
+                  setAddOpen(false);
+                  invalidateWords();
+                }}
+              />
+            </Dialog>
+            {words.length > 0 && (
+              <Button className="gap-2" asChild>
+                <Link to={`/flashcards?deck=${deckId}`} viewTransition>
+                  <Brain className="h-4 w-4" /> Repasar mazo
+                </Link>
               </Button>
-            </DialogTrigger>
-            <AddWordsDialog
-              userId={user.id}
-              deckId={deckId!}
-              existingIds={new Set(words.map((w) => w.id))}
-              onDone={() => {
-                setAddOpen(false);
-                invalidateWords();
-              }}
-            />
-          </Dialog>
-          <Link to={`/flashcards?deck=${deckId}`} viewTransition>
-            <Button className="gap-2">
-              <Brain className="h-4 w-4" /> Repasar mazo
-            </Button>
-          </Link>
-        </div>
-      </div>
+            )}
+          </>
+        }
+      />
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          className="pl-9"
-          placeholder="Buscar..."
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-      </div>
-
-      <div className="card-elevated overflow-hidden rounded-xl">
-        {filtered.length === 0 && (
-          <div className="p-12 text-center text-muted-foreground">
-            No hay palabras en este mazo.
-          </div>
-        )}
-        {filtered.map((w) => (
-          <div
-            key={w.id}
-            className="grid grid-cols-[1fr_1fr_120px_44px] items-center gap-3 border-b border-border/50 px-4 py-3 last:border-0"
-          >
-            <div className="font-medium">{w.term}</div>
-            <div className="text-sm text-muted-foreground">{w.translation}</div>
-            <Badge variant="outline" className="justify-center">
-              {w.status}
-            </Badge>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => removeWord(w.id)}
-            >
-              <Trash2 className="h-4 w-4" />
+      {words.length === 0 ? (
+        <EmptyState
+          title="Mazo vacío"
+          actions={
+            <Button className="gap-2" onClick={() => setAddOpen(true)}>
+              <Plus className="h-4 w-4" /> Añadir palabras
             </Button>
-          </div>
-        ))}
-      </div>
+          }
+        >
+          Añade palabras de tu vocabulario para repasarlas juntas.
+        </EmptyState>
+      ) : (
+        <>
+          {words.length > 8 && (
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="h-10 pl-9 touch:h-11"
+                placeholder="Buscar en el mazo..."
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+          )}
+
+          {filtered.length === 0 ? (
+            <EmptyState variant="plain" title="Sin coincidencias">
+              Ninguna palabra del mazo coincide con «{q}».
+            </EmptyState>
+          ) : (
+            <ul className="rise divide-y divide-border border-y border-border">
+              {filtered.map((w) => {
+                const st = STATUS[w.status] ?? STATUS.new;
+                return (
+                  <li
+                    key={w.id}
+                    className="group flex items-center gap-4 py-3"
+                  >
+                    <div className="min-w-0 flex-1 sm:grid sm:grid-cols-2 sm:gap-4">
+                      <p className="truncate font-display text-lg font-medium">
+                        {w.term}
+                      </p>
+                      <p className="prose-reading truncate text-[15px] text-muted-foreground">
+                        {w.translation || "—"}
+                      </p>
+                    </div>
+                    <span className="hidden shrink-0 items-center gap-1.5 text-xs text-muted-foreground sm:flex">
+                      <span
+                        aria-hidden
+                        className="h-2 w-2 rounded-full"
+                        style={{ background: st.color }}
+                      />
+                      {st.label}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Quitar ${w.term} del mazo`}
+                      title="Quitar del mazo"
+                      onClick={() => removeWord(w.id)}
+                      className="shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
     </div>
   );
 }

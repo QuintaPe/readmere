@@ -69,9 +69,9 @@ export default function AdminIndexPage() {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
       <div>
-        <h1 className="text-2xl font-bold">Resumen</h1>
+        <h1 className="font-display text-3xl font-medium">Resumen</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Estadísticas globales de la plataforma
         </p>
@@ -110,16 +110,16 @@ export default function AdminIndexPage() {
               >
                 <defs>
                   <linearGradient id="usuarios" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="palabras" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--success)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--success)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="libros" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--highlight)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--highlight)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -146,21 +146,21 @@ export default function AdminIndexPage() {
                 <Area
                   type="monotone"
                   dataKey="usuarios"
-                  stroke="#6366f1"
+                  stroke="var(--primary)"
                   fill="url(#usuarios)"
                   strokeWidth={2}
                 />
                 <Area
                   type="monotone"
                   dataKey="palabras"
-                  stroke="#10b981"
+                  stroke="var(--success)"
                   fill="url(#palabras)"
                   strokeWidth={2}
                 />
                 <Area
                   type="monotone"
                   dataKey="libros"
-                  stroke="#f59e0b"
+                  stroke="var(--highlight)"
                   fill="url(#libros)"
                   strokeWidth={2}
                 />

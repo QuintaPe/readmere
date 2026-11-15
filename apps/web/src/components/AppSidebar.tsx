@@ -15,7 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "@/auth/auth-context";
-import { BrandMark } from "@/components/BrandMark";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   Sidebar,
   SidebarContent,
@@ -77,19 +77,17 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <div className="flex items-center gap-2.5 px-2 py-2 overflow-hidden group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:gap-0">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-            <BrandMark className="h-5 w-5" />
-          </div>
-          <div className="flex flex-col leading-tight min-w-0 overflow-hidden group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-bold tracking-tight truncate">
-              {t("common:appName")}
-            </span>
-            <span className="text-[10px] text-muted-foreground truncate">
-              {t("common:tagline")}
-            </span>
-          </div>
+        <div className="flex items-center overflow-hidden px-2 pb-1 pt-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+          <span className="group-data-[collapsible=icon]:hidden">
+            <BrandLogo size="md" to="/dashboard" />
+          </span>
+          <span className="hidden group-data-[collapsible=icon]:inline-flex">
+            <BrandLogo size="md" to="/dashboard" markOnly />
+          </span>
         </div>
+        <p className="eyebrow truncate px-2 pb-2 group-data-[collapsible=icon]:hidden">
+          {t("common:tagline")}
+        </p>
       </SidebarHeader>
 
       <SidebarContent>
@@ -110,7 +108,7 @@ export function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                   {it.url === "/flashcards" && dueCount > 0 && (
-                    <SidebarMenuBadge className="bg-primary/15 text-primary">
+                    <SidebarMenuBadge className="bg-highlight/20 text-foreground figures">
                       {dueCount > 99 ? "99+" : dueCount}
                     </SidebarMenuBadge>
                   )}

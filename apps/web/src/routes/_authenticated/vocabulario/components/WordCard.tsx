@@ -1,6 +1,6 @@
 import { srsToLevel, levelColor, isLeech } from "@/lib/srs";
 import { speak } from "@/lib/speech";
-import { Volume2, Search, EyeOff, Eye, Trash2, Bug } from "lucide-react";
+import { Volume2, Search, EyeOff, Eye, Trash2, Check } from "lucide-react";
 import type { Word } from "@/types";
 
 function srsDueLabel(due: string): { label: string; urgent: boolean } {
@@ -11,7 +11,7 @@ function srsDueLabel(due: string): { label: string; urgent: boolean } {
   );
   if (diff <= 0) return { label: "Hoy", urgent: true };
   if (diff === 1) return { label: "Mañana", urgent: false };
-  if (diff < 7) return { label: `${diff}d`, urgent: false };
+  if (diff < 7) return { label: `${diff} d`, urgent: false };
   return {
     label: d.toLocaleDateString("es", { day: "numeric", month: "short" }),
     urgent: false,
@@ -27,6 +27,10 @@ interface WordCardProps {
   onDelete: () => void;
 }
 
+const ACTION =
+  "rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground touch:p-2.5";
+
+/** Una palabra compuesta como entrada de diccionario. */
 export default function WordCard({
   word: w,
   isSelected,
@@ -36,124 +40,121 @@ export default function WordCard({
   onDelete,
 }: WordCardProps) {
   const level = srsToLevel(w.srsInterval, w.srsReps);
-  const color = w.status === "ignored" ? "#6b7280" : levelColor(level);
+  const ignored = w.status === "ignored";
+  const color = ignored ? "var(--status-ignored)" : levelColor(level);
   const due = srsDueLabel(w.srsDue);
+  const leech = isLeech(w) && !ignored;
 
   return (
-    <div
+    <article
       onClick={onToggleSelect}
-      className={`group relative cursor-pointer overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99] ${
+      aria-selected={isSelected}
+      className={`group relative cursor-pointer rounded-lg border px-5 py-4 transition-[border-color,background-color,box-shadow] duration-200 ${
         isSelected
-          ? "border-primary/40 bg-primary/5 shadow-sm"
-          : "border-border bg-card hover:border-border/80"
-      }`}
+          ? "border-primary bg-primary/[0.06]"
+          : "border-border bg-card hover:border-foreground/25 hover:shadow-sheet"
+      } ${ignored ? "opacity-60" : ""}`}
     >
-      <div
-        className="absolute inset-y-0 left-0 w-[3px] rounded-l-2xl transition-all"
-        style={{ background: color }}
-      />
+      {isSelected && (
+        <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground">
+          <Check className="h-3 w-3" />
+        </span>
+      )}
 
-      <div className="px-5 py-4 pl-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline gap-2">
-              <span className="text-base font-semibold tracking-tight">
-                {w.term}
-              </span>
-              {w.phonetic && (
-                <span className="text-[11px] text-muted-foreground/40">
-                  {w.phonetic}
-                </span>
-              )}
-            </div>
-            <div className="mt-1 flex items-center gap-2">
-              {w.translation && (
-                <span className="text-sm text-muted-foreground">
-                  {w.translation}
-                </span>
-              )}
-              {w.partOfSpeech && (
-                <>
-                  <span className="text-muted-foreground/30">·</span>
-                  <span className="text-xs text-muted-foreground/50">
-                    {w.partOfSpeech}
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
+      <div className="flex items-baseline gap-2">
+        <h3 className="min-w-0 truncate font-display text-xl font-medium leading-tight">
+          {w.term}
+        </h3>
+        {w.phonetic && (
+          <span className="shrink-0 truncate text-xs text-muted-foreground">
+            {w.phonetic}
+          </span>
+        )}
+      </div>
 
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <div
-              className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white"
-              style={{ background: color }}
-            >
-              {w.status === "ignored" ? "–" : level}
-            </div>
+      <p className="prose-reading mt-1 text-[15px] leading-snug">
+        {w.partOfSpeech && (
+          <span className="mr-1.5 italic text-muted-foreground">
+            {w.partOfSpeech}
+          </span>
+        )}
+        {w.translation || (
+          <span className="text-muted-foreground">Sin traducción</span>
+        )}
+      </p>
+
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5">
+        <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground figures">
+          <span
+            aria-hidden
+            className="h-2 w-2 shrink-0 rounded-full"
+            style={{ background: color }}
+          />
+          <span className="shrink-0">
+            {ignored ? "Ignorada" : `Nivel ${level}`}
+          </span>
+          {!ignored && (
             <span
-              className={`text-[11px] font-medium ${due.urgent && w.status !== "ignored" ? "text-primary" : "text-muted-foreground/35"}`}
+              className={`shrink-0 ${due.urgent ? "font-semibold text-primary" : ""}`}
             >
-              {w.status === "ignored" ? "off" : due.label}
+              · {due.label}
             </span>
-          </div>
+          )}
+          {w.difficulty && (
+            <span className="truncate">· {w.difficulty}</span>
+          )}
+          {leech && (
+            <span
+              className="shrink-0 text-warning"
+              title={`Se te resiste: ${w.srsLapses} fallos. Prueba a mejorar el ejemplo o suspéndela.`}
+            >
+              · difícil
+            </span>
+          )}
         </div>
 
-        <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            {w.difficulty && (
-              <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                {w.difficulty}
-              </span>
-            )}
-            {isLeech(w) && w.status !== "ignored" && (
-              <span
-                className="flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-500"
-                title={`Se te resiste: ${w.srsLapses} fallos. Prueba a mejorar el ejemplo o suspéndela.`}
-              >
-                <Bug className="h-3 w-3" /> difícil
-              </span>
-            )}
-          </div>
-          <div
-            className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100"
-            onClick={(e) => e.stopPropagation()}
+        <div
+          className="-mr-2 flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 touch:opacity-100"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => speak(w.term, w.language || "en")}
+            className={ACTION}
+            title="Pronunciar"
+            aria-label={`Pronunciar ${w.term}`}
           >
-            <button
-              onClick={() => speak(w.term, w.language || "en")}
-              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground touch:p-2.5"
-              title="Pronunciar"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenDetail();
-              }}
-              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground touch:p-2.5"
-              title="Ver detalle"
-            >
-              <Search className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={onToggleIgnore}
-              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground touch:p-2.5"
-            >
-              {w.status === "ignored" ? (
-                <Eye className="h-3.5 w-3.5" />
-              ) : (
-                <EyeOff className="h-3.5 w-3.5" />
-              )}
-            </button>
-            <button
-              onClick={onDelete}
-              className="rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive touch:p-2.5"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
+            <Volume2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={onOpenDetail}
+            className={ACTION}
+            title="Ver detalle"
+            aria-label={`Ver detalle de ${w.term}`}
+          >
+            <Search className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={onToggleIgnore}
+            className={ACTION}
+            title={ignored ? "Volver a repasar" : "Ignorar"}
+            aria-label={ignored ? "Volver a repasar" : "Ignorar"}
+          >
+            {ignored ? (
+              <Eye className="h-3.5 w-3.5" />
+            ) : (
+              <EyeOff className="h-3.5 w-3.5" />
+            )}
+          </button>
+          <button
+            onClick={onDelete}
+            className={`${ACTION} hover:!bg-destructive/10 hover:!text-destructive`}
+            title="Eliminar"
+            aria-label={`Eliminar ${w.term}`}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

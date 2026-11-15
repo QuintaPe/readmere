@@ -12,6 +12,10 @@ import {
 import SessionComplete from "./components/SessionComplete";
 import FlashCard from "./components/FlashCard";
 import RatingButtons from "./components/RatingButtons";
+import { ProgressRule } from "@/components/ProgressRule";
+
+const CHIP =
+  "flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground figures";
 
 export default function FlashcardsPage() {
   const {
@@ -59,7 +63,7 @@ export default function FlashcardsPage() {
           <Skeleton className="h-4 w-20" />
         </div>
         <Skeleton className="h-1.5 w-full rounded-full" />
-        <Skeleton className="mt-6 h-72 w-full rounded-2xl" />
+        <Skeleton className="mt-6 h-[340px] w-full rounded-lg" />
         <Skeleton className="mt-6 h-12 w-full rounded-xl" />
       </div>
     );
@@ -103,28 +107,25 @@ export default function FlashcardsPage() {
 
       <div className="mb-3 flex items-center justify-between text-sm text-muted-foreground">
         <div className="flex items-center gap-3">
-          <span className="font-medium text-foreground">
-            {idx + 1} / {cards.length}
+          <span className="font-display text-lg font-medium text-foreground figures">
+            {idx + 1}
+            <span className="text-muted-foreground"> / {cards.length}</span>
           </span>
-          {cramMode && (
-            <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-xs text-violet-400">
-              Modo libre
-            </span>
-          )}
+          {cramMode && <span className={CHIP}>Modo libre</span>}
           {!cramMode && reviewCount > 0 && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+            <span className={CHIP}>
+              <span className="h-1.5 w-1.5 rounded-full bg-status-learning" />
               {reviewCount} repaso
             </span>
           )}
           {!cramMode && newCount > 0 && (
-            <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-xs text-blue-400">
+            <span className={CHIP}>
+              <span className="h-1.5 w-1.5 rounded-full bg-status-new" />
               {newCount} nueva
             </span>
           )}
           {sessionLevelUps > 0 && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-              ↑{sessionLevelUps} nivel
-            </span>
+            <span className={CHIP}>↑ {sessionLevelUps} nivel</span>
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -146,21 +147,21 @@ export default function FlashcardsPage() {
         </div>
       </div>
 
-      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full bg-primary transition-all duration-300"
-          style={{ width: `${progress * 100}%` }}
-        />
-      </div>
+      <ProgressRule value={progress * 100} label="Progreso de la sesión" />
 
-      <div className="mt-4 flex justify-center gap-1 rounded-xl bg-muted/50 p-1">
+      <div
+        role="group"
+        aria-label="Modo de estudio"
+        className="mt-5 flex justify-center gap-1 rounded-lg border border-border bg-muted p-1"
+      >
         {STUDY_MODES.map((m) => (
           <button
             key={m.key}
+            aria-pressed={mode === m.key}
             onClick={() => changeMode(m.key)}
-            className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors touch:py-2.5 ${
+            className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors touch:py-2.5 ${
               mode === m.key
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >

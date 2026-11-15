@@ -14,20 +14,22 @@ export function srsToLevel(srsInterval: number, srsReps: number): number {
   return 10;
 }
 
-// Color gradient 1–10: red → amber → green → teal
+// Escala 1–10 en tintas apagadas: almagre → ocre → verde → azul de tinta.
+// Misma luminosidad y croma en toda la rampa para que ningún nivel grite
+// más que otro y se lea igual sobre papel claro u oscuro.
 export function levelColor(level: number): string {
   const colors = [
     "",
-    "#ef4444", // 1 red
-    "#f97316", // 2 orange
-    "#f59e0b", // 3 amber
-    "#eab308", // 4 yellow
-    "#84cc16", // 5 lime
-    "#22c55e", // 6 green
-    "#10b981", // 7 emerald
-    "#14b8a6", // 8 teal
-    "#06b6d4", // 9 cyan
-    "#3b82f6", // 10 blue
+    "oklch(0.60 0.15 28)", // 1 almagre
+    "oklch(0.62 0.14 45)", // 2 teja
+    "oklch(0.64 0.13 60)", // 3 siena
+    "oklch(0.66 0.13 78)", // 4 ocre
+    "oklch(0.64 0.12 105)", // 5 oliva
+    "oklch(0.60 0.11 135)", // 6 musgo
+    "oklch(0.58 0.11 152)", // 7 verde
+    "oklch(0.57 0.09 185)", // 8 verde azulado
+    "oklch(0.56 0.10 230)", // 9 azul acero
+    "oklch(0.52 0.14 265)", // 10 azul de tinta
   ];
   return colors[Math.max(1, Math.min(10, level))];
 }

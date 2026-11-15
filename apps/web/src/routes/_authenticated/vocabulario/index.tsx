@@ -10,7 +10,9 @@ import {
 } from "./lib/word-transfer";
 import { useUndoableDelete } from "@/hooks/useUndoableDelete";
 import { useEnrichWords } from "./hooks/useEnrichWords";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
 import { Input } from "@/components/ui/input";
 import {
   Plus,
@@ -38,13 +40,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { srsToLevel, isLeech } from "@/lib/srs";
+import { srsToLevel, isLeech, levelColor } from "@/lib/srs";
 import WordCard from "./components/WordCard";
 import WordDetailSheet from "./components/WordDetailSheet";
 import AddWordDialog from "./components/AddWordDialog";
 import type { Word } from "@/types";
 
-const display = { fontVariationSettings: '"opsz" 144, "SOFT" 40, "WONK" 1' } as const;
+// Filtros por nivel; el punto usa la tinta del tramo (misma rampa que las fichas).
+const LEVEL_FILTERS = [
+  { key: "all", label: "Todas", dot: null },
+  { key: "1-3", label: "Nivel 1–3", dot: levelColor(2) },
+  { key: "4-6", label: "Nivel 4–6", dot: levelColor(5) },
+  { key: "7-9", label: "Nivel 7–9", dot: levelColor(8) },
+  { key: "10", label: "Nivel 10", dot: levelColor(10) },
+  { key: "leech", label: "Difíciles", dot: "var(--warning)" },
+] as const;
 
 export default function VocabularyPage() {
   // ?q= permite llegar con la búsqueda ya puesta (p. ej. desde la búsqueda global)
@@ -216,245 +226,254 @@ export default function VocabularyPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex flex-col gap-3 border-b border-border/60 pb-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="font-serif text-3xl font-medium tracking-tight md:text-4xl" style={display}>
-            Vocabulario
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {words.length} {words.length === 1 ? "palabra" : "palabras"}
-            {selected.size > 0 && ` · ${selected.size} seleccionadas`}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {selected.size > 0 && (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="gap-2"
-              disabled={enriching}
-              onClick={enrichSelected}
-              title="Rellena con IA los campos vacíos (fonética, ejemplo, sinónimos...) de las palabras seleccionadas"
-            >
-              {enriching ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Sparkles className="h-4 w-4" />
-              )}
-              Completar con IA
-            </Button>
-          )}
-          {selected.size > 0 && (
-            <Dialog open={deckOpen} onOpenChange={setDeckOpen}>
-              <DialogTrigger asChild>
-                <Button variant="secondary" size="sm" className="gap-2">
-                  <Layers className="h-4 w-4" /> A mazo ({selected.size})
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Añadir a mazo</DialogTitle>
-                </DialogHeader>
-                {decks.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    Aún no tienes mazos.
-                  </p>
+      <PageHeader
+        eyebrow={`${words.length} ${words.length === 1 ? "palabra" : "palabras"}${
+          selected.size > 0 ? ` · ${selected.size} seleccionadas` : ""
+        }`}
+        title="Vocabulario"
+        actions={
+          <>
+            {selected.size > 0 && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="gap-2"
+                disabled={enriching}
+                onClick={enrichSelected}
+                title="Rellena con IA los campos vacíos (fonética, ejemplo, sinónimos...) de las palabras seleccionadas"
+              >
+                {enriching ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <div className="space-y-1">
-                    {decks.map((d) => (
-                      <button
-                        key={d.id}
-                        onClick={() => addSelectedToDeck(d.id)}
-                        className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left hover:bg-accent"
-                      >
-                        <div
-                          className="h-4 w-4 rounded-full"
-                          style={{ background: d.color }}
-                        />
-                        <span className="text-sm">{d.name}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <Sparkles className="h-4 w-4" />
                 )}
-              </DialogContent>
-            </Dialog>
-          )}
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".csv"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) importCsv(f);
-              e.target.value = "";
-            }}
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => fileRef.current?.click()}
-            className="gap-2"
-          >
-            <Upload className="h-4 w-4" /> Importar
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={exportCsv}
-            className="gap-2"
-          >
-            <Download className="h-4 w-4" /> CSV
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={exportAnki}
-            className="gap-2"
-          >
-            <Download className="h-4 w-4" /> Anki
-          </Button>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="gap-2">
-                <Plus className="h-4 w-4" /> Añadir
+              Completar con IA
               </Button>
-            </DialogTrigger>
-            <AddWordDialog
-              onDone={() => {
-                setOpen(false);
-                invalidate();
+            )}
+            {selected.size > 0 && (
+              <Dialog open={deckOpen} onOpenChange={setDeckOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="secondary" size="sm" className="gap-2">
+                    <Layers className="h-4 w-4" /> A mazo ({selected.size})
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Añadir a mazo</DialogTitle>
+                  </DialogHeader>
+                  {decks.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                    Aún no tienes mazos.
+                    </p>
+                  ) : (
+                    <div className="space-y-1">
+                      {decks.map((d) => (
+                        <button
+                          key={d.id}
+                          onClick={() => addSelectedToDeck(d.id)}
+                          className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left hover:bg-accent"
+                        >
+                          <div
+                            className="h-4 w-4 rounded-full"
+                            style={{ background: d.color }}
+                          />
+                          <span className="text-sm">{d.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </DialogContent>
+              </Dialog>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) importCsv(f);
+                e.target.value = "";
               }}
             />
-          </Dialog>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            { key: "all", label: "Todas", color: "#5b7cff" },
-            { key: "1-3", label: "Nivel 1–3", color: "#f97316" },
-            { key: "4-6", label: "Nivel 4–6", color: "#eab308" },
-            { key: "7-9", label: "Nivel 7–9", color: "#10b981" },
-            { key: "10", label: "Nivel 10", color: "#3b82f6" },
-            { key: "leech", label: "Difíciles", color: "#f59e0b" },
-          ] as const
-        ).map(({ key, label, color }) => {
-          const count = levelGroups[key];
-          const active = levelFilter === key;
-          return (
-            <button
-              key={key}
-              onClick={() => setLevelFilter(key)}
-              className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-all touch:py-2.5 ${active
-                ? "text-white border-transparent"
-                : "border-border text-muted-foreground hover:text-foreground"
-                }`}
-              style={active ? { background: color } : {}}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fileRef.current?.click()}
+              className="gap-2"
             >
-              {label}{" "}
-              <span className={active ? "opacity-80" : "opacity-50"}>
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              <Upload className="h-4 w-4" /> Importar
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={exportCsv}
+              className="gap-2"
+            >
+              <Download className="h-4 w-4" /> CSV
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={exportAnki}
+              className="gap-2"
+            >
+              <Download className="h-4 w-4" /> Anki
+            </Button>
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="gap-2">
+                  <Plus className="h-4 w-4" /> Añadir
+                </Button>
+              </DialogTrigger>
+              <AddWordDialog
+                onDone={() => {
+                  setOpen(false);
+                  invalidate();
+                }}
+              />
+            </Dialog>
+          </>
+        }
+      />
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="h-10 touch:h-11pl-9"
-            placeholder="Buscar..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {languages.length > 1 && (
-            <Select value={langFilter} onValueChange={setLangFilter}>
-              <SelectTrigger className="h-10 touch:h-11w-full sm:w-32">
-                <SelectValue placeholder="Idioma" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                {languages.map((l) => (
-                  <SelectItem key={l} value={l}>
-                    {l.toUpperCase()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {sourceBooks.length > 0 && (
-            <Select value={bookFilter} onValueChange={setBookFilter}>
-              <SelectTrigger className="h-10 touch:h-11w-full sm:w-44">
-                <SelectValue placeholder="Libro" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos los libros</SelectItem>
-                {sourceBooks.map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    {b.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          <Select
-            value={sortBy}
-            onValueChange={(v) => setSortBy(v as "recent" | "due" | "alpha")}
+      {/* Filtros solo cuando hay algo que filtrar */}
+      {words.length > 0 && (
+        <>
+          <div
+            role="group"
+            aria-label="Filtrar por nivel"
+            className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
           >
-            <SelectTrigger className="h-10 touch:h-11w-full sm:w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="recent">Más recientes</SelectItem>
-              <SelectItem value="due">Próximo repaso</SelectItem>
-              <SelectItem value="alpha">Alfabético</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+            {LEVEL_FILTERS.map(({ key, label, dot }) => {
+              const count = levelGroups[key];
+              const active = levelFilter === key;
+              return (
+                <button
+                  key={key}
+                  aria-pressed={active}
+                  onClick={() => setLevelFilter(key)}
+                  className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors touch:py-2 ${
+                    active
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                  }`}
+                >
+                  {dot && (
+                    <span
+                      aria-hidden
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ background: dot }}
+                    />
+                  )}
+                  {label}
+                  <span className="opacity-60 figures">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="h-10 pl-9 touch:h-11"
+                placeholder="Buscar..."
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {languages.length > 1 && (
+                <Select value={langFilter} onValueChange={setLangFilter}>
+                  <SelectTrigger className="h-10 w-full touch:h-11 sm:w-32">
+                    <SelectValue placeholder="Idioma" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos</SelectItem>
+                    {languages.map((l) => (
+                      <SelectItem key={l} value={l}>
+                        {l.toUpperCase()}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {sourceBooks.length > 0 && (
+                <Select value={bookFilter} onValueChange={setBookFilter}>
+                  <SelectTrigger className="h-10 w-full touch:h-11 sm:w-44">
+                    <SelectValue placeholder="Libro" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos los libros</SelectItem>
+                    {sourceBooks.map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <Select
+                value={sortBy}
+                onValueChange={(v) => setSortBy(v as "recent" | "due" | "alpha")}
+              >
+                <SelectTrigger className="h-10 w-full touch:h-11 sm:w-44">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="recent">Más recientes</SelectItem>
+                  <SelectItem value="due">Próximo repaso</SelectItem>
+                  <SelectItem value="alpha">Alfabético</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </>
+      )}
 
       {loading && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-[92px] w-full rounded-xl" />
+            <Skeleton key={i} className="h-[112px] w-full rounded-lg" />
           ))}
         </div>
       )}
 
       {!loading && filtered.length === 0 && words.length === 0 && (
-        <div className="flex flex-col items-center gap-4 py-20 text-center">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10">
-            <BookOpen className="h-7 w-7 text-primary" />
-          </div>
-          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Aún no hay palabras. La forma natural de llenarse esto: abre un
-            libro y <strong>toca cualquier palabra</strong> que no conozcas —
-            se traduce y se guarda aquí sola.
-          </p>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Link to="/lector" viewTransition>
-              <Button className="gap-2">
+        <EmptyState
+          title="Aún no hay palabras"
+          actions={
+            <>
+              <Link
+                to="/lector"
+                viewTransition
+                className={buttonVariants({ className: "gap-2" })}
+              >
                 <BookOpen className="h-4 w-4" /> Ir a la biblioteca
+              </Link>
+              <Button
+                variant="outline"
+                onClick={() => setOpen(true)}
+                className="gap-2"
+              >
+                <Plus className="h-4 w-4" /> Añadir a mano
               </Button>
-            </Link>
-            <Button variant="outline" onClick={() => setOpen(true)} className="gap-2">
-              <Plus className="h-4 w-4" /> Añadir a mano
-            </Button>
-          </div>
-        </div>
+            </>
+          }
+        >
+          La forma natural de llenar esto: abre un libro y{" "}
+          <strong className="font-medium text-foreground">
+            toca cualquier palabra
+          </strong>{" "}
+          que no conozcas. Se traduce y se guarda aquí sola.
+        </EmptyState>
       )}
 
       {!loading && filtered.length === 0 && words.length > 0 && (
-        <div className="flex flex-col items-center gap-3 py-20 text-center text-muted-foreground">
-          <Search className="h-8 w-8 opacity-20" />
-          <p className="text-sm">Ninguna palabra coincide con los filtros.</p>
-        </div>
+        <EmptyState variant="plain" title="Sin coincidencias">
+          Ninguna palabra coincide con los filtros.
+        </EmptyState>
       )}
 
       <WordDetailSheet
@@ -465,7 +484,7 @@ export default function VocabularyPage() {
         onSaved={(updated) => setDetailWord(updated)}
       />
 
-      <div className="landing-rise grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="rise grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((w) => (
           <WordCard
             key={w.id}

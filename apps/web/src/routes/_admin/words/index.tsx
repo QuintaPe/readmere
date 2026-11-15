@@ -23,9 +23,9 @@ export default function AdminWordsPage() {
     useAdminWords();
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
       <div>
-        <h1 className="text-2xl font-bold">Vocabulario</h1>
+        <h1 className="font-display text-3xl font-medium">Vocabulario</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Todas las palabras guardadas en la plataforma
         </p>

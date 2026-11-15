@@ -17,8 +17,16 @@ import SettingRow from "./components/SettingRow";
 import SettingSection from "./components/SettingSection";
 import { useSettingsForm } from "./hooks/useSettingsForm";
 
+// Papel y tinta de cada tema para las miniaturas del selector. Valores fijos
+// a propósito: la miniatura enseña el OTRO tema, no puede leer los tokens
+// del tema activo.
+const THEME_PREVIEW = {
+  light: { bg: "oklch(0.972 0.012 85)", ink: "oklch(0.22 0.014 60)" },
+  dark: { bg: "oklch(0.165 0.006 70)", ink: "oklch(0.93 0.012 85)" },
+} as const;
+
 export default function SettingsPage() {
-  const { t } = useTranslation(["settings", "common"]);
+  const { t } = useTranslation(["settings", "common", "nav"]);
   const {
     user,
     initials,
@@ -55,16 +63,17 @@ export default function SettingsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-8 space-y-6">
-      <div className="flex items-center gap-4 pb-2">
-        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/20 text-xl font-bold text-primary">
+    <div className="mx-auto max-w-2xl space-y-10 px-4 py-6 sm:px-6 sm:py-10">
+      <div className="flex items-center gap-4">
+        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-border bg-card font-display text-xl font-medium text-primary">
           {initials}
         </div>
         <div className="min-w-0">
-          <h1 className="text-lg font-bold truncate">
+          <p className="eyebrow">{t("nav:settings")}</p>
+          <h1 className="mt-1 truncate font-display text-3xl font-medium leading-tight">
             {displayName || user.email.split("@")[0]}
           </h1>
-          <p className="text-sm text-muted-foreground truncate">{user.email}</p>
+          <p className="truncate text-sm text-muted-foreground">{user.email}</p>
         </div>
       </div>
 
@@ -158,19 +167,50 @@ export default function SettingsPage() {
 
       <SettingSection title={t("settings:sections.appearance")}>
         <div className="px-4 py-4">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-3">
             {THEMES.map(({ v, icon: Icon }) => (
               <button
                 key={v}
+                aria-pressed={theme === v}
                 onClick={() => setTheme(v)}
-                className={`flex flex-col items-center gap-1.5 rounded-lg border py-3 text-xs font-medium transition-all ${
+                className={`group flex flex-col gap-2 rounded-lg border p-2 text-left text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
                   theme === v
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border/50 text-muted-foreground hover:bg-muted/30"
+                    ? "border-primary text-foreground"
+                    : "border-border text-muted-foreground hover:border-foreground/30"
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {t(`settings:theme.${v}`)}
+                {/* Miniatura: una página en el papel de cada tema */}
+                <span
+                  aria-hidden
+                  className="flex h-14 overflow-hidden rounded-[4px] border border-black/10"
+                >
+                  {(v === "system" ? ["light", "dark"] : [v]).map((p) => (
+                    <span
+                      key={p}
+                      className="flex flex-1 flex-col justify-center gap-1 px-2"
+                      style={{
+                        background: THEME_PREVIEW[p as "light" | "dark"].bg,
+                      }}
+                    >
+                      {[70, 100, 85].map((w, i) => (
+                        <span
+                          key={i}
+                          className="h-[3px] rounded-full"
+                          style={{
+                            width: `${w}%`,
+                            background:
+                              THEME_PREVIEW[p as "light" | "dark"].ink,
+                            opacity: i === 0 ? 0.9 : 0.35,
+                          }}
+                        />
+                      ))}
+                    </span>
+                  ))}
+                </span>
+                <span className="flex items-center gap-1.5 px-1 pb-0.5">
+                  <Icon className="h-3.5 w-3.5" />
+                  {t(`settings:theme.${v}`)}
+                </span>
               </button>
             ))}
           </div>
@@ -182,12 +222,12 @@ export default function SettingsPage() {
           {/* Estado actual, bien visible: sin clave la app pierde su función
               principal (traducir al tocar) y el usuario debe saberlo aquí. */}
           {aiConfigured ? (
-            <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <div className="flex items-center gap-2 rounded-md border border-success/40 px-3 py-2 text-xs font-medium text-success">
+              <span className="h-2 w-2 rounded-full bg-success" />
               {t("settings:ai.activeBadge")}
             </div>
           ) : (
-            <div className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-700 dark:text-amber-400">
+            <div className="rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-foreground">
               <p className="font-semibold">{t("settings:ai.missingTitle")}</p>
               <p className="mt-0.5">{t("settings:ai.missingBody")}</p>
             </div>
@@ -261,7 +301,7 @@ export default function SettingsPage() {
         </Button>
         <button
           onClick={logout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm text-muted-foreground transition hover:text-destructive"
+          className="flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-sm text-muted-foreground transition-colors hover:text-destructive"
         >
           <LogOut className="h-3.5 w-3.5" />
           {t("settings:signOut")}

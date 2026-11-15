@@ -1,9 +1,6 @@
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 
-/* Mismos ejes de Fraunces que usa el resto de la identidad */
-const display = { fontVariationSettings: '"opsz" 144, "SOFT" 40, "WONK" 1' } as const;
-
 type Size = "sm" | "md" | "lg";
 
 const SIZES: Record<Size, { chip: string; mark: string; text: string; gap: string }> = {
@@ -36,7 +33,7 @@ export function BrandLogo({ size = "md", to, className = "", markOnly = false }:
         <BrandMark className={s.mark} />
       </span>
       {!markOnly && (
-        <span className={`font-serif font-semibold leading-none tracking-tight ${s.text}`} style={display}>
+        <span className={`font-display font-semibold leading-none tracking-tight ${s.text}`}>
           Read<span className="text-primary">mere</span>
         </span>
       )}

@@ -1,20 +1,14 @@
 ﻿import { useState } from "react";
 import { Link } from "react-router-dom";
 import { updateBook } from "@/modules/books";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import {
-  BookOpen,
-  Clock,
-  Tag,
-  Calendar,
-  Pencil,
-  Check,
-  Trash2,
-} from "lucide-react";
+import { Clock, Pencil, Check, Trash2 } from "lucide-react";
+import { BookCover } from "@/components/BookCover";
+import { ProgressRule } from "@/components/ProgressRule";
 import { toast } from "sonner";
 import type { Book } from "@/types";
 
@@ -89,38 +83,37 @@ export default function BookDetailSheet({
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         {detailBook && (
           <>
-            <div className="flex items-start justify-between gap-3 p-6 pb-4">
-              <div className="flex-1 min-w-0">
-                <SheetTitle className="text-2xl font-bold leading-tight">
+            <div className="flex items-start justify-between gap-3 border-b border-border p-6 pb-5 pr-14">
+              <div className="min-w-0 flex-1">
+                {(detailBook.genre || detailBook.publishedYear) && (
+                  <p className="eyebrow mb-2 flex flex-wrap items-center gap-x-2">
+                    {detailBook.genre && <span>{detailBook.genre}</span>}
+                    {detailBook.genre && detailBook.publishedYear && (
+                      <span aria-hidden>·</span>
+                    )}
+                    {detailBook.publishedYear && (
+                      <span className="figures">{detailBook.publishedYear}</span>
+                    )}
+                  </p>
+                )}
+                <SheetTitle className="text-[1.75rem] leading-tight">
                   {detailBook.title}
                 </SheetTitle>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {detailBook.author || "Autor desconocido"}
                 </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {detailBook.genre && (
-                    <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                      <Tag className="h-3 w-3" /> {detailBook.genre}
-                    </span>
-                  )}
-                  {detailBook.publishedYear && (
-                    <span className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                      <Calendar className="h-3 w-3" />{" "}
-                      {detailBook.publishedYear}
-                    </span>
-                  )}
-                </div>
               </div>
-              <button
-                onClick={startEdit}
-                className="shrink-0 rounded-full bg-muted p-2.5 text-muted-foreground transition-opacity hover:opacity-70"
-                title="Editar"
-              >
-                <Pencil className="h-4 w-4" />
-              </button>
+              {!editingBook && (
+                <button
+                  onClick={startEdit}
+                  aria-label="Editar datos del libro"
+                  title="Editar"
+                  className="tap-target -mt-1 grid shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
+              )}
             </div>
-
-            <div className="h-px bg-border mx-6" />
 
             {editingBook ? (
               <div className="flex-1 overflow-y-auto p-6 space-y-4">
@@ -179,53 +172,39 @@ export default function BookDetailSheet({
               </div>
             ) : (
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                <div className="flex justify-center">
-                  <div className="w-36 overflow-hidden rounded-xl shadow-lg">
-                    {detailBook.coverPath ? (
-                      <img
-                        src={detailBook.coverPath}
-                        alt={detailBook.title}
-                        className="w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex aspect-[2/3] w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
-                        <BookOpen className="h-10 w-10 text-primary/60" />
-                      </div>
-                    )}
-                  </div>
+                <div className="mx-auto w-40">
+                  <BookCover
+                    title={detailBook.title}
+                    author={detailBook.author}
+                    src={detailBook.coverPath}
+                  />
                 </div>
 
                 <div>
-                  <div className="mb-1 flex justify-between text-xs text-muted-foreground">
-                    <span>Progreso</span>
-                    <div className="flex items-center gap-2">
+                  <div className="mb-2 flex items-baseline justify-between text-xs text-muted-foreground figures">
+                    <span className="eyebrow">Progreso</span>
+                    <span className="flex items-center gap-3">
                       {readingTimeLabel(detailBook.progress || 0) && (
-                        <span className="flex items-center gap-1 text-muted-foreground/60">
+                        <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {readingTimeLabel(detailBook.progress || 0)}
                         </span>
                       )}
-                      <span>
-                        {Math.round((detailBook.progress || 0) * 100)}%
+                      <span className="text-foreground">
+                        {Math.round((detailBook.progress || 0) * 100)} %
                       </span>
-                    </div>
+                    </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full bg-primary transition-all"
-                      style={{
-                        width: `${Math.round((detailBook.progress || 0) * 100)}%`,
-                      }}
-                    />
-                  </div>
+                  <ProgressRule
+                    value={Math.round((detailBook.progress || 0) * 100)}
+                    label="Progreso de lectura"
+                  />
                 </div>
 
                 {detailBook.synopsis && (
                   <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Sinopsis
-                    </p>
-                    <p className="text-sm leading-relaxed text-foreground">
+                    <p className="eyebrow mb-3">Sinopsis</p>
+                    <p className="prose-reading dropcap text-[15px] text-foreground/90">
                       {detailBook.synopsis}
                     </p>
                   </div>
@@ -233,7 +212,7 @@ export default function BookDetailSheet({
               </div>
             )}
 
-            <div className="flex gap-2 border-t p-6">
+            <div className="flex gap-2 border-t border-border p-6">
               {editingBook ? (
                 <>
                   <Button
@@ -253,13 +232,16 @@ export default function BookDetailSheet({
                     to={`/lector/${detailBook.id}`}
                     viewTransition
                     state={{ coverPath: detailBook.coverPath, title: detailBook.title }}
-                    className="flex-1"
+                    className={buttonVariants({ className: "flex-1" })}
                   >
-                    <Button className="w-full">Leer ahora</Button>
+                    {(detailBook.progress || 0) > 0 ? "Continuar leyendo" : "Leer ahora"}
                   </Link>
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     size="icon"
+                    aria-label="Eliminar libro"
+                    title="Eliminar libro"
+                    className="text-muted-foreground hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive"
                     onClick={() => onRemove(detailBook.id)}
                   >
                     <Trash2 className="h-4 w-4" />

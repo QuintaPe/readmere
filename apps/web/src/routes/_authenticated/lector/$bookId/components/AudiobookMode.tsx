@@ -259,7 +259,7 @@ export default function AudiobookMode({
             }
             style={{
               width: "64px", height: "64px", borderRadius: "50%",
-              background: t.link, color: "#fff",
+              background: t.link, color: t.selText,
               display: "flex", alignItems: "center", justifyContent: "center",
               flexShrink: 0, transition: "opacity .12s, transform .12s",
               boxShadow: `0 10px 28px -8px ${t.link}90`,
@@ -319,33 +319,33 @@ export default function AudiobookMode({
           {/* Volumen — no en móvil: allí se usan los botones físicos
               (iOS además ignora los cambios de audio.volume). */}
           {!isPhone && (
-          <div style={{ position: "relative" }}>
-            {popup === "volume" && (
-              <PopupCard t={t}>
-                <VolumeX size={12} style={{ color: `${t.text}40`, flexShrink: 0 }} />
-                <input
-                  type="range" min={0} max={1} step={0.02}
-                  value={volume}
-                  onChange={(e) => controls.setVolume(Number(e.target.value))}
-                  style={{
-                    width: isTouchDevice ? "150px" : "110px",
-                    height: isTouchDevice ? "6px" : "3px",
-                    accentColor: t.link, cursor: "pointer",
-                    background: `linear-gradient(to right, ${t.link} ${volume * 100}%, ${t.text}20 ${volume * 100}%)`,
-                  }}
-                />
-                <Volume2 size={12} style={{ color: `${t.text}40`, flexShrink: 0 }} />
-              </PopupCard>
-            )}
-            <PillBtn
-              t={t}
-              active={popup === "volume"}
-              onClick={() => setPopup(popup === "volume" ? "none" : "volume")}
-              title="Volumen"
-            >
-              <VolumeIcon size={14} />
-            </PillBtn>
-          </div>
+            <div style={{ position: "relative" }}>
+              {popup === "volume" && (
+                <PopupCard t={t}>
+                  <VolumeX size={12} style={{ color: `${t.text}40`, flexShrink: 0 }} />
+                  <input
+                    type="range" min={0} max={1} step={0.02}
+                    value={volume}
+                    onChange={(e) => controls.setVolume(Number(e.target.value))}
+                    style={{
+                      width: isTouchDevice ? "150px" : "110px",
+                      height: isTouchDevice ? "6px" : "3px",
+                      accentColor: t.link, cursor: "pointer",
+                      background: `linear-gradient(to right, ${t.link} ${volume * 100}%, ${t.text}20 ${volume * 100}%)`,
+                    }}
+                  />
+                  <Volume2 size={12} style={{ color: `${t.text}40`, flexShrink: 0 }} />
+                </PopupCard>
+              )}
+              <PillBtn
+                t={t}
+                active={popup === "volume"}
+                onClick={() => setPopup(popup === "volume" ? "none" : "volume")}
+                title="Volumen"
+              >
+                <VolumeIcon size={14} />
+              </PillBtn>
+            </div>
           )}
 
           {/* Temporizador de apagado */}

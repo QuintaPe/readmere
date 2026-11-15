@@ -1,9 +1,10 @@
-﻿import { useState } from "react";
-import { X, Search, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { Search, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { escapeRegex } from "../lib/epub-highlight";
 import type { ReaderThemeColors } from "@/types/reader";
+import ReaderPanel from "./ReaderPanel";
 
 interface SearchResult {
   cfi: string;
@@ -31,25 +32,11 @@ export default function SearchPanel({
   const [query, setQuery] = useState("");
 
   return (
-    <div
-      className="absolute inset-y-0 right-0 z-20 flex w-[88vw] flex-col border-l shadow-xl sm:w-80 lg:static lg:order-last lg:z-auto lg:shadow-none"
-      style={{ background: t.bg, borderColor: "rgba(128,128,128,0.2)" }}
+    <ReaderPanel
+      theme={t}
+      title="Buscar en el libro"
+      onClose={onClose}
     >
-      <div
-        className="flex items-center justify-between px-4 py-2 border-b shrink-0"
-        style={{ borderColor: "rgba(128,128,128,0.2)" }}
-      >
-        <span className="text-sm font-semibold" style={{ color: t.text }}>
-          Buscar en el libro
-        </span>
-        <button
-          onClick={onClose}
-          className="rounded p-1"
-          style={{ color: t.text }}
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
       <div
         className="px-3 py-2 border-b shrink-0"
         style={{ borderColor: "rgba(128,128,128,0.2)" }}
@@ -145,6 +132,6 @@ export default function SearchPanel({
           )}
         </div>
       </ScrollArea>
-    </div>
+    </ReaderPanel>
   );
 }

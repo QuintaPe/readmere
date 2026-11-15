@@ -1,5 +1,7 @@
 import { Link, useViewTransitionState } from "react-router-dom";
-import { BookOpen, Info, BookMarked } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
+import { BookCover } from "@/components/BookCover";
+import { ProgressRule } from "@/components/ProgressRule";
 import type { Book } from "@/types";
 
 interface BookCardProps {
@@ -19,84 +21,56 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
   const coverName = isTransitioning ? `book-cover-${b.id}` : undefined;
 
   return (
-    <div className="group relative overflow-hidden rounded-xl shadow-md transition-transform duration-200 hover:-translate-y-1 hover:shadow-xl active:scale-[0.99] aspect-[2/3]">
-      {/* Cover */}
-      {b.coverPath ? (
-        <img
+    <article className="group flex flex-col">
+      {/* La portada entera abre el libro: un solo gesto, igual con ratón que
+          con el dedo (antes las acciones vivían en un overlay de hover). */}
+      <Link
+        to={to}
+        viewTransition
+        state={{ coverPath: b.coverPath, title: b.title }}
+        aria-label={`${pct > 0 ? "Continuar" : "Leer"} ${b.title}`}
+        className="block rounded-[3px] outline-none transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background active:translate-y-0"
+      >
+        <BookCover
+          title={b.title}
+          author={b.author}
           src={b.coverPath}
-          alt={b.title}
-          style={{ viewTransitionName: coverName }}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
+          transitionName={coverName}
         />
-      ) : (
-        <div
-          style={{ viewTransitionName: coverName }}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-primary/30 via-primary/10 to-background px-4 text-center"
-        >
-          <BookOpen className="h-10 w-10 text-primary/50" />
-          <p className="text-xs font-semibold leading-tight text-foreground/70 line-clamp-3">
+      </Link>
+
+      <div className="mt-3 flex items-start gap-1">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-[15px] font-medium leading-snug line-clamp-2">
             {b.title}
+          </h3>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {b.author || "Sin autor"}
           </p>
         </div>
-      )}
-
-      {/* Always-visible bottom gradient with title */}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-10 pb-2 px-3">
-        {/* Progress bar */}
-        {pct > 0 && (
-          <div className="mb-2 h-0.5 w-full overflow-hidden rounded-full bg-white/20">
-            <div
-              className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-        )}
-        <p className="text-[11px] font-bold leading-tight text-white line-clamp-2">
-          {b.title}
-        </p>
-        <p className="mt-0.5 text-[10px] text-white/60 truncate">
-          {b.author || "Sin autor"}
-        </p>
-      </div>
-
-      {/* Genre badge top-left */}
-      {b.genre && (
-        <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
-          {b.genre}
-        </span>
-      )}
-
-      {/* Finished badge */}
-      {done && (
-        <span className="absolute top-2 right-2 rounded-full bg-primary/90 px-2 py-0.5 text-[9px] font-semibold text-primary-foreground backdrop-blur-sm">
-          ✓ Leído
-        </span>
-      )}
-
-      {/* Overlay de acciones: aparece con hover en ratón; en táctil (iPad/móvil)
-          se muestra siempre como degradado inferior —sin él, abrir el libro o
-          ver detalles era imposible con el dedo— dejando ver la portada. */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/60 opacity-0 backdrop-blur-[2px] transition-opacity duration-200 group-hover:opacity-100 touch:opacity-100 touch:justify-end touch:gap-1.5 touch:bg-gradient-to-t touch:from-black/85 touch:via-black/40 touch:to-transparent touch:pb-3 touch:backdrop-blur-0">
-        <Link
-          to={to}
-          viewTransition
-          state={{ coverPath: b.coverPath, title: b.title }}
-          className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-lg transition-opacity hover:opacity-90"
-        >
-          <BookMarked className="h-4 w-4" />
-          {pct > 0 ? "Continuar" : "Leer"}
-        </Link>
         <button
           onClick={onOpenDetail}
-          className="flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/25"
+          aria-label={`Detalles de ${b.title}`}
+          className="tap-target -mr-2 -mt-1.5 grid shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <Info className="h-3.5 w-3.5" />
-          Detalles
+          <MoreHorizontal className="h-4 w-4" />
         </button>
       </div>
-    </div>
+
+      <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground figures">
+        {done ? (
+          <span className="eyebrow !text-[10px] !text-success">Leído</span>
+        ) : pct > 0 ? (
+          <>
+            <ProgressRule value={pct} label={`Progreso de ${b.title}`} />
+            <span className="shrink-0">{pct} %</span>
+          </>
+        ) : (
+          <span className="eyebrow !text-[10px]">
+            {b.genre || "Sin empezar"}
+          </span>
+        )}
+      </div>
+    </article>
   );
 }

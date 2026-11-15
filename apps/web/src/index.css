@@ -48,129 +48,171 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --color-highlight: var(--highlight);
+  --color-status-new: var(--status-new);
+  --color-status-learning: var(--status-learning);
+  --color-status-known: var(--status-known);
+  --color-status-ignored: var(--status-ignored);
+  --color-rating-again: var(--rating-again);
+  --color-rating-hard: var(--rating-hard);
+  --color-rating-good: var(--rating-good);
+  --color-rating-easy: var(--rating-easy);
+  /* Interfaz · títulos · texto largo (definiciones, ejemplos, lector) */
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-reading: "Literata Variable", "Literata", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --shadow-sheet: var(--sheet-shadow);
+}
+
+/* Título compuesto en Fraunces con sus ejes "de imprenta": cuerpo óptico
+   grande, trazo blando y las formas alternativas (WONK). Un único sitio
+   para la voz tipográfica de la marca. */
+@utility font-display {
+  font-family: var(--font-serif);
+  font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 1;
+}
+
+/* Cifras de tabla: alineadas y de altura de mayúscula, para estadísticas. */
+@utility figures {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* ─────────────────────────────────────────────────────────────────
    Theming · tokens semánticos.
    `:root`  → tema CLARO (por defecto sin la clase .dark).
    `.dark`  → tema OSCURO (la clase la togglea lib/theme.ts en <html>).
-   Ambos temas comparten el índigo de marca (--primary) para no perder
-   la identidad; solo cambian superficies, texto y bordes.
+   Ambos temas comparten el tono de marca (--primary, 265) como azul de
+   tinta; cambian papel, texto y bordes.
 
-   Superficies compartidas y elevaciones se exponen como variables
-   (--elevated-from / --elevated-to / --glow) para que futuros temas
-   solo tengan que redefinir tokens, nunca reglas CSS.
+   La sombra de las hojas y el resplandor se exponen como variables
+   (--sheet-shadow / --glow) para que futuros temas solo tengan que
+   redefinir tokens, nunca reglas CSS.
    ───────────────────────────────────────────────────────────────── */
 
-/* ── Tema claro (default) · fondo cálido casi blanco, índigo de marca ── */
+/* ── Tema claro (default) · papel marfil, tinta cálida, azul de tinta ── */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
-  /* Fondos — blanco con un matiz violeta imperceptible */
-  --background:            oklch(0.99 0.003 265);
-  --foreground:            oklch(0.23 0.012 265);
+  /* Papel: marfil cálido; las hojas (tarjetas) un punto más claras */
+  --background:            oklch(0.972 0.012 85);
+  --foreground:            oklch(0.22 0.014 60);
 
-  --card:                  oklch(1 0 0);
-  --card-foreground:       oklch(0.23 0.012 265);
+  --card:                  oklch(0.988 0.008 85);
+  --card-foreground:       oklch(0.22 0.014 60);
 
-  --popover:               oklch(1 0 0);
-  --popover-foreground:    oklch(0.23 0.012 265);
+  --popover:               oklch(0.992 0.006 85);
+  --popover-foreground:    oklch(0.22 0.014 60);
 
-  /* Índigo de marca — algo más profundo para contraste sobre blanco */
-  --primary:               oklch(0.55 0.21 265);
-  --primary-foreground:    oklch(0.99 0 0);
+  /* Azul de tinta — el índigo de marca (tono 265), más profundo y sobrio */
+  --primary:               oklch(0.42 0.14 265);
+  --primary-foreground:    oklch(0.985 0.008 85);
 
-  --secondary:             oklch(0.965 0.006 265);
-  --secondary-foreground:  oklch(0.32 0.012 265);
+  --secondary:             oklch(0.94 0.014 85);
+  --secondary-foreground:  oklch(0.30 0.014 60);
 
-  --muted:                 oklch(0.965 0.005 265);
-  --muted-foreground:      oklch(0.50 0.014 265);
+  --muted:                 oklch(0.945 0.012 85);
+  --muted-foreground:      oklch(0.47 0.016 60);
 
-  --accent:                oklch(0.955 0.01 265);
-  --accent-foreground:     oklch(0.30 0.012 265);
+  --accent:                oklch(0.93 0.016 85);
+  --accent-foreground:     oklch(0.26 0.014 60);
 
-  --destructive:           oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive:           oklch(0.52 0.19 28);
+  --destructive-foreground: oklch(0.985 0.008 85);
 
-  --success:               oklch(0.56 0.15 145);
-  --warning:               oklch(0.60 0.15 70);
+  --success:               oklch(0.50 0.11 150);
+  --warning:               oklch(0.53 0.12 65);
+  /* Ocre de subrayador: racha, marcadores, lo que el lector señala */
+  --highlight:             oklch(0.63 0.13 72);
 
-  --border:                oklch(0.90 0.006 265 / 90%);
-  --input:                 oklch(0.92 0.006 265);
-  --ring:                  oklch(0.55 0.21 265 / 45%);
+  /* Estado de una palabra y valoración de un repaso */
+  --status-new:            oklch(0.52 0.10 240);
+  --status-learning:       oklch(0.62 0.13 70);
+  --status-known:          oklch(0.50 0.11 150);
+  --status-ignored:        oklch(0.62 0.01 60);
+  --rating-again:          oklch(0.52 0.19 28);
+  --rating-hard:           oklch(0.56 0.14 50);
+  --rating-good:           oklch(0.42 0.14 265);
+  --rating-easy:           oklch(0.48 0.10 190);
 
-  --sidebar:               oklch(0.975 0.005 265);
-  --sidebar-foreground:    oklch(0.34 0.012 265);
-  --sidebar-primary:       oklch(0.55 0.21 265);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent:        oklch(0.94 0.01 265);
-  --sidebar-accent-foreground: oklch(0.28 0.012 265);
-  --sidebar-border:        oklch(0.90 0.006 265 / 80%);
-  --sidebar-ring:          oklch(0.55 0.21 265);
+  --border:                oklch(0.86 0.016 80);
+  --input:                 oklch(0.84 0.016 80);
+  --ring:                  oklch(0.42 0.14 265 / 45%);
 
-  /* Superficies compartidas dependientes del tema */
-  --elevated-from:         oklch(1 0 0);
-  --elevated-to:           oklch(0.985 0.004 265);
-  --glow:                  oklch(0.62 0.21 265 / 0.10);
+  --sidebar:               oklch(0.955 0.014 85);
+  --sidebar-foreground:    oklch(0.32 0.014 60);
+  --sidebar-primary:       oklch(0.42 0.14 265);
+  --sidebar-primary-foreground: oklch(0.985 0.008 85);
+  --sidebar-accent:        oklch(0.92 0.016 85);
+  --sidebar-accent-foreground: oklch(0.24 0.014 60);
+  --sidebar-border:        oklch(0.87 0.016 80);
+  --sidebar-ring:          oklch(0.42 0.14 265);
+
+  /* Sombra de una hoja apoyada sobre la mesa: corta y cálida */
+  --sheet-shadow:          0 1px 0 oklch(0.22 0.014 60 / 0.04), 0 8px 24px -16px oklch(0.22 0.014 60 / 0.22);
+  --glow:                  oklch(0.66 0.13 75 / 0.10);
 }
 
-/* ── Tema oscuro · near-black con matiz violeta (paleta original) ── */
+/* ── Tema oscuro · lectura nocturna: negro cálido, papel apagado ── */
 .dark {
-  /* Backgrounds — near-black with a barely-perceptible violet undertone */
-  --background:            oklch(0.11 0.006 265);
-  --foreground:            oklch(0.97 0.004 265);
+  --background:            oklch(0.165 0.006 70);
+  --foreground:            oklch(0.93 0.012 85);
 
-  --card:                  oklch(0.15 0.008 265);
-  --card-foreground:       oklch(0.97 0.004 265);
+  --card:                  oklch(0.20 0.007 70);
+  --card-foreground:       oklch(0.93 0.012 85);
 
-  --popover:               oklch(0.17 0.01 265);
-  --popover-foreground:    oklch(0.97 0.004 265);
+  --popover:               oklch(0.22 0.008 70);
+  --popover-foreground:    oklch(0.93 0.012 85);
 
-  /* Indigo accent — refined, not aggressive */
-  --primary:               oklch(0.62 0.21 265);
-  --primary-foreground:    oklch(0.99 0 0);
+  --primary:               oklch(0.74 0.11 265);
+  --primary-foreground:    oklch(0.17 0.02 265);
 
-  --secondary:             oklch(0.19 0.012 265);
-  --secondary-foreground:  oklch(0.88 0.006 265);
+  --secondary:             oklch(0.245 0.008 70);
+  --secondary-foreground:  oklch(0.87 0.012 85);
 
-  --muted:                 oklch(0.17 0.009 265);
-  --muted-foreground:      oklch(0.58 0.008 265);
+  --muted:                 oklch(0.225 0.007 70);
+  --muted-foreground:      oklch(0.67 0.012 80);
 
-  --accent:                oklch(0.21 0.015 265);
-  --accent-foreground:     oklch(0.92 0.005 265);
+  --accent:                oklch(0.26 0.009 70);
+  --accent-foreground:     oklch(0.93 0.012 85);
 
-  --destructive:           oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive:           oklch(0.64 0.18 28);
+  --destructive-foreground: oklch(0.17 0.02 28);
 
-  --success:               oklch(0.68 0.18 145);
-  --warning:               oklch(0.78 0.16 75);
+  --success:               oklch(0.72 0.12 150);
+  --warning:               oklch(0.78 0.12 78);
+  --highlight:             oklch(0.78 0.12 78);
 
-  --border:                oklch(0.24 0.01 265 / 65%);
-  --input:                 oklch(0.21 0.01 265);
-  --ring:                  oklch(0.62 0.21 265 / 60%);
+  --status-new:            oklch(0.72 0.09 240);
+  --status-learning:       oklch(0.78 0.12 78);
+  --status-known:          oklch(0.72 0.12 150);
+  --status-ignored:        oklch(0.55 0.01 70);
+  --rating-again:          oklch(0.70 0.16 28);
+  --rating-hard:           oklch(0.74 0.12 55);
+  --rating-good:           oklch(0.74 0.11 265);
+  --rating-easy:           oklch(0.74 0.09 190);
 
-  --sidebar:               oklch(0.09 0.006 265);
-  --sidebar-foreground:    oklch(0.82 0.006 265);
-  --sidebar-primary:       oklch(0.62 0.21 265);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent:        oklch(0.18 0.012 265);
-  --sidebar-accent-foreground: oklch(0.92 0.005 265);
-  --sidebar-border:        oklch(0.2 0.009 265 / 60%);
-  --sidebar-ring:          oklch(0.62 0.21 265);
+  --border:                oklch(0.30 0.008 70);
+  --input:                 oklch(0.32 0.008 70);
+  --ring:                  oklch(0.74 0.11 265 / 55%);
 
-  /* Superficies compartidas dependientes del tema */
-  --elevated-from:         oklch(0.16 0.009 265);
-  --elevated-to:           oklch(0.13 0.007 265);
-  --glow:                  oklch(0.45 0.2 265 / 0.18);
+  --sidebar:               oklch(0.145 0.006 70);
+  --sidebar-foreground:    oklch(0.80 0.012 85);
+  --sidebar-primary:       oklch(0.74 0.11 265);
+  --sidebar-primary-foreground: oklch(0.17 0.02 265);
+  --sidebar-accent:        oklch(0.225 0.008 70);
+  --sidebar-accent-foreground: oklch(0.93 0.012 85);
+  --sidebar-border:        oklch(0.26 0.008 70);
+  --sidebar-ring:          oklch(0.74 0.11 265);
+
+  --sheet-shadow:          0 1px 0 oklch(0 0 0 / 0.25), 0 10px 28px -18px oklch(0 0 0 / 0.7);
+  --glow:                  oklch(0.78 0.12 78 / 0.07);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
   html, body { background-color: var(--color-background); color: var(--color-foreground); }
   body {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
   }
@@ -179,6 +221,18 @@
   /* ── Táctil ──
      Sin el flash gris de iOS/Android al tocar cualquier control. */
   html { -webkit-tap-highlight-color: transparent; }
+
+  /* Seleccionar texto = pasar el subrayador ocre */
+  ::selection {
+    background: color-mix(in oklch, var(--highlight) 38%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Barras de scroll finas, del color del filete */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
   /* `manipulation` desactiva el zoom por doble toque sobre controles (causa
      de zooms accidentales al pulsar rápido play/pausa o +10s) sin bloquear
      el scroll ni el pellizco. */
@@ -192,27 +246,19 @@
   }
 }
 
-/* Subtle radial glow used on hero / dashboard — tinted by the theme */
-.hero-glow {
-  background:
-    radial-gradient(ellipse at 15% 0%, var(--glow), transparent 55%),
-    radial-gradient(ellipse at 85% 100%, var(--glow), transparent 55%);
-}
-
+/* Una hoja: plana, filete fino y una sombra corta. Sin degradados. */
 .card-elevated {
-  background: linear-gradient(160deg, var(--elevated-from) 0%, var(--elevated-to) 100%);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
+  box-shadow: var(--sheet-shadow);
 }
 
-/* ── Landing page animations ─────────────────────────────────── */
-@keyframes landing-float {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-10px); }
+/* Texto largo (definiciones, ejemplos): la serif de lectura */
+.prose-reading {
+  font-family: var(--font-reading);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
-
-.animate-landing-float   { animation: landing-float 5s ease-in-out infinite; }
-.animate-landing-float-b { animation: landing-float 6s ease-in-out 1.8s infinite; }
-.animate-landing-float-c { animation: landing-float 4.5s ease-in-out 0.9s infinite; }
 
 /* ── Landing · editorial layer over the app's indigo theme ────────
    Keeps the platform's blue tokens; adds typographic / textural detail
@@ -224,23 +270,23 @@
 .landing-glow {
   background:
     radial-gradient(130% 90% at 50% -32%,
-      oklch(0.62 0.21 265 / 0.13) 0%,
-      oklch(0.62 0.21 265 / 0.04) 40%,
+      color-mix(in oklch, var(--primary) 13%, transparent) 0%,
+      color-mix(in oklch, var(--primary) 4%, transparent) 40%,
       transparent 72%);
 }
 
 /* Faint blueprint grid — fades out so it never reads as a "template" */
 .landing-grid {
   background-image:
-    linear-gradient(oklch(0.62 0.21 265 / 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(0.62 0.21 265 / 0.055) 1px, transparent 1px);
+    linear-gradient(color-mix(in oklch, var(--primary) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--primary) 7%, transparent) 1px, transparent 1px);
   background-size: 56px 56px;
   -webkit-mask-image: radial-gradient(ellipse 95% 75% at 50% 0%, black, transparent 72%);
           mask-image: radial-gradient(ellipse 95% 75% at 50% 0%, black, transparent 72%);
 }
 
 /* Faint paper grain — texture AI mockups never bother with */
-.landing-grain::before {
+.paper-grain::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -248,16 +294,6 @@
   z-index: 0;
   opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Reader's pencil mark under a word — a thin underline that scales with
-   the type and skips descenders, not a heavy highlighter block. */
-.ink-underline {
-  text-decoration-line: underline;
-  text-decoration-color: oklch(0.62 0.21 265 / 0.55);
-  text-decoration-thickness: 0.055em;
-  text-underline-offset: 0.14em;
-  text-decoration-skip-ink: auto;
 }
 
 /* Hairline label used for section indexes */
@@ -293,8 +329,8 @@
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.landing-rise   { animation: landing-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.landing-rise-2 { animation: landing-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+.rise   { animation: landing-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise-2 { animation: landing-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
 
 /* Staggered entrance for the hero copy — each child rises a beat after the last */
 .hero-stagger > * { animation: landing-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -306,8 +342,8 @@
 
 /* The highlighted word breathes, inviting a tap */
 @keyframes word-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 oklch(0.62 0.21 265 / 0); }
-  50%      { box-shadow: 0 0 0 4px oklch(0.62 0.21 265 / 0.16); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 0%, transparent); }
+  50%      { box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 16%, transparent); }
 }
 .word-pulse { animation: word-pulse 2.8s ease-in-out infinite; }
 
@@ -329,7 +365,7 @@
 .popup-rise { animation: popup-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-rise, .landing-rise-2, .hero-stagger > *, .word-pulse, .cursor-tap, .popup-rise { animation: none; }
+  .rise, .rise-2, .hero-stagger > *, .word-pulse, .cursor-tap, .popup-rise { animation: none; }
 }
 
 /* ── View transitions ─────────────────────────────────────────────
@@ -372,15 +408,4 @@ main.app-main { view-transition-name: page; }
   ::view-transition-new(root) {
     animation-duration: 0.01ms !important;
   }
-}
-
-/* Custom scrollbar for epub reader */
-.epub-reader-scroll::-webkit-scrollbar { width: 6px; }
-.epub-reader-scroll::-webkit-scrollbar-track { background: transparent; }
-.epub-reader-scroll::-webkit-scrollbar-thumb {
-  background: oklch(0.62 0.21 265 / 0.35);
-  border-radius: 999px;
-}
-.epub-reader-scroll::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.62 0.21 265 / 0.65);
 }

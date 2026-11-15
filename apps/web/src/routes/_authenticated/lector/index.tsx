@@ -8,7 +8,11 @@ import { uploadEpubToStorage, deleteEpubFromStorage } from "@/lib/supabase";
 import { deleteEpubFromCache } from "./$bookId/lib/epub-cache";
 import { addDemoBook, findDemoBook } from "@/lib/demo-book";
 import { activeAiProvider } from "@/lib/ai.functions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
+import { BookCover } from "@/components/BookCover";
+import { ProgressRule } from "@/components/ProgressRule";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -18,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Upload, BookOpen, Search } from "lucide-react";
+import { Upload, BookOpen, Search, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import {
   CoverPickerDialog,
@@ -29,7 +33,9 @@ import BookCard from "./components/BookCard";
 import BookDetailSheet from "./components/BookDetailSheet";
 import type { Book } from "@/types";
 
-const display = { fontVariationSettings: '"opsz" 144, "SOFT" 40, "WONK" 1' } as const;
+// Estantería: portadas estrechas, mucho aire vertical para título y autor.
+const SHELF_GRID =
+  "mt-8 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 sm:gap-x-7 md:grid-cols-4 lg:grid-cols-5";
 
 interface Cover {
   url: string;
@@ -106,6 +112,29 @@ export default function Library() {
       list.sort((a, b) => (b.publishedYear || 0) - (a.publishedYear || 0));
     return list;
   }, [books, q, genreFilter, sortBy, pendingDelete]);
+
+  // "Leyendo ahora": el libro a medias abierto más recientemente. Solo se
+  // destaca con la estantería sin filtrar (para no competir con una
+  // búsqueda) y con al menos 3 libros: con menos, repetiría lo que ya se
+  // ve en la estantería justo debajo.
+  const reading = useMemo(() => {
+    if (q || genreFilter !== "all" || books.length < 3) return null;
+    return (
+      books
+        .filter(
+          (b) =>
+            !pendingDelete.has(b.id) &&
+            (b.progress || 0) > 0 &&
+            (b.progress || 0) < 1,
+        )
+        .sort(
+          (a, b) =>
+            new Date(b.lastOpenedAt || 0).getTime() -
+            new Date(a.lastOpenedAt || 0).getTime(),
+        )[0] ?? null
+    );
+  }, [books, q, genreFilter, pendingDelete]);
+  const readingPct = Math.round((reading?.progress || 0) * 100);
 
   async function handleUpload(file: File) {
     if (!file.name.toLowerCase().endsWith(".epub"))
@@ -202,72 +231,100 @@ export default function Library() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex items-end justify-between gap-4 border-b border-border/60 pb-5">
-        <div>
-          <h1 className="font-serif text-3xl font-medium tracking-tight md:text-4xl" style={display}>
-            Biblioteca
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {books.length > 0
-              ? `${books.length} ${books.length === 1 ? "libro" : "libros"} · toca cualquier palabra para traducirla mientras lees`
-              : "Sube tus EPUB y léelos con traducción al instante."}
-          </p>
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".epub,application/epub+zip"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) handleUpload(f);
-            e.target.value = "";
-          }}
-        />
-        <Button
-          disabled={uploading}
-          onClick={() => fileRef.current?.click()}
-          className="gap-2"
-        >
-          <Upload className="h-4 w-4" />{" "}
-          {uploading ? "Subiendo..." : "Subir EPUB"}
-        </Button>
-      </div>
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".epub,application/epub+zip"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleUpload(f);
+          e.target.value = "";
+        }}
+      />
+      <PageHeader
+        eyebrow={
+          books.length > 0
+            ? `${books.length} ${books.length === 1 ? "libro" : "libros"}`
+            : "Tu estantería"
+        }
+        title="Biblioteca"
+        subtitle={
+          books.length > 0
+            ? "Toca cualquier palabra para traducirla mientras lees."
+            : "Sube tus EPUB y léelos con traducción al instante."
+        }
+        actions={
+          <Button
+            disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+            className="gap-2"
+          >
+            <Upload className="h-4 w-4" />
+            {uploading ? "Subiendo..." : "Subir EPUB"}
+          </Button>
+        }
+      />
+
+      {reading && (
+        <section className="rise mt-8 flex items-center gap-5 sm:gap-7">
+          <Link
+            to={`/lector/${reading.id}`}
+            viewTransition
+            state={{ coverPath: reading.coverPath, title: reading.title }}
+            className="w-24 shrink-0 sm:w-28"
+            tabIndex={-1}
+            aria-hidden
+          >
+            <BookCover
+              title={reading.title}
+              author={reading.author}
+              src={reading.coverPath}
+            />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow">Leyendo ahora</p>
+            <h2 className="mt-2 font-display text-2xl font-medium leading-tight line-clamp-2 sm:text-3xl">
+              {reading.title}
+            </h2>
+            <p className="mt-1 truncate text-sm text-muted-foreground">
+              {reading.author || "Sin autor"}
+            </p>
+            <div className="mt-4 flex max-w-sm items-center gap-3 text-xs text-muted-foreground figures">
+              <ProgressRule value={readingPct} />
+              <span className="shrink-0">{readingPct} %</span>
+            </div>
+            <Link
+              to={`/lector/${reading.id}`}
+              viewTransition
+              state={{ coverPath: reading.coverPath, title: reading.title }}
+              className={buttonVariants({ className: "mt-5 gap-2" })}
+            >
+              Continuar leyendo <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+      )}
 
       {books.length > 0 && (
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="h-10 touch:h-11pl-9"
-              placeholder="Buscar por título o autor..."
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
-          </div>
-          <div className="flex gap-2">
-            {genres.length > 0 && (
-              <Select value={genreFilter} onValueChange={setGenreFilter}>
-                <SelectTrigger className="h-10 touch:h-11w-full sm:w-40">
-                  <SelectValue placeholder="Género" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los géneros</SelectItem>
-                  {genres.map((g) => (
-                    <SelectItem key={g} value={g}>
-                      {g}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+        <div className="mt-8 space-y-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="h-10 pl-9 touch:h-11"
+                placeholder="Buscar por título o autor..."
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
             <Select
               value={sortBy}
               onValueChange={(v) =>
                 setSortBy(v as "recent" | "alpha" | "progress" | "year")
               }
             >
-              <SelectTrigger className="h-10 touch:h-11w-full sm:w-44">
+              <SelectTrigger className="h-10 w-full touch:h-11 sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -278,6 +335,31 @@ export default function Library() {
               </SelectContent>
             </Select>
           </div>
+          {genres.length > 0 && (
+            <div
+              role="group"
+              aria-label="Filtrar por género"
+              className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+            >
+              {["all", ...genres].map((g) => {
+                const active = genreFilter === g;
+                return (
+                  <button
+                    key={g}
+                    aria-pressed={active}
+                    onClick={() => setGenreFilter(g)}
+                    className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors touch:py-2 ${
+                      active
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                    }`}
+                  >
+                    {g === "all" ? "Todos" : g}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -298,78 +380,80 @@ export default function Library() {
       />
 
       {loading ? (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+        <div className={SHELF_GRID}>
+          {Array.from({ length: 10 }).map((_, i) => (
             <div key={i} className="space-y-2.5">
-              <Skeleton className="aspect-[2/3] w-full rounded-xl" />
+              <Skeleton className="aspect-[2/3] w-full rounded-[3px]" />
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-3 w-1/2" />
             </div>
           ))}
         </div>
       ) : books.length === 0 ? (
-        <div className="card-elevated mt-12 flex flex-col items-center rounded-2xl p-10 text-center sm:p-16">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10">
-            <BookOpen className="h-7 w-7 text-primary" />
-          </div>
-          <h2 className="mt-5 font-serif text-2xl font-medium tracking-tight" style={display}>
-            Así funciona Readmere
-          </h2>
-
-          <ol className="mt-6 grid max-w-lg gap-4 text-left sm:grid-cols-3">
+        <EmptyState
+          className="mt-10"
+          title="Así funciona Readmere"
+          actions={
+            <>
+              <Button
+                disabled={uploading || addingDemo}
+                onClick={() => fileRef.current?.click()}
+                className="gap-2"
+              >
+                <Upload className="h-4 w-4" />
+                {uploading ? "Subiendo..." : "Subir mi primer libro"}
+              </Button>
+              <Button
+                variant="outline"
+                disabled={uploading || addingDemo}
+                onClick={tryDemoBook}
+                className="gap-2"
+              >
+                <BookOpen className="h-4 w-4" />
+                {addingDemo
+                  ? "Preparando..."
+                  : "Probar con Alicia en el País de las Maravillas"}
+              </Button>
+            </>
+          }
+        >
+          <ol className="mx-auto mt-4 grid max-w-2xl gap-6 text-left sm:grid-cols-3">
             {[
-              { n: 1, text: "Sube un EPUB (o abre el libro de ejemplo)" },
-              { n: 2, text: "Toca cualquier palabra mientras lees para traducirla y guardarla" },
-              { n: 3, text: "Repásala con flashcards justo cuando la ibas a olvidar" },
-            ].map((s) => (
-              <li key={s.n} className="flex gap-3 sm:flex-col sm:items-center sm:text-center">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold text-primary">
-                  {s.n}
+              "Sube un EPUB (o abre el libro de ejemplo).",
+              "Toca cualquier palabra mientras lees para traducirla y guardarla.",
+              "Repásala con flashcards justo cuando la ibas a olvidar.",
+            ].map((text, i) => (
+              <li key={i} className="border-t border-border pt-3">
+                <span className="font-display text-2xl font-medium text-primary figures">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="text-sm leading-relaxed text-muted-foreground">
-                  {s.text}
-                </span>
+                <p className="mt-1.5 text-sm leading-relaxed">{text}</p>
               </li>
             ))}
           </ol>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-2">
-            <Button
-              disabled={uploading || addingDemo}
-              onClick={() => fileRef.current?.click()}
-              className="gap-2"
-            >
-              <Upload className="h-4 w-4" />
-              {uploading ? "Subiendo..." : "Subir mi primer libro"}
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={uploading || addingDemo}
-              onClick={tryDemoBook}
-              className="gap-2"
-            >
-              <BookOpen className="h-4 w-4" />
-              {addingDemo ? "Preparando..." : "Probar con Alicia en el País de las Maravillas"}
-            </Button>
-          </div>
-
           {!activeAiProvider() && (
-            <p className="mt-6 max-w-sm text-xs leading-relaxed text-muted-foreground">
-              💡 Las traducciones al tocar una palabra usan una clave de IA
+            <p className="mx-auto mt-8 max-w-sm text-xs leading-relaxed">
+              Las traducciones al tocar una palabra usan una clave de IA
               gratuita (Groq o Gemini).{" "}
-              <Link to="/ajustes" className="font-medium text-primary hover:underline">
+              <Link
+                to="/ajustes"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
                 Configúrala en Ajustes
               </Link>{" "}
               en un minuto.
             </p>
           )}
-        </div>
+        </EmptyState>
       ) : (
-        <div className="landing-rise mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className={`rise ${SHELF_GRID}`}>
           {filtered.length === 0 ? (
-            <div className="col-span-full flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-              <Search className="h-8 w-8 opacity-20" />
-              <p className="text-sm">
+            <div className="col-span-full py-16 text-center">
+              <span aria-hidden className="asterism">
+                ⁂
+              </span>
+              <p className="mt-4 text-sm text-muted-foreground">
                 No hay libros que coincidan con tu búsqueda.
               </p>
             </div>

@@ -12,6 +12,10 @@ import "@fontsource/outfit/500.css";
 import "@fontsource/outfit/600.css";
 import "@fontsource/outfit/700.css";
 import "@fontsource-variable/fraunces";
+// Literata: serif de lectura para texto largo (definiciones, ejemplos) y
+// la opción "Serif" del lector. Con eje de tamaño óptico, redonda y cursiva.
+import "@fontsource-variable/literata/opsz.css";
+import "@fontsource-variable/literata/opsz-italic.css";
 
 // Import layouts and routes
 import RootLayout from "./layouts/RootLayout";

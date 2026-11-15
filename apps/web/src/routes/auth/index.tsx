@@ -12,9 +12,6 @@ import { useAuthForm } from "./hooks/useAuthForm";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-/* Fraunces display axes — same character as the landing */
-const display = { fontVariationSettings: '"opsz" 144, "SOFT" 40, "WONK" 1' } as const;
-
 const Wordmark = () => <BrandLogo size="md" to="/" />;
 
 const GoogleIcon = () => (
@@ -107,10 +104,10 @@ export default function AuthPage() {
         </div>
 
         <div className="relative z-10 max-w-md">
-          <span aria-hidden className="block font-serif text-[96px] leading-[0.4] text-primary/20" style={display}>
+          <span aria-hidden className="block font-display text-[96px] leading-[0.4] text-primary/20">
             “
           </span>
-          <p className="mt-4 font-serif text-[31px] font-medium leading-[1.25] tracking-tight" style={display}>
+          <p className="mt-4 font-display text-[31px] font-medium leading-[1.25] tracking-tight">
             <Trans
               t={t}
               i18nKey="brandPromoQuote"
@@ -132,12 +129,12 @@ export default function AuthPage() {
 
       {/* ── Form ────────────────────────────────────────────────────────────── */}
       <main className="flex items-center justify-center px-6 py-12">
-        <div className="landing-rise w-full max-w-sm">
+        <div className="rise w-full max-w-sm">
           <div className="mb-10 md:hidden">
             <Wordmark />
           </div>
 
-          <h1 className="font-serif text-[32px] font-medium leading-tight tracking-tight" style={display}>
+          <h1 className="font-display text-[32px] font-medium leading-tight tracking-tight">
             {heading.title}
           </h1>
           <p className="mt-2 text-[15px] text-muted-foreground">{heading.sub}</p>
