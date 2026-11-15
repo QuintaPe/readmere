@@ -25,10 +25,14 @@ export default function AddBookmarkDialog({
   raised = false,
 }: AddBookmarkDialogProps) {
   return (
+    // Igual que el panel de traducción: hoja inferior en el teléfono,
+    // tarjeta flotante desde `sm`, y por encima del reproductor (z-50).
     <div
-      className={`popup-rise absolute left-1/2 z-40 w-[min(520px,calc(100%-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl shadow-2xl ${
-        raised ? "bottom-28" : "bottom-4"
-      }`}
+      role="dialog"
+      aria-labelledby="add-bm-title"
+      className={`popup-rise absolute inset-x-0 bottom-0 z-[60] overflow-hidden rounded-t-2xl pb-[env(safe-area-inset-bottom)] shadow-2xl
+        sm:inset-x-auto sm:left-1/2 sm:w-[min(520px,calc(100%-2rem))] sm:-translate-x-1/2 sm:rounded-lg sm:pb-0
+        ${raised ? "sm:bottom-28" : "sm:bottom-4"}`}
       style={{
         background: t.bg,
         border: `1px solid ${t.text}18`,
@@ -37,22 +41,20 @@ export default function AddBookmarkDialog({
     >
       {/* Header */}
       <div
-        className="flex items-center justify-between gap-3 px-5 pt-5 pb-4"
+        className="flex items-center justify-between gap-3 px-5 pb-3 pt-4"
         style={{ borderBottom: `1px solid ${t.text}10` }}
       >
         <div className="flex items-center gap-2.5">
-          <span
-            className="grid h-8 w-8 place-items-center rounded-full"
-            style={{ background: `${AMBER}26`, color: AMBER }}
-          >
-            <Bookmark className="h-4 w-4" />
-          </span>
-          <span className="text-base font-semibold tracking-tight">Añadir marcador</span>
+          <Bookmark className="h-[18px] w-[18px]" style={{ color: AMBER }} />
+          <h2 id="add-bm-title" className="font-display text-xl font-medium">
+            Añadir marcador
+          </h2>
         </div>
         <button
           onClick={onClose}
-          className="rounded-full p-2 transition-opacity hover:opacity-70"
-          style={{ background: `${t.text}10`, color: t.text }}
+          aria-label="Cerrar"
+          className="tap-target -mr-2 grid place-items-center rounded-md transition-colors hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]"
+          style={{ color: `${t.text}b3` }}
         >
           <X className="h-4 w-4" />
         </button>
@@ -62,7 +64,7 @@ export default function AddBookmarkDialog({
       <div className="space-y-3 px-5 py-4">
         {phrase && (
           <blockquote
-            className="select-none border-l-2 py-0.5 pl-4 font-serif text-[15px] italic leading-relaxed"
+            className="prose-reading select-none border-l-2 py-0.5 pl-4 text-reading italic"
             style={{ borderColor: AMBER, color: `${t.text}e6` }}
           >
             {phrase}
@@ -70,6 +72,7 @@ export default function AddBookmarkDialog({
         )}
 
         <Textarea
+          aria-label="Nota del marcador"
           placeholder="Nota opcional…"
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
@@ -94,7 +97,7 @@ export default function AddBookmarkDialog({
       <div className="px-5 pb-5">
         <button
           onClick={onSave}
-          className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-opacity hover:opacity-85"
+          className="flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-sm font-semibold transition-opacity hover:opacity-85 touch:py-3"
           style={{ background: t.link, color: t.selText }}
         >
           <Bookmark className="h-4 w-4" /> Guardar marcador

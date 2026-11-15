@@ -58,7 +58,7 @@ export function BarSeries({
           <div className="relative flex w-full flex-1 items-end border-b border-border">
             {showValues && (
               <span
-                className="pointer-events-none absolute inset-x-0 text-center text-[10px] text-muted-foreground opacity-0 transition-opacity figures group-hover:opacity-100 group-focus-visible:opacity-100"
+                className="pointer-events-none absolute inset-x-0 text-center text-micro text-muted-foreground opacity-0 transition-opacity figures group-hover:opacity-100 group-focus-visible:opacity-100"
                 style={{ bottom: `calc(${(d.value / max) * 100}% + 3px)` }}
               >
                 {d.value}
@@ -66,7 +66,7 @@ export function BarSeries({
             )}
             <div
               className={cn(
-                "w-full rounded-t-[2px] transition-[height,background-color] duration-500",
+                "w-full rounded-t-[2px] transition-[height,background-color] duration-400",
                 d.emphasis
                   ? "bg-primary"
                   : "bg-primary/35 group-hover:bg-primary/60 group-focus-visible:bg-primary/60",
@@ -80,7 +80,7 @@ export function BarSeries({
           {hasLabels && (
             <span
               className={cn(
-                "mt-1.5 h-3 text-[10px] leading-3 figures",
+                "mt-1.5 h-3 text-micro leading-3 figures",
                 d.emphasis ? "font-semibold text-primary" : "text-muted-foreground",
               )}
             >

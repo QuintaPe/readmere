@@ -16,7 +16,7 @@ export default function DecksPage() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
+    <div className="page page-wide space-y-8">
       <PageHeader
         eyebrow={`${decks.length} ${decks.length === 1 ? "mazo" : "mazos"}`}
         title="Mis mazos"
@@ -66,7 +66,7 @@ export default function DecksPage() {
                 key={d.id}
                 className="group relative before:absolute before:inset-x-2 before:-bottom-1.5 before:h-3 before:rounded-b-lg before:border before:border-t-0 before:border-border before:bg-card"
               >
-                <div className="card-elevated relative flex h-full flex-col overflow-hidden rounded-lg py-5 pl-7 pr-5 transition-transform duration-300 group-hover:-translate-y-0.5">
+                <div className="card-elevated relative flex h-full flex-col overflow-hidden rounded-lg py-5 pl-7 pr-5 transition-transform duration-250 group-hover:-translate-y-0.5">
                   <span
                     aria-hidden
                     className="absolute inset-y-0 left-0 w-2.5"

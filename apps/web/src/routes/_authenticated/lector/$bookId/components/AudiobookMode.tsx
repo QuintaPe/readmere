@@ -8,7 +8,8 @@ import type { SleepTimer } from "../hooks/useSleepTimer";
 import { sleepTimerLabel } from "../hooks/useSleepTimer";
 import SeekBar from "./SeekBar";
 import type { ReaderThemeColors } from "@/types/reader";
-import { isTouchDevice } from "@/lib/utils";
+import { cn, isTouchDevice } from "@/lib/utils";
+import { readerVars } from "../lib/reader-theme";
 import { useIsPhone } from "@/hooks/use-mobile";
 
 // Modo solo audiolibro: reproductor a pantalla completa (portada, capítulo,
@@ -71,8 +72,6 @@ export default function AudiobookMode({
   const hasNext = idx < state.chapters.length - 1;
 
   const timerLabel = sleepTimerLabel(sleepTimer.timer);
-  // Tinta secundaria legible (antes al 33 %, sin contraste suficiente)
-  const dim = `${t.text}99`;
 
   // Esc sale del modo; espacio pausa/reanuda. En captura y cortando la
   // propagación para que el mapa de teclas del lector (Esc = salir de
@@ -96,30 +95,16 @@ export default function AudiobookMode({
 
   return (
     <div
-      className="fixed inset-0 z-[130] flex flex-col"
-      style={{ background: t.bg, color: t.text }}
+      className="reader-ui fixed inset-0 z-[130] flex flex-col bg-(--r-paper)"
+      style={readerVars(t)}
       onClick={() => popup !== "none" && setPopup("none")}
     >
-      {/* ── Cabecera ── */}
-      <div
-        style={{
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          // Bajo el notch en iPhone: respeta el inset superior.
-          padding: "max(14px, env(safe-area-inset-top, 0px)) 18px 14px",
-          flexShrink: 0,
-        }}
-      >
+      {/* ── Cabecera (bajo el notch en iPhone: respeta el inset superior) ── */}
+      <div className="flex shrink-0 items-center justify-between px-[18px] pt-[max(14px,env(safe-area-inset-top,0px))] pb-3.5">
         <button
           onClick={onExit}
           title={isTouchDevice ? "Volver a la lectura" : "Volver a la lectura (Esc)"}
-          className="transition-opacity hover:opacity-60"
-          style={{
-            display: "flex", alignItems: "center", gap: "6px",
-            fontSize: "12px", fontWeight: 500, color: dim,
-            padding: isTouchDevice ? "10px 14px" : "6px 10px",
-            borderRadius: "99px",
-            border: `1px solid ${t.text}15`,
-          }}
+          className="flex items-center gap-1.5 rounded-full border border-(--r-line) px-2.5 py-1.5 text-xs font-medium text-(--r-ink-dim) transition-opacity hover:opacity-60 touch:px-3.5 touch:py-2.5"
         >
           <ChevronDown size={14} />
           <span>Volver a la lectura</span>
@@ -129,14 +114,7 @@ export default function AudiobookMode({
           <button
             onClick={(e) => { e.stopPropagation(); setPopup(popup === "sleep" ? "none" : "sleep"); }}
             title="Temporizador activo"
-            className="transition-opacity hover:opacity-75"
-            style={{
-              display: "flex", alignItems: "center", gap: "6px",
-              fontSize: "12px", fontWeight: 600, color: t.link,
-              padding: "6px 12px", borderRadius: "99px",
-              background: `${t.link}14`, border: `1px solid ${t.link}30`,
-              fontVariantNumeric: "tabular-nums",
-            }}
+            className="flex items-center gap-1.5 rounded-full border border-(--r-accent-line) bg-(--r-accent-soft) px-3 py-1.5 text-xs font-semibold text-(--r-accent) figures transition-opacity hover:opacity-75"
           >
             <Moon size={13} />
             {timerLabel}
@@ -145,55 +123,31 @@ export default function AudiobookMode({
       </div>
 
       {/* ── Portada + títulos ── */}
-      <div
-        style={{
-          flex: 1, minHeight: 0,
-          display: "flex", flexDirection: "column",
-          alignItems: "center", justifyContent: "center",
-          gap: "22px", padding: "0 24px",
-        }}
-      >
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[22px] px-6">
         {coverPath ? (
           <img
             src={coverPath}
             alt={bookTitle ?? ""}
-            style={{
-              maxHeight: "min(42vh, 380px)", maxWidth: "70vw",
-              borderRadius: "14px", objectFit: "cover",
-              boxShadow: `0 24px 60px -18px ${t.text}50`,
-            }}
+            className="max-h-[min(42vh,380px)] max-w-[70vw] rounded-md object-cover shadow-[0_24px_60px_-18px_rgb(0_0_0/0.5)]"
           />
         ) : (
-          <div
-            style={{
-              height: "min(42vh, 380px)", aspectRatio: "2 / 3",
-              maxWidth: "70vw",
-              borderRadius: "14px",
-              background: `linear-gradient(145deg, ${t.link}30, ${t.link}08, transparent)`,
-              border: `1px solid ${t.text}12`,
-              display: "flex", flexDirection: "column",
-              alignItems: "center", justifyContent: "center", gap: "12px",
-              padding: "16px", textAlign: "center",
-            }}
-          >
-            <Headphones size={38} style={{ color: `${t.link}80` }} />
-            <span style={{ fontSize: "12px", fontWeight: 600, color: `${t.text}70` }}>
+          // Portada tipográfica de reserva, como en la Biblioteca
+          <div className="flex aspect-[2/3] h-[min(42vh,380px)] max-w-[70vw] flex-col items-center justify-center gap-3 rounded-md border border-(--r-line) bg-(--r-wash) p-4 text-center">
+            <Headphones size={34} className="text-(--r-accent)" />
+            <span className="font-display text-base font-medium text-(--r-ink-soft) text-balance">
               {bookTitle ?? state.fileName}
             </span>
           </div>
         )}
 
-        <div style={{ textAlign: "center", maxWidth: "min(560px, 90vw)" }}>
-          <p
-            className="truncate"
-            style={{ fontSize: "17px", fontWeight: 700, marginBottom: "4px" }}
-          >
+        <div className="max-w-[min(560px,90vw)] text-center">
+          <p className="mb-1 truncate font-display text-xl font-medium">
             {bookTitle ?? state.fileName ?? "Audiolibro"}
           </p>
-          <p className="truncate" style={{ fontSize: "13px", color: dim }}>
+          <p className="truncate text-sm text-(--r-ink-dim)">
             {chTitle || state.fileName}
             {hasChapters && (
-              <span style={{ color: `${t.text}99` }}>
+              <span className="figures">
                 {"  ·  "}{idx + 1} / {state.chapters.length}
               </span>
             )}
@@ -203,27 +157,22 @@ export default function AudiobookMode({
 
       {/* ── Controles ── */}
       <div
-        style={{
-          width: "min(560px, calc(100% - 3rem))",
-          margin: "0 auto", padding: "0 0 max(28px, env(safe-area-inset-bottom))",
-          display: "flex", flexDirection: "column", gap: "18px", flexShrink: 0,
-        }}
+        className="mx-auto flex w-[min(560px,calc(100%-3rem))] shrink-0 flex-col gap-[18px] pb-[max(28px,env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Barra de progreso del capítulo */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div className="flex flex-col gap-1.5">
           <SeekBar
             pct={chPct}
-            theme={t}
             trackHeight={5}
             thumbAlways
             onSeekRatio={(r) => controls.seek(chStart + r * chDur)}
             previewTime={(r) => fmt(r * chDur)}
           />
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: `${t.text}99`, fontVariantNumeric: "tabular-nums" }}>
+          <div className="flex justify-between text-micro text-(--r-ink-dim) figures">
             <span>{fmt(chElapsed)}</span>
             {hasChapters && state.duration > 0 && (
-              <span style={{ color: `${t.text}80` }}>
+              <span className="text-(--r-ink-faint)">
                 total {fmt(state.currentTime)} / {fmt(state.duration)} · {Math.round(totalPct)}%
               </span>
             )}
@@ -231,24 +180,15 @@ export default function AudiobookMode({
           </div>
         </div>
 
-        {/* Transporte */}
-        <div
-          style={{
-            display: "flex", alignItems: "center", justifyContent: "center",
-            // En táctil el gap cede con el ancho: en un móvil de 320-375px
-            // los cinco botones con su zona pulsable no caben con 26px fijos.
-            gap: isTouchDevice ? "clamp(6px, 3vw, 26px)" : "26px",
-          }}
-        >
-          <BigGhost onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev || !hasChapters} color={t.text} title="Capítulo anterior">
+        {/* Transporte. En táctil el hueco cede con el ancho: en un móvil de
+            320-375px los cinco botones con su zona pulsable no caben con 26px. */}
+        <div className="flex items-center justify-center gap-[26px] touch:gap-[clamp(6px,3vw,26px)]">
+          <BigGhost onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev || !hasChapters} title="Capítulo anterior">
             <SkipBack size={22} />
           </BigGhost>
 
-          <BigGhost onClick={() => controls.skip(-10)} color={t.text} title="Retroceder 10 s">
-            <span style={{ position: "relative", display: "inline-flex" }}>
-              <RotateCcw size={24} />
-              <span style={{ position: "absolute", fontSize: "7px", fontWeight: 700, bottom: "3px", right: "1px", lineHeight: 1 }}>10</span>
-            </span>
+          <BigGhost onClick={() => controls.skip(-10)} title="Retroceder 10 s">
+            <BigSkipGlyph dir="back" />
           </BigGhost>
 
           <button
@@ -258,88 +198,75 @@ export default function AudiobookMode({
                 ? state.isPlaying ? "Pausar" : "Reproducir"
                 : state.isPlaying ? "Pausar (espacio)" : "Reproducir (espacio)"
             }
-            style={{
-              width: "64px", height: "64px", borderRadius: "50%",
-              background: t.link, color: t.selText,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              flexShrink: 0, transition: "opacity .12s, transform .12s",
-              boxShadow: `0 10px 28px -8px ${t.link}90`,
-            }}
-            className="hover:opacity-90 active:scale-95"
+            className="grid size-16 shrink-0 place-items-center rounded-full bg-(--r-accent) text-(--r-on-accent) shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] transition-[opacity,transform] hover:opacity-90 active:scale-95"
           >
-            {state.isPlaying ? <Pause size={26} /> : <Play size={26} style={{ marginLeft: "3px" }} />}
+            {state.isPlaying ? <Pause size={26} /> : <Play size={26} className="ml-[3px]" />}
           </button>
 
-          <BigGhost onClick={() => controls.skip(10)} color={t.text} title="Avanzar 10 s">
-            <span style={{ position: "relative", display: "inline-flex" }}>
-              <RotateCw size={24} />
-              <span style={{ position: "absolute", fontSize: "7px", fontWeight: 700, bottom: "3px", left: "1px", lineHeight: 1 }}>10</span>
-            </span>
+          <BigGhost onClick={() => controls.skip(10)} title="Avanzar 10 s">
+            <BigSkipGlyph dir="forward" />
           </BigGhost>
 
-          <BigGhost onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext || !hasChapters} color={t.text} title="Capítulo siguiente">
+          <BigGhost onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext || !hasChapters} title="Capítulo siguiente">
             <SkipForward size={22} />
           </BigGhost>
         </div>
 
         {/* Velocidad · volumen · temporizador */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "14px" }}>
+        <div className="flex items-center justify-center gap-3.5">
 
           {/* Velocidad */}
-          <div style={{ position: "relative" }}>
+          <div className="relative">
             {popup === "speed" && (
-              <PopupCard t={t}>
-                {RATES.map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => { controls.setRate(r); setPopup("none"); }}
-                    style={{
-                      fontSize: "12px", fontWeight: state.playbackRate === r ? 600 : 400,
-                      padding: isTouchDevice ? "10px 12px" : "5px 10px",
-                      borderRadius: "8px",
-                      background: state.playbackRate === r ? `${t.link}20` : "transparent",
-                      color: state.playbackRate === r ? t.link : `${t.text}60`,
-                    }}
-                  >
-                    {r}×
-                  </button>
-                ))}
+              <PopupCard>
+                {RATES.map((r) => {
+                  const on = state.playbackRate === r;
+                  return (
+                    <button
+                      key={r}
+                      onClick={() => { controls.setRate(r); setPopup("none"); }}
+                      className={cn(
+                        "rounded-md px-2.5 py-[5px] text-xs figures transition-colors touch:px-3 touch:py-2.5",
+                        on ? "bg-(--r-accent-soft) font-semibold text-(--r-accent)" : "text-(--r-ink-soft)",
+                      )}
+                    >
+                      {r}×
+                    </button>
+                  );
+                })}
               </PopupCard>
             )}
             <PillBtn
-              t={t}
               active={popup === "speed"}
               onClick={() => setPopup(popup === "speed" ? "none" : "speed")}
               title="Velocidad"
             >
               <Gauge size={14} />
-              <span style={{ fontVariantNumeric: "tabular-nums" }}>{state.playbackRate}×</span>
+              <span className="figures">{state.playbackRate}×</span>
             </PillBtn>
           </div>
 
           {/* Volumen — no en móvil: allí se usan los botones físicos
               (iOS además ignora los cambios de audio.volume). */}
           {!isPhone && (
-            <div style={{ position: "relative" }}>
+            <div className="relative">
               {popup === "volume" && (
-                <PopupCard t={t}>
-                  <VolumeX size={12} style={{ color: dim, flexShrink: 0 }} />
+                <PopupCard>
+                  <VolumeX size={12} className="shrink-0 text-(--r-ink-dim)" />
                   <input
                     type="range" min={0} max={1} step={0.02}
+                    aria-label="Volumen"
                     value={volume}
                     onChange={(e) => controls.setVolume(Number(e.target.value))}
+                    className="h-[3px] w-[110px] cursor-pointer accent-(--r-accent) touch:h-1.5 touch:w-[150px]"
                     style={{
-                      width: isTouchDevice ? "150px" : "110px",
-                      height: isTouchDevice ? "6px" : "3px",
-                      accentColor: t.link, cursor: "pointer",
-                      background: `linear-gradient(to right, ${t.link} ${volume * 100}%, ${t.text}20 ${volume * 100}%)`,
+                      background: `linear-gradient(to right, var(--r-accent) ${volume * 100}%, var(--r-line) ${volume * 100}%)`,
                     }}
                   />
-                  <Volume2 size={12} style={{ color: dim, flexShrink: 0 }} />
+                  <Volume2 size={12} className="shrink-0 text-(--r-ink-dim)" />
                 </PopupCard>
               )}
               <PillBtn
-                t={t}
                 active={popup === "volume"}
                 onClick={() => setPopup(popup === "volume" ? "none" : "volume")}
                 title="Volumen"
@@ -350,16 +277,13 @@ export default function AudiobookMode({
           )}
 
           {/* Temporizador de apagado */}
-          <div style={{ position: "relative" }}>
+          <div className="relative">
             {popup === "sleep" && (
-              <PopupCard t={t} column>
-                <span style={{ fontSize: "10px", fontWeight: 600, color: `${t.text}99`, textTransform: "uppercase", letterSpacing: "0.06em", padding: "2px 4px" }}>
-                  Apagar en
-                </span>
+              <PopupCard column>
+                <span className="px-1 py-0.5 text-micro font-semibold uppercase tracking-[0.22em] text-(--r-ink-dim)">Apagar en</span>
                 {SLEEP_MINUTES.map((m) => (
                   <SleepOption
                     key={m}
-                    t={t}
                     active={sleepTimer.timer.mode === "minutes" && sleepTimer.timer.totalSec === m * 60}
                     onClick={() => { sleepTimer.startMinutes(m); setPopup("none"); }}
                   >
@@ -367,7 +291,6 @@ export default function AudiobookMode({
                   </SleepOption>
                 ))}
                 <SleepOption
-                  t={t}
                   active={sleepTimer.timer.mode === "chapter"}
                   disabled={!hasChapters}
                   onClick={() => { sleepTimer.startEndOfChapter(); setPopup("none"); }}
@@ -375,26 +298,19 @@ export default function AudiobookMode({
                   Final del capítulo
                 </SleepOption>
                 {sleepTimer.timer.mode !== "off" && (
-                  <SleepOption
-                    t={t}
-                    danger
-                    onClick={() => { sleepTimer.cancel(); setPopup("none"); }}
-                  >
+                  <SleepOption danger onClick={() => { sleepTimer.cancel(); setPopup("none"); }}>
                     Desactivar
                   </SleepOption>
                 )}
               </PopupCard>
             )}
             <PillBtn
-              t={t}
               active={popup === "sleep" || sleepTimer.timer.mode !== "off"}
               onClick={() => setPopup(popup === "sleep" ? "none" : "sleep")}
               title="Temporizador de apagado"
             >
               <Moon size={14} />
-              {timerLabel && (
-                <span style={{ fontVariantNumeric: "tabular-nums" }}>{timerLabel}</span>
-              )}
+              {timerLabel && <span className="figures">{timerLabel}</span>}
             </PillBtn>
           </div>
         </div>
@@ -403,94 +319,93 @@ export default function AudiobookMode({
   );
 }
 
-function BigGhost({ onClick, faded, color, title, children }: {
-  onClick?: () => void; faded?: boolean; color: string; title?: string; children: React.ReactNode;
+/** Icono de saltar 10 s (tamaño grande) con la cifra dentro de la flecha. */
+function BigSkipGlyph({ dir }: { dir: "back" | "forward" }) {
+  const Icon = dir === "back" ? RotateCcw : RotateCw;
+  return (
+    <span className="relative inline-flex">
+      <Icon size={24} />
+      <span
+        className={cn(
+          "absolute bottom-[3px] text-[7px] font-bold leading-none",
+          dir === "back" ? "right-px" : "left-px",
+        )}
+      >
+        10
+      </span>
+    </span>
+  );
+}
+
+function BigGhost({ onClick, faded, title, children }: {
+  onClick?: () => void; faded?: boolean; title?: string; children: React.ReactNode;
 }) {
   return (
     <button
       onClick={faded ? undefined : onClick}
+      disabled={faded}
       title={title}
-      className="flex items-center justify-center rounded-full transition-opacity hover:opacity-50"
-      style={{
-        // En táctil, zona pulsable ~44px sin agrandar el icono.
-        padding: isTouchDevice ? "10px" : "8px",
-        opacity: faded ? 0.15 : 1,
-        cursor: faded ? "default" : "pointer",
-        color,
-      }}
+      aria-label={title}
+      // En táctil, zona pulsable ~44px sin agrandar el icono.
+      className="flex items-center justify-center rounded-full p-2 transition-opacity enabled:hover:opacity-50 disabled:cursor-default disabled:opacity-15 touch:p-2.5"
     >
       {children}
     </button>
   );
 }
 
-function PillBtn({ t, active, onClick, title, children }: {
-  t: ReaderThemeColors; active?: boolean; onClick: () => void; title?: string; children: React.ReactNode;
+function PillBtn({ active, onClick, title, children }: {
+  active?: boolean; onClick: () => void; title?: string; children: React.ReactNode;
 }) {
   return (
     <button
       onClick={(e) => { e.stopPropagation(); onClick(); }}
       title={title}
-      className="transition-opacity hover:opacity-75"
-      style={{
-        display: "flex", alignItems: "center", gap: "5px",
-        fontSize: "12px", fontWeight: 500,
-        padding: isTouchDevice ? "11px 16px" : "7px 13px",
-        borderRadius: "99px",
-        color: active ? t.link : `${t.text}b3`,
-        background: active ? `${t.link}14` : `${t.text}08`,
-        border: `1px solid ${active ? `${t.link}30` : `${t.text}10`}`,
-      }}
+      aria-label={title}
+      aria-expanded={active}
+      className={cn(
+        "flex items-center gap-[5px] rounded-full border px-[13px] py-[7px] text-xs font-medium transition-[color,background-color,opacity] hover:opacity-75 touch:px-4 touch:py-[11px]",
+        active
+          ? "border-(--r-accent-line) bg-(--r-accent-soft) text-(--r-accent)"
+          : "border-(--r-line) bg-(--r-wash) text-(--r-ink-soft)",
+      )}
     >
       {children}
     </button>
   );
 }
 
-function PopupCard({ t, column, children }: {
-  t: ReaderThemeColors; column?: boolean; children: React.ReactNode;
-}) {
+function PopupCard({ column, children }: { column?: boolean; children: React.ReactNode }) {
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      style={{
-        position: "absolute", bottom: "calc(100% + 10px)", left: "50%",
-        transform: "translateX(-50%)",
-        background: `${t.bg}f6`, border: `1px solid ${t.text}14`,
-        borderRadius: "13px", backdropFilter: "blur(24px)",
-        display: "flex", flexDirection: column ? "column" : "row",
-        alignItems: column ? "stretch" : "center",
-        gap: column ? "2px" : "8px",
-        padding: column ? "8px" : "8px 12px",
-        minWidth: column ? "160px" : undefined,
-        boxShadow: `0 12px 32px -12px ${t.text}40`,
-        zIndex: 10,
-      }}
+      className={cn(
+        "reader-float absolute bottom-[calc(100%+10px)] left-1/2 z-10 flex -translate-x-1/2 rounded-xl p-2",
+        column ? "min-w-40 flex-col items-stretch gap-0.5" : "items-center gap-2 px-3",
+      )}
     >
       {children}
     </div>
   );
 }
 
-function SleepOption({ t, active, disabled, danger, onClick, children }: {
-  t: ReaderThemeColors; active?: boolean; disabled?: boolean; danger?: boolean;
+function SleepOption({ active, disabled, danger, onClick, children }: {
+  active?: boolean; disabled?: boolean; danger?: boolean;
   onClick: () => void; children: React.ReactNode;
 }) {
   return (
     <button
       onClick={disabled ? undefined : onClick}
-      className={disabled ? undefined : "hover:opacity-75 transition-opacity"}
-      style={{
-        fontSize: "12px", fontWeight: active ? 600 : 400,
-        textAlign: "left",
-        padding: isTouchDevice ? "11px 12px" : "6px 10px",
-        borderRadius: "8px",
-        background: active ? `${t.link}18` : "transparent",
-        color: danger
-          ? "#e5484d"
-          : active ? t.link : disabled ? `${t.text}25` : `${t.text}75`,
-        cursor: disabled ? "default" : "pointer",
-      }}
+      disabled={disabled}
+      aria-pressed={danger ? undefined : !!active}
+      className={cn(
+        "rounded-md px-2.5 py-1.5 text-left text-xs transition-opacity enabled:hover:opacity-75 disabled:cursor-default touch:px-3 touch:py-[11px]",
+        danger
+          ? "text-(--r-danger)"
+          : active
+            ? "bg-(--r-accent-soft) font-semibold text-(--r-accent)"
+            : disabled ? "text-(--r-ink-ghost)" : "text-(--r-ink-soft)",
+      )}
     >
       {children}
     </button>

@@ -34,8 +34,8 @@ export default function BookmarkPanel({
       <ScrollArea className="h-0 flex-1">
         <div className="space-y-2 p-3">
           {bookmarks.length === 0 ? (
-            <div className="px-4 py-16 text-center text-xs" style={{ color: `${t.text}55` }}>
-              <BookmarkPlus className="mx-auto mb-3 h-6 w-6" style={{ color: `${t.text}35` }} />
+            <div className="px-6 py-14 text-center text-sm leading-relaxed" style={{ color: `${t.text}99` }}>
+              <BookmarkPlus className="mx-auto mb-3 h-6 w-6" style={{ color: AMBER }} />
               Aún no tienes marcadores.
               <br />
               Selecciona una frase y guárdala aquí.
@@ -44,8 +44,8 @@ export default function BookmarkPanel({
             bookmarks.map((bm) => (
               <div
                 key={bm.id}
-                className="group overflow-hidden rounded-xl transition-colors"
-                style={{ background: `${t.text}0a`, border: `1px solid ${t.text}14` }}
+                className="group overflow-hidden rounded-md transition-colors"
+                style={{ background: `${t.text}08`, border: `1px solid ${t.text}1f` }}
               >
                 <button
                   className="w-full px-3.5 pt-3 pb-2.5 text-left"
@@ -55,8 +55,8 @@ export default function BookmarkPanel({
                   }}
                 >
                   {/* Chapter */}
-                  <div className="mb-2 flex items-center gap-1" style={{ color: t.link }}>
-                    <span className="min-w-0 flex-1 truncate text-[11px] font-semibold">
+                  <div className="mb-2 flex items-center gap-1" style={{ color: `${t.text}99` }}>
+                    <span className="min-w-0 flex-1 truncate text-micro font-semibold uppercase tracking-[0.14em]">
                       {bm.chapter || "Sin capítulo"}
                     </span>
                     <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -65,7 +65,7 @@ export default function BookmarkPanel({
                   {/* Saved phrase */}
                   {bm.phrase && (
                     <blockquote
-                      className="mb-2 select-none border-l-2 pl-3 font-serif text-[13px] italic leading-snug"
+                      className="prose-reading mb-2 select-none border-l-2 pl-3 text-sm italic"
                       style={{ borderColor: AMBER, color: `${t.text}d9` }}
                     >
                       {bm.phrase}
@@ -74,7 +74,7 @@ export default function BookmarkPanel({
 
                   {/* Note */}
                   {bm.note && (
-                    <div className="text-[13px] font-semibold leading-snug" style={{ color: t.text }}>
+                    <div className="text-sm font-medium leading-snug" style={{ color: t.text }}>
                       {bm.note}
                     </div>
                   )}
@@ -85,7 +85,7 @@ export default function BookmarkPanel({
                   className="flex items-center justify-between border-t px-3.5 py-2"
                   style={{ borderColor: `${t.text}0d` }}
                 >
-                  <span className="text-[10px] tabular-nums" style={{ color: `${t.text}45` }}>
+                  <span className="text-micro tabular-nums" style={{ color: `${t.text}99` }}>
                     {new Date(bm.createdAt).toLocaleDateString("es", {
                       day: "numeric",
                       month: "short",
@@ -94,9 +94,10 @@ export default function BookmarkPanel({
                   </span>
                   <button
                     onClick={() => onDelete(bm.id)}
-                    className="rounded-md p-1 transition-opacity hover:opacity-100 opacity-60"
-                    style={{ color: `${t.text}55` }}
+                    className="-mr-2 grid h-9 w-9 place-items-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 touch:h-11 touch:w-11"
+                    style={{ color: t.text }}
                     title="Eliminar marcador"
+                    aria-label="Eliminar marcador"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

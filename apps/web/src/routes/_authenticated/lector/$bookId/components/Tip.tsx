@@ -47,7 +47,7 @@ export default function Tip({ label, shortcut, children }: TipProps) {
       >
         <span>{label}</span>
         {shortcut && (
-          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
+          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-micro font-mono text-muted-foreground">
             {shortcut}
           </kbd>
         )}

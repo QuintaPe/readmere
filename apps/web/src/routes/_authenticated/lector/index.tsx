@@ -240,7 +240,7 @@ export default function Library() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="page page-wide">
       <input
         ref={fileRef}
         type="file"
@@ -435,7 +435,7 @@ export default function Library() {
               "Repásala con flashcards justo cuando la ibas a olvidar.",
             ].map((text, i) => (
               <li key={i} className="border-t border-border pt-3">
-                <span className="font-display text-2xl font-medium text-primary figures">
+                <span className="font-display text-2xl font-medium text-muted-foreground figures">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <p className="mt-1.5 text-sm leading-relaxed">{text}</p>

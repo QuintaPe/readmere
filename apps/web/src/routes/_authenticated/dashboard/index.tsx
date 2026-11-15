@@ -62,7 +62,7 @@ export default function Dashboard() {
     return (
       <div
         aria-busy="true"
-        className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-6 sm:py-10"
+        className="page page-wide space-y-10"
       >
         <PageHeader
           eyebrow={todayLabel(i18n.language)}
@@ -87,7 +87,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-6 sm:py-10">
+    <div className="page page-wide space-y-10">
       <PageHeader
         eyebrow={todayLabel(i18n.language)}
         title={title}
@@ -119,26 +119,10 @@ export default function Dashboard() {
           aria-labelledby="dash-reading"
           className={
             current
-              ? "card-elevated relative isolate overflow-hidden rounded-lg p-5 sm:p-7"
+              ? "card-elevated rounded-lg p-5 sm:p-7"
               : undefined
           }
         >
-          {/* Ambiente del libro: su propia portada, muy difuminada, tiñe el
-              bloque con sus colores (como la carátula tras un reproductor). */}
-          {current?.coverPath && (
-            <>
-              <img
-                src={current.coverPath}
-                alt=""
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-150 object-cover opacity-25 blur-3xl saturate-150 dark:opacity-30"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-card via-card/80 to-card/40"
-              />
-            </>
-          )}
           <p id="dash-reading" className="eyebrow">
             {current ? t("reading.continue") : t("reading.library")}
           </p>
@@ -150,7 +134,7 @@ export default function Dashboard() {
                 state={{ coverPath: current.coverPath, title: current.title }}
                 tabIndex={-1}
                 aria-hidden
-                className="w-28 shrink-0 transition-transform duration-300 hover:-translate-y-1 sm:w-36"
+                className="w-28 shrink-0 transition-transform duration-250 hover:-translate-y-1 sm:w-36"
               >
                 <BookCover
                   title={current.title}
@@ -337,7 +321,7 @@ export default function Dashboard() {
                             />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate font-display text-[15px] font-medium group-hover:text-primary">
+                            <span className="block truncate font-display text-reading font-medium group-hover:text-primary">
                               {b.title}
                             </span>
                             <span className="block truncate text-xs text-muted-foreground">

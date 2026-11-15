@@ -47,11 +47,11 @@ export default function WeekStreak({ sessions, goal, loading }: WeekStreakProps)
               >
                 {!loading && met && <Check className="h-4 w-4" strokeWidth={2.5} />}
                 {!loading && !met && d.total > 0 && (
-                  <span className="text-[11px] font-semibold figures">{d.total}</span>
+                  <span className="text-micro font-semibold figures">{d.total}</span>
                 )}
               </span>
               <span
-                className={`text-[11px] figures ${
+                className={`text-micro figures ${
                   d.isToday ? "font-semibold text-primary" : "text-muted-foreground"
                 }`}
               >

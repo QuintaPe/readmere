@@ -104,12 +104,12 @@ export default function FlashCard({
   const details = (
     <>
       {card.definition && (
-        <p className="prose-reading mx-auto max-w-md text-[15px] text-muted-foreground">
+        <p className="prose-reading mx-auto max-w-md text-reading text-muted-foreground">
           {card.definition}
         </p>
       )}
       {card.example && (
-        <p className="prose-reading mx-auto mt-3 max-w-md border-l-2 border-highlight pl-3 text-left text-[15px] italic text-foreground/80">
+        <p className="prose-reading mx-auto mt-3 max-w-md border-l-2 border-highlight pl-3 text-left text-reading italic text-foreground/80">
           {card.example}
         </p>
       )}
@@ -180,7 +180,7 @@ export default function FlashCard({
         }`}
         onClick={() => canFlip && onReveal()}
       >
-        <div className="absolute left-5 top-4 flex items-center gap-2 text-[11px] text-muted-foreground figures">
+        <div className="absolute left-5 top-4 flex items-center gap-2 text-micro text-muted-foreground figures">
           <span
             aria-hidden
             className="h-2 w-2 rounded-full"

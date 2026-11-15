@@ -21,7 +21,7 @@ export default function AdminDecksPage() {
     useAdminDecks();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+    <div className="page page-wide space-y-8">
       <div>
         <h1 className="font-display text-3xl font-medium">Mazos</h1>
         <p className="text-sm text-muted-foreground mt-1">

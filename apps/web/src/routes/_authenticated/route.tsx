@@ -58,7 +58,7 @@ function SectionTitle() {
   const key = SECTION_KEYS.find(([prefix]) => pathname.startsWith(prefix))?.[1];
   if (!key) return null;
   return (
-    <span className="truncate font-display text-[15px] font-medium text-foreground/80">
+    <span className="truncate font-display text-reading font-medium text-foreground/80">
       {t(key)}
     </span>
   );

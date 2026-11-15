@@ -65,7 +65,7 @@ export default function StatsPage() {
           : "bg-destructive";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
+    <div className="page page-wide space-y-8">
       <PageHeader eyebrow="Últimos 30 días" title="Estadísticas" />
 
       {loading ? (
@@ -158,7 +158,7 @@ export default function StatsPage() {
                 tooltip: `${d.day}: ${d.reviews + d.added}`,
               }))}
             />
-            <div className="mt-2 flex justify-between text-[10px] text-muted-foreground figures">
+            <div className="mt-2 flex justify-between text-micro text-muted-foreground figures">
               <span>{days[0]?.day.slice(5)}</span>
               <span>{days[days.length - 1]?.day.slice(5)}</span>
             </div>
@@ -195,7 +195,7 @@ export default function StatsPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+            <div className="mt-3 flex items-center gap-1.5 text-micro text-muted-foreground">
           Menos
               {[0, 0.2, 0.45, 0.7, 1].map((t) => (
                 <div

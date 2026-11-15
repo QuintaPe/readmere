@@ -36,7 +36,7 @@ export default function WordCard({
     <article
       onClick={onToggleSelect}
       aria-selected={isSelected}
-      className={`group relative cursor-pointer rounded-lg border px-5 py-4 transition-[border-color,background-color,box-shadow] duration-200 ${
+      className={`group relative cursor-pointer rounded-lg border px-5 py-4 transition-[border-color,background-color,box-shadow] ${
         isSelected
           ? "border-primary bg-primary/[0.06]"
           : "border-border bg-card hover:border-foreground/25 hover:shadow-sheet"
@@ -59,7 +59,7 @@ export default function WordCard({
         )}
       </div>
 
-      <p className="prose-reading mt-1 text-[15px] leading-snug">
+      <p className="prose-reading mt-1 text-reading leading-snug">
         {w.partOfSpeech && (
           <span className="mr-1.5 italic text-muted-foreground">
             {w.partOfSpeech}
@@ -71,7 +71,7 @@ export default function WordCard({
       </p>
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5">
-        <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground figures">
+        <div className="flex min-w-0 items-center gap-2 text-micro text-muted-foreground figures">
           <span
             aria-hidden
             className="h-2 w-2 shrink-0 rounded-full"

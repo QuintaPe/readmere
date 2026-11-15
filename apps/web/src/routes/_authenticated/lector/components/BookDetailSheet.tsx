@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { updateBook } from "@/modules/books";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/Field";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Clock, Pencil, Check, Trash2 } from "lucide-react";
@@ -139,35 +139,35 @@ export default function BookDetailSheet({
                     multiline: boolean;
                   }[]
                 ).map(({ label, key, multiline }) => (
-                  <div key={key}>
-                    <Label className="text-xs text-muted-foreground">
-                      {label}
-                    </Label>
-                    {multiline ? (
-                      <Textarea
-                        className="mt-1"
-                        rows={3}
-                        value={String(bookDraft[key] ?? "")}
-                        onChange={(e) =>
-                          setBookDraft((d) => ({
-                            ...d,
-                            [key]: e.target.value,
-                          }))
-                        }
-                      />
-                    ) : (
-                      <Input
-                        className="mt-1"
-                        value={String(bookDraft[key] ?? "")}
-                        onChange={(e) =>
-                          setBookDraft((d) => ({
-                            ...d,
-                            [key]: e.target.value,
-                          }))
-                        }
-                      />
-                    )}
-                  </div>
+                  <Field key={key} label={label}>
+                    {(id) =>
+                      multiline ? (
+                        <Textarea
+                          id={id}
+                          className="prose-reading"
+                          rows={3}
+                          value={String(bookDraft[key] ?? "")}
+                          onChange={(e) =>
+                            setBookDraft((d) => ({
+                              ...d,
+                              [key]: e.target.value,
+                            }))
+                          }
+                        />
+                      ) : (
+                        <Input
+                          id={id}
+                          value={String(bookDraft[key] ?? "")}
+                          onChange={(e) =>
+                            setBookDraft((d) => ({
+                              ...d,
+                              [key]: e.target.value,
+                            }))
+                          }
+                        />
+                      )
+                    }
+                  </Field>
                 ))}
               </div>
             ) : (
@@ -204,7 +204,7 @@ export default function BookDetailSheet({
                 {detailBook.synopsis && (
                   <div>
                     <p className="eyebrow mb-3">Sinopsis</p>
-                    <p className="prose-reading dropcap text-[15px] text-foreground/90">
+                    <p className="prose-reading dropcap text-reading text-foreground/90">
                       {detailBook.synopsis}
                     </p>
                   </div>

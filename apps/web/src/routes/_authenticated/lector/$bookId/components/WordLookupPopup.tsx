@@ -95,7 +95,7 @@ export default function WordLookupPopup({
         // `translate` (no `transform`): la animación de entrada ocupa
         // transform y, como animación, ganaría al estilo en línea.
         translate: dragY ? `0 ${dragY}px` : undefined,
-        transition: dragging ? "none" : "translate .2s ease",
+        transition: dragging ? "none" : "translate var(--motion-base) var(--motion-ease)",
       }}
     >
       {/* Asa para arrastrar (teléfono) */}
@@ -122,7 +122,7 @@ export default function WordLookupPopup({
             </span>
             {!lookup.loading && lookup.difficulty && (
               <span
-                className="rounded-full border px-2 py-0.5 text-[11px] font-medium"
+                className="rounded-full border px-2 py-0.5 text-micro font-medium"
                 style={{ borderColor: `${t.text}26`, color: `${t.text}99` }}
               >
                 {lookup.difficulty}
@@ -137,7 +137,7 @@ export default function WordLookupPopup({
                 </span>
               )}
               {lookup.partOfSpeech && (
-                <span className="prose-reading text-sm italic" style={{ color: t.link }}>
+                <span className="prose-reading text-sm italic" style={{ color: `${t.text}99` }}>
                   {lookup.partOfSpeech}
                 </span>
               )}
@@ -205,13 +205,13 @@ export default function WordLookupPopup({
               </p>
             )}
             {lookup.definition && (
-              <p className="prose-reading text-[15px]" style={{ color: `${t.text}d9` }}>
+              <p className="prose-reading text-reading" style={{ color: `${t.text}d9` }}>
                 {lookup.definition}
               </p>
             )}
             {lookup.example && (
               <p
-                className="prose-reading border-l-2 pl-3 text-[15px] italic"
+                className="prose-reading border-l-2 pl-3 text-reading italic"
                 style={{ borderColor: "#d19936", color: `${t.text}b3` }}
               >
                 {lookup.example}

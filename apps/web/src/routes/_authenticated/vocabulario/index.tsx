@@ -257,9 +257,7 @@ export default function VocabularyPage() {
 
   return (
     <div
-      className={`mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 ${
-        selected.size > 0 ? "pb-28" : ""
-      }`}
+      className="page page-wide space-y-6"
     >
       <PageHeader
         eyebrow={`${t("vocab.count", { count: words.length })}${
@@ -513,6 +511,9 @@ export default function VocabularyPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Hueco para que la barra de selección no tape las últimas palabras */}
+      {selected.size > 0 && <div aria-hidden className="h-20" />}
 
       {selected.size > 0 && (
         <SelectionBar

@@ -96,7 +96,7 @@ export function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                   {it.url === "/flashcards" && dueCount > 0 && (
-                    <SidebarMenuBadge className="bg-highlight/20 text-foreground figures">
+                    <SidebarMenuBadge className="bg-primary/15 text-primary figures">
                       {formatDue(dueCount)}
                     </SidebarMenuBadge>
                   )}

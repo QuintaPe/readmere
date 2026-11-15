@@ -50,6 +50,9 @@ function mergeTimeline(timeline: Timeline) {
   return Object.values(map).sort((a, b) => a.day.localeCompare(b.day));
 }
 
+/** Cifras de los ejes: tinta apagada y tamaño micro, como las tablas. */
+const AXIS_TICK = { fontSize: 11, fill: "var(--muted-foreground)" };
+
 export default function AdminIndexPage() {
   const [stats, setStats] = useState<AdminStats | undefined>();
   const [timeline, setTimeline] = useState<Timeline | undefined>();
@@ -69,7 +72,7 @@ export default function AdminIndexPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+    <div className="page page-wide space-y-8">
       <div>
         <h1 className="font-display text-3xl font-medium">Resumen</h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -110,59 +113,74 @@ export default function AdminIndexPage() {
               >
                 <defs>
                   <linearGradient id="usuarios" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
+                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.18} />
                     <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="palabras" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--success)" stopOpacity={0.3} />
+                    <stop offset="5%" stopColor="var(--success)" stopOpacity={0.18} />
                     <stop offset="95%" stopColor="var(--success)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="libros" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--highlight)" stopOpacity={0.3} />
+                    <stop offset="5%" stopColor="var(--highlight)" stopOpacity={0.18} />
                     <stop offset="95%" stopColor="var(--highlight)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  className="stroke-border"
-                />
+                {/* Rejilla solo horizontal y en filete, como las tablas */}
+                <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis
                   dataKey="day"
-                  tick={{ fontSize: 11 }}
+                  tick={AXIS_TICK}
                   tickFormatter={(d) => d.slice(5)}
-                  className="text-muted-foreground"
+                  axisLine={{ stroke: "var(--border)" }}
+                  tickLine={false}
+                  minTickGap={16}
                 />
-                <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                <YAxis
+                  tick={AXIS_TICK}
+                  allowDecimals={false}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip
+                  cursor={{ stroke: "var(--muted-foreground)", strokeWidth: 1 }}
                   contentStyle={{
-                    backgroundColor: "hsl(var(--background))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: 8,
+                    backgroundColor: "var(--popover)",
+                    color: "var(--popover-foreground)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 6,
                     fontSize: 12,
+                    fontVariantNumeric: "tabular-nums",
                   }}
+                  labelStyle={{ color: "var(--muted-foreground)", marginBottom: 4 }}
                   labelFormatter={(d) => `Día: ${d}`}
                 />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend
+                  iconType="plainline"
+                  wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }}
+                />
                 <Area
                   type="monotone"
                   dataKey="usuarios"
                   stroke="var(--primary)"
                   fill="url(#usuarios)"
-                  strokeWidth={2}
+                  strokeWidth={1.75}
+                  activeDot={{ r: 3, strokeWidth: 0 }}
                 />
                 <Area
                   type="monotone"
                   dataKey="palabras"
                   stroke="var(--success)"
                   fill="url(#palabras)"
-                  strokeWidth={2}
+                  strokeWidth={1.75}
+                  activeDot={{ r: 3, strokeWidth: 0 }}
                 />
                 <Area
                   type="monotone"
                   dataKey="libros"
                   stroke="var(--highlight)"
                   fill="url(#libros)"
-                  strokeWidth={2}
+                  strokeWidth={1.75}
+                  activeDot={{ r: 3, strokeWidth: 0 }}
                 />
               </AreaChart>
             </ResponsiveContainer>

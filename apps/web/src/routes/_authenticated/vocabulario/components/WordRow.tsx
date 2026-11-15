@@ -56,10 +56,10 @@ export default function WordRow({
         onClick={onOpenDetail}
         className="flex min-w-0 flex-1 items-baseline gap-3 py-3 text-left outline-none focus-visible:underline"
       >
-        <span className="min-w-0 shrink-0 truncate font-display text-[17px] font-medium sm:w-48">
+        <span className="min-w-0 shrink-0 truncate font-display text-lg font-medium sm:w-48">
           {w.term}
         </span>
-        <span className="prose-reading min-w-0 flex-1 truncate text-[15px] text-muted-foreground">
+        <span className="prose-reading min-w-0 flex-1 truncate text-reading text-muted-foreground">
           {w.translation || "—"}
         </span>
       </button>

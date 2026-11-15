@@ -1,4 +1,5 @@
-﻿import type { ReaderSettings, ReaderTheme, FontFamily } from "@/types/reader";
+﻿import type { CSSProperties } from "react";
+import type { ReaderSettings, ReaderTheme, FontFamily, ReaderThemeColors } from "@/types/reader";
 
 export const FONT_MAP: Record<FontFamily, string> = {
   sans: "Outfit, system-ui, sans-serif",
@@ -72,7 +73,7 @@ export const THEMES: Record<
   { bg: string; text: string; link: string; selection: string; selText: string }
 > = {
   dark: {
-    bg: "#100e0c",
+    bg: "#0e0c09",
     text: "#e2ded5",
     link: "#89a9f1",
     selection: "#89a9f1",
@@ -187,3 +188,18 @@ export function buildThemeObj(s: ReaderSettings) {
 }
 
 // Delegado a la versión compartida, que usa audio de diccionario cuando existe.
+
+/**
+ * Variables CSS del tema del lector para la interfaz que flota sobre el
+ * libro (reproductor y modo audiolibro). Va junto a la clase `reader-ui`,
+ * que deriva de ellas las tintas atenuadas, filetes y el rojo de peligro
+ * (ver index.css). Así los componentes usan clases y no colores sueltos.
+ */
+export function readerVars(t: ReaderThemeColors): CSSProperties {
+  return {
+    "--r-ink": t.text,
+    "--r-paper": t.bg,
+    "--r-accent": t.link,
+    "--r-on-accent": t.selText,
+  } as CSSProperties;
+}
