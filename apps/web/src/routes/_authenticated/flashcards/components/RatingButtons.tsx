@@ -1,5 +1,6 @@
 import type { SrsRating } from "@/lib/srs";
 import type { Word } from "@/types";
+import { useTranslation } from "@/i18n";
 
 interface RatingButtonsProps {
   card: Word;
@@ -7,6 +8,7 @@ interface RatingButtonsProps {
 }
 
 export default function RatingButtons({ card, onRate }: RatingButtonsProps) {
+  const { t } = useTranslation("study");
   const interval = card.srsInterval || 1;
   const ease = card.srsEase || 2.5;
   const isNew = card.srsReps === 0;
@@ -18,22 +20,22 @@ export default function RatingButtons({ card, onRate }: RatingButtonsProps) {
     when: string;
     tone: string;
   }> = [
-    { rating: 0, label: "De nuevo", when: "10 min", tone: "var(--rating-again)" },
+    { rating: 0, label: t("rating.again"), when: "10 min", tone: "var(--rating-again)" },
     {
       rating: 1,
-      label: "Difícil",
+      label: t("rating.hard"),
       when: `< ${Math.max(1, Math.round(interval * 1.2))} d`,
       tone: "var(--rating-hard)",
     },
     {
       rating: 2,
-      label: "Bien",
+      label: t("rating.good"),
       when: `~ ${isNew ? 1 : Math.round(interval * ease)} d`,
       tone: "var(--rating-good)",
     },
     {
       rating: 3,
-      label: "Fácil",
+      label: t("rating.easy"),
       when: `~ ${isNew ? 3 : Math.round(interval * ease * 1.3)} d`,
       tone: "var(--rating-easy)",
     },
@@ -41,7 +43,7 @@ export default function RatingButtons({ card, onRate }: RatingButtonsProps) {
 
   return (
     <div className="popup-rise mt-6">
-      <p className="eyebrow mb-3 text-center">¿Qué tal la recordabas?</p>
+      <p className="eyebrow mb-3 text-center">{t("rating.question")}</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {ratings.map(({ rating, label, when, tone }) => (
           <button

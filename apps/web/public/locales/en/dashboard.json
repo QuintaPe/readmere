@@ -1,0 +1,89 @@
+{
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "withName": "{{greeting}}, {{name}}"
+  },
+  "streak_one": "day in a row",
+  "streak_other": "days in a row",
+  "reading": {
+    "continue": "Keep reading",
+    "library": "Your library",
+    "continueBtn": "Continue",
+    "startBtn": "Start reading",
+    "emptyTitle": "You haven't opened a book yet",
+    "emptyBody": "Upload an EPUB and tap the words you don't know: that's where your reviews come from.",
+    "goLibrary": "Go to the library"
+  },
+  "today": {
+    "title": "Today",
+    "due_one": "card to review",
+    "due_other": "cards to review",
+    "upToDate": "Nothing due: you're all caught up.",
+    "startReview": "Start reviewing",
+    "freeReview": "Free review",
+    "goal": "Daily goal",
+    "goalDone": "Today's goal reached.",
+    "goalLeft_one": "1 action left to reach it.",
+    "goalLeft_other": "{{count}} actions left to reach it."
+  },
+  "figures": {
+    "vocabulary": "Vocabulary",
+    "vocabularyHint": "saved words",
+    "streak": "Current streak",
+    "record": "Best streak",
+    "day_one": "day",
+    "day_other": "days",
+    "doneToday": "Done today",
+    "doneTodayHint": "reviews and words"
+  },
+  "week": {
+    "title": "This week",
+    "seeStats": "See statistics",
+    "aria": "Activity over the last 7 days",
+    "today": "Today",
+    "none": "no activity",
+    "actions_one": "{{count}} action",
+    "actions_other": "{{count}} actions",
+    "goalMet": "goal reached",
+    "summaryNone": "No activity this week: open a book or review a few cards.",
+    "summaryAll": "Active all 7 days. That's how you learn.",
+    "summary": "Active {{count}} of 7 days."
+  },
+  "shelf": {
+    "title": "Also on your nightstand",
+    "seeAll": "See all"
+  },
+  "wotd": {
+    "eyebrow": "Word of the day",
+    "listen": "Listen to how {{term}} sounds",
+    "listenShort": "Listen",
+    "seeCard": "See the card"
+  },
+  "guide": {
+    "eyebrow": "Getting started",
+    "title": "Learn with the book you already wanted to read",
+    "progress": "{{done}} of {{total}}",
+    "progressLabel": "Getting-started steps completed",
+    "hide": "Hide the getting-started guide",
+    "hideShort": "Hide",
+    "done": " (done)",
+    "steps": {
+      "lang": "Choose the language you're learning",
+      "ai": "Turn on instant translation",
+      "book": "Open a book",
+      "word": "Tap your first word"
+    },
+    "langGroup": "Language you're learning",
+    "langError": "Couldn't save the language. Please try again.",
+    "aiBody": "When you tap a word, an AI translates it in context. It needs a free Groq or Gemini key: paste it once in Settings and it stays only in your browser.",
+    "aiCta": "Set it up in Settings",
+    "demo": "Try Alice in Wonderland",
+    "preparing": "Preparing…",
+    "demoError": "Couldn't prepare the sample book.",
+    "upload": "Upload my EPUB",
+    "wordBody": "Open <title>{{title}}</title> and select a word you don't know: you'll see its translation and can save it. That's your first flashcard.",
+    "openBook": "Open the book"
+  }
+}

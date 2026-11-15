@@ -346,6 +346,23 @@
 .rise   { animation: landing-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .rise-2 { animation: landing-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
 
+/* Flashcards: la ficha nueva se "reparte" (entra desde la derecha) y al
+   revelar la respuesta gira sobre su eje, como una ficha de papel. Son dos
+   animaciones con nombre distinto a propósito: al cambiar el estado cambia
+   el nombre y el navegador relanza la animación sin remontar la ficha (lo
+   que borraría lo escrito en el modo "escribir"). */
+@keyframes card-deal {
+  from { opacity: 0; transform: translateX(32px) rotate(1.5deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes card-flip {
+  0%   { transform: perspective(1400px) rotateY(0deg); }
+  45%  { transform: perspective(1400px) rotateY(-14deg) scale(0.985); }
+  100% { transform: perspective(1400px) rotateY(0deg); }
+}
+.card-deal { animation: card-deal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.card-flip { animation: card-flip 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 /* Cascada para listas (estantería, vocabulario, mazos): cada elemento sube
    un instante después del anterior. Tope en el 12º para que una lista larga
    no tarde en aparecer. */
@@ -395,8 +412,30 @@
 .popup-rise { animation: popup-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .rise-2, .stagger > *, .hero-stagger > *, .word-pulse, .cursor-tap, .popup-rise { animation: none; }
+  .rise, .rise-2, .stagger > *, .card-deal, .card-flip, .hero-stagger > *, .word-pulse, .cursor-tap, .popup-rise { animation: none; }
 }
+
+/* ── Admin: tablas ────────────────────────────────────────────────
+   Las cinco tablas del panel comparten marcado; aquí reciben el mismo
+   tratamiento editorial que el resto de la app: cabeceras en versalitas,
+   filas separadas por filete, resalte al pasar y cifras alineadas. */
+.admin-main table { border-collapse: collapse; }
+.admin-main thead th {
+  padding: 0 0.75rem 0.6rem 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+.admin-main thead tr { border-bottom: 1px solid color-mix(in oklch, var(--color-foreground) 75%, transparent); }
+.admin-main tbody tr {
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.15s;
+}
+.admin-main tbody tr:hover { background: var(--color-accent); }
+.admin-main tbody td { font-variant-numeric: tabular-nums; }
 
 /* ── View transitions ─────────────────────────────────────────────
    Solo el área de contenido (`<main class="app-main">`) se nombra

@@ -113,7 +113,7 @@ export default function AdminRoute() {
               Panel de Administración
             </span>
           </header>
-          <main className="app-main flex-1 overflow-auto">
+          <main className="app-main admin-main flex-1 overflow-auto">
             <Outlet />
           </main>
         </div>

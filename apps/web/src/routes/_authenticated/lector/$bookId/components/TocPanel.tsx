@@ -1,6 +1,7 @@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Chapter, ReaderThemeColors } from "@/types/reader";
 import ReaderPanel from "./ReaderPanel";
+import { useTranslation } from "@/i18n";
 
 interface TocPanelProps {
   theme: ReaderThemeColors;
@@ -17,10 +18,11 @@ export default function TocPanel({
   onClose,
   onGoToChapter,
 }: TocPanelProps) {
+  const { t: tr } = useTranslation("reader");
   return (
     <ReaderPanel
       theme={t}
-      title="Capítulos"
+      title={tr("chapters")}
       width="narrow"
       onClose={onClose}
     >

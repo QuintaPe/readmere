@@ -69,7 +69,11 @@ export default function AudiobookPlayer({
   const hasPrev = idx > 0;
   const hasNext = idx < state.chapters.length - 1;
 
-  const dim = `${t.text}40`;
+  // Tinta de los controles secundarios. Antes al 25 % (`40`): casi invisible
+  // y sin contraste suficiente; al 60 % se lee en los tres papeles.
+  const dim = `${t.text}99`;
+  const panelBorder = `${t.text}1f`;
+  const panelShadow = `0 16px 40px -18px ${t.text}55`;
 
   if (!state.hasFile) {
     const hasStored = Boolean(state.savedFileName);
@@ -125,6 +129,8 @@ export default function AudiobookPlayer({
   const speedBtn = (
     <button
       onClick={() => { setShowSpeed((s) => !s); setShowVolume(false); setShowSettings(false); }}
+      aria-label={`Velocidad de reproducción: ${state.playbackRate}×`}
+      aria-expanded={showSpeed}
       style={{
         display: "flex", alignItems: "center", gap: "4px",
         fontSize: "11px", fontWeight: 500,
@@ -144,6 +150,7 @@ export default function AudiobookPlayer({
     <button
       onClick={() => { closeAll(); onEnterAudioMode(); }}
       title="Modo audiolibro"
+      aria-label="Modo audiolibro a pantalla completa"
       style={{
         display: "flex", alignItems: "center",
         padding: isTouchDevice ? "10px" : "3px", color: dim,
@@ -158,6 +165,8 @@ export default function AudiobookPlayer({
     <button
       onClick={() => { setShowSettings((s) => !s); setShowSpeed(false); setShowVolume(false); }}
       title="Ajustes"
+      aria-label="Ajustes del audiolibro"
+      aria-expanded={showSettings}
       style={{
         display: "flex", alignItems: "center",
         padding: isTouchDevice ? "10px" : "3px",
@@ -172,11 +181,11 @@ export default function AudiobookPlayer({
 
   const transport = (
     <div style={{ display: "flex", alignItems: "center", gap: isTouchDevice ? "10px" : "12px" }}>
-      <GhostBtn onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev} color={t.text}>
+      <GhostBtn label="Capítulo anterior" onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev} color={t.text}>
         <SkipBack size={17} />
       </GhostBtn>
 
-      <GhostBtn onClick={() => controls.skip(-10)} color={t.text}>
+      <GhostBtn label="Retroceder 10 segundos" onClick={() => controls.skip(-10)} color={t.text}>
         <span style={{ position: "relative", display: "inline-flex" }}>
           <RotateCcw size={17} />
           <span style={{ position: "absolute", fontSize: "5.5px", fontWeight: 700, bottom: "1px", right: "-1px", lineHeight: 1 }}>10</span>
@@ -185,6 +194,7 @@ export default function AudiobookPlayer({
 
       <button
         onClick={controls.togglePlay}
+        aria-label={state.isPlaying ? "Pausar" : "Reproducir"}
         style={{
           width: isTouchDevice ? "44px" : "36px",
           height: isTouchDevice ? "44px" : "36px",
@@ -198,14 +208,14 @@ export default function AudiobookPlayer({
         {state.isPlaying ? <Pause size={15} /> : <Play size={15} />}
       </button>
 
-      <GhostBtn onClick={() => controls.skip(10)} color={t.text}>
+      <GhostBtn label="Avanzar 10 segundos" onClick={() => controls.skip(10)} color={t.text}>
         <span style={{ position: "relative", display: "inline-flex" }}>
           <RotateCw size={17} />
           <span style={{ position: "absolute", fontSize: "5.5px", fontWeight: 700, bottom: "1px", left: "-1px", lineHeight: 1 }}>10</span>
         </span>
       </GhostBtn>
 
-      <GhostBtn onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext} color={t.text}>
+      <GhostBtn label="Capítulo siguiente" onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext} color={t.text}>
         <SkipForward size={17} />
       </GhostBtn>
     </div>
@@ -213,7 +223,7 @@ export default function AudiobookPlayer({
 
   const progressRow = (
     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-      <span style={{ fontSize: "10px", color: `${t.text}40`, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
+      <span style={{ fontSize: "10px", color: dim, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
         {fmt(chElapsed)}
       </span>
 
@@ -228,7 +238,7 @@ export default function AudiobookPlayer({
         />
       </div>
 
-      <span style={{ fontSize: "10px", color: `${t.text}40`, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
+      <span style={{ fontSize: "10px", color: dim, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
         {fmt(chDur)}
       </span>
     </div>
@@ -243,9 +253,10 @@ export default function AudiobookPlayer({
         width: isPhone
           ? "min(600px, calc(100% - 1.25rem))"
           : "min(600px, calc(100% - 3rem))",
-        borderRadius: "16px",
-        background: `${t.bg}f0`,
-        border: `1px solid ${t.text}12`,
+        borderRadius: "12px",
+        background: `${t.bg}f2`,
+        border: `1px solid ${panelBorder}`,
+        boxShadow: panelShadow,
         backdropFilter: "blur(24px)",
         overflow: "visible",
       }}
@@ -256,14 +267,15 @@ export default function AudiobookPlayer({
         <div
           style={{
             position: "absolute", bottom: "calc(100% + 8px)", left: "14px",
-            background: `${t.bg}f4`, border: `1px solid ${t.text}12`,
-            borderRadius: "12px", backdropFilter: "blur(24px)",
+            background: `${t.bg}f4`, border: `1px solid ${panelBorder}`,
+            borderRadius: "10px", backdropFilter: "blur(24px)", boxShadow: panelShadow,
             display: "flex", alignItems: "center", gap: "8px", padding: "8px 12px",
           }}
         >
-          <VolumeX size={12} style={{ color: `${t.text}40`, flexShrink: 0 }} />
+          <VolumeX size={12} style={{ color: dim, flexShrink: 0 }} />
           <input
             type="range" min={0} max={1} step={0.02}
+            aria-label="Volumen"
             value={volume}
             onChange={(e) => controls.setVolume(Number(e.target.value))}
             style={{
@@ -272,7 +284,7 @@ export default function AudiobookPlayer({
               background: `linear-gradient(to right, ${t.link} ${volume * 100}%, ${t.text}20 ${volume * 100}%)`,
             }}
           />
-          <Volume2 size={12} style={{ color: `${t.text}40`, flexShrink: 0 }} />
+          <Volume2 size={12} style={{ color: dim, flexShrink: 0 }} />
         </div>
       )}
 
@@ -281,8 +293,8 @@ export default function AudiobookPlayer({
         <div
           style={{
             position: "absolute", bottom: "calc(100% + 8px)", left: "14px",
-            background: `${t.bg}f4`, border: `1px solid ${t.text}12`,
-            borderRadius: "12px", backdropFilter: "blur(24px)",
+            background: `${t.bg}f4`, border: `1px solid ${panelBorder}`,
+            borderRadius: "10px", backdropFilter: "blur(24px)", boxShadow: panelShadow,
             display: "flex", gap: "2px", padding: "5px 6px",
           }}
         >
@@ -290,11 +302,13 @@ export default function AudiobookPlayer({
             <button
               key={r}
               onClick={() => { controls.setRate(r); setShowSpeed(false); }}
+              aria-pressed={state.playbackRate === r}
+              aria-label={`Velocidad ${r}×`}
               style={{
                 fontSize: "11px", fontWeight: state.playbackRate === r ? 600 : 400,
                 padding: isTouchDevice ? "10px 11px" : "4px 9px", borderRadius: "8px",
                 background: state.playbackRate === r ? `${t.link}20` : "transparent",
-                color: state.playbackRate === r ? t.link : `${t.text}55`,
+                color: state.playbackRate === r ? t.link : `${t.text}b3`,
                 transition: "all .1s",
               }}
             >
@@ -309,8 +323,8 @@ export default function AudiobookPlayer({
         <div
           style={{
             position: "absolute", bottom: "calc(100% + 8px)", right: "14px",
-            background: `${t.bg}f4`, border: `1px solid ${t.text}12`,
-            borderRadius: "14px", backdropFilter: "blur(24px)",
+            background: `${t.bg}f4`, border: `1px solid ${panelBorder}`,
+            borderRadius: "10px", backdropFilter: "blur(24px)", boxShadow: panelShadow,
             padding: "10px 14px", display: "flex", flexDirection: "column", gap: "10px",
             minWidth: "180px",
           }}
@@ -318,11 +332,14 @@ export default function AudiobookPlayer({
           {/* Seguir toggle */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <Navigation size={12} style={{ color: scrollSync ? t.link : `${t.text}45` }} />
+              <Navigation size={12} style={{ color: scrollSync ? t.link : dim }} />
               <span style={{ fontSize: "11px", color: t.text }}>Seguir texto</span>
             </div>
             <button
               onClick={onToggleScrollSync}
+              role="switch"
+              aria-checked={!!scrollSync}
+              aria-label="Seguir el texto mientras suena"
               style={{
                 width: "32px", height: "18px", borderRadius: "99px", flexShrink: 0,
                 background: scrollSync ? t.link : `${t.text}20`,
@@ -344,7 +361,7 @@ export default function AudiobookPlayer({
             <button
               onClick={() => { onResetMapping(); closeAll(); }}
               style={{
-                fontSize: "11px", color: `${t.text}50`, textAlign: "left",
+                fontSize: "11px", color: `${t.text}b3`, textAlign: "left",
                 padding: isTouchDevice ? "8px 0" : "2px 0",
               }}
               className="hover:opacity-60 transition-opacity"
@@ -356,28 +373,30 @@ export default function AudiobookPlayer({
           {/* Offset — solo si seguir activo */}
           {scrollSync && onAdjustCursor && (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
-              <span style={{ fontSize: "11px", color: `${t.text}70` }}>Línea</span>
+              <span style={{ fontSize: "11px", color: `${t.text}b3` }}>Línea</span>
               <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
                 <button
                   onClick={() => onAdjustCursor(-2)}
+                  aria-label="Adelantar la línea resaltada 2 segundos"
                   className="hover:opacity-60 transition-opacity"
                   style={{
-                    fontSize: "15px", color: `${t.text}50`, lineHeight: 1,
+                    fontSize: "15px", color: `${t.text}b3`, lineHeight: 1,
                     padding: isTouchDevice ? "10px 12px" : "0 6px",
                   }}
                 >−</button>
                 <span style={{
                   fontSize: "11px", fontWeight: 600, minWidth: "2.5rem", textAlign: "center",
                   fontVariantNumeric: "tabular-nums",
-                  color: cursorOffset !== 0 ? t.link : `${t.text}30`,
+                  color: cursorOffset !== 0 ? t.link : `${t.text}80`,
                 }}>
                   {cursorOffset > 0 ? `+${cursorOffset}s` : cursorOffset !== 0 ? `${cursorOffset}s` : "0 s"}
                 </span>
                 <button
                   onClick={() => onAdjustCursor(2)}
+                  aria-label="Retrasar la línea resaltada 2 segundos"
                   className="hover:opacity-60 transition-opacity"
                   style={{
-                    fontSize: "15px", color: `${t.text}50`, lineHeight: 1,
+                    fontSize: "15px", color: `${t.text}b3`, lineHeight: 1,
                     padding: isTouchDevice ? "10px 12px" : "0 6px",
                   }}
                 >+</button>
@@ -390,7 +409,7 @@ export default function AudiobookPlayer({
           {isPhone && (
             <button
               onClick={() => { closeAll(); controls.removeFile(); }}
-              style={{ fontSize: "11px", color: "#e5484d99", textAlign: "left", padding: "8px 0" }}
+              style={{ fontSize: "11px", color: "#e5484d", textAlign: "left", padding: "8px 0" }}
               className="hover:opacity-60 transition-opacity"
             >
               Desvincular audiolibro
@@ -430,9 +449,11 @@ export default function AudiobookPlayer({
               <div style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1 }}>
                 <button
                   onClick={() => { setShowVolume((s) => !s); setShowSpeed(false); setShowSettings(false); }}
+                  aria-label="Volumen"
+                  aria-expanded={showVolume}
                   style={{
                     display: "flex", alignItems: "center",
-                    color: showVolume ? t.link : volume === 0 ? `${t.text}35` : dim,
+                    color: showVolume ? t.link : volume === 0 ? `${t.text}80` : dim,
                     // En iPad (táctil pero ancho) también engorda la zona pulsable.
                     padding: isTouchDevice ? "10px 8px" : "2px 4px",
                     borderRadius: "6px",
@@ -458,11 +479,12 @@ export default function AudiobookPlayer({
                 <button
                   onClick={controls.removeFile}
                   style={{
-                    color: `${t.text}20`, display: "flex",
+                    color: `${t.text}80`, display: "flex",
                     padding: isTouchDevice ? "10px" : "2px",
                   }}
                   className="transition-opacity hover:opacity-60"
                   title="Desvincular"
+                  aria-label="Desvincular audiolibro"
                 >
                   <X size={12} />
                 </button>
@@ -478,17 +500,21 @@ export default function AudiobookPlayer({
   );
 }
 
-function GhostBtn({ onClick, faded, color, children }: {
-  onClick?: () => void; faded?: boolean; color: string; children: React.ReactNode;
+function GhostBtn({ onClick, faded, color, label, children }: {
+  onClick?: () => void; faded?: boolean; color: string; label: string; children: React.ReactNode;
 }) {
   return (
     <button
       onClick={faded ? undefined : onClick}
+      // Desactivado de verdad (no solo atenuado) para teclado y lectores
+      disabled={faded}
+      aria-label={label}
+      title={label}
       className="flex items-center justify-center rounded-full transition-opacity hover:opacity-50"
       style={{
         // En táctil, zona pulsable ~40px sin que el icono crezca.
         padding: isTouchDevice ? "11px" : "5px",
-        opacity: faded ? 0.15 : 1,
+        opacity: faded ? 0.25 : 1,
         cursor: faded ? "default" : "pointer",
         color,
       }}

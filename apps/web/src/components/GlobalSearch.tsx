@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useWords, useBooks, useDeckList } from "@/hooks/useCollections";
 import { Search, BookOpen, Layers, BookText } from "lucide-react";
+import { useTranslation } from "@/i18n";
 
 interface Result {
   id: string;
@@ -17,6 +18,7 @@ const MAX_PER_GROUP = 6;
 // El contenido vive en su propio componente para que los datos (palabras,
 // libros, mazos) solo se pidan cuando el buscador se abre por primera vez.
 function SearchContent({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [highlight, setHighlight] = useState(0);
@@ -107,7 +109,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
             // useEffect, que provocaba un render extra en cascada).
             setHighlight(0);
           }}
-          placeholder="Buscar palabras, libros, mazos…"
+          placeholder={t("globalSearch.placeholder")}
           className="h-9 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
         <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline touch:hidden">
@@ -117,7 +119,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
       <div className="max-h-80 overflow-y-auto p-2">
         {q && results.length === 0 && (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-            Sin resultados para "{q}"
+            {t("globalSearch.noResults", { q })}
           </p>
         )}
         {results.map((r, i) => {
@@ -155,6 +157,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
 }
 
 export default function GlobalSearch() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -172,12 +175,12 @@ export default function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        aria-label="Buscar"
+        aria-label={t("actions.search")}
         className="ml-auto flex h-10 w-10 items-center justify-center gap-2 rounded-md text-muted-foreground transition-colors hover:text-foreground sm:h-9 sm:w-64 sm:justify-start sm:border sm:border-border sm:bg-card sm:px-3 sm:text-sm sm:hover:border-foreground/30"
       >
         <Search className="h-5 w-5 sm:h-3.5 sm:w-3.5" />
         <span className="hidden flex-1 text-left sm:inline">
-          Buscar palabras, libros…
+          {t("globalSearch.short")}
         </span>
         <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] sm:inline touch:hidden">
           Ctrl K
@@ -185,7 +188,7 @@ export default function GlobalSearch() {
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="gap-0 p-0 pt-4 max-sm:top-3 max-sm:translate-y-0 sm:max-w-lg">
-          <DialogTitle className="sr-only">Búsqueda global</DialogTitle>
+          <DialogTitle className="sr-only">{t("globalSearch.title")}</DialogTitle>
           {open && <SearchContent onClose={() => setOpen(false)} />}
         </DialogContent>
       </Dialog>

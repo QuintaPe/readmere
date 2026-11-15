@@ -40,6 +40,8 @@ export function useFlashcardSession() {
   const [sessionStarted, setSessionStarted] = useState(false);
   const [lastAction, setLastAction] = useState<LastAction | null>(null);
   const [sessionLevelUps, setSessionLevelUps] = useState(0);
+  // Palabras falladas ("De nuevo") en esta sesión, para el resumen final.
+  const [sessionFailed, setSessionFailed] = useState<Word[]>([]);
   const [cramMode, setCramMode] = useState(false);
 
   const [deck, setDeck] = useState<Deck | undefined>();
@@ -122,7 +124,12 @@ export function useFlashcardSession() {
     };
   }, [user.id, deckId, profileLoaded, newCardsPerDay]);
 
-  const cards = sessionStarted ? sessionCards : [];
+  // Memorizado: un [] nuevo en cada render hacía recalcular los contadores
+  // de abajo (y cambiar sus dependencias) en cada render.
+  const cards = useMemo(
+    () => (sessionStarted ? sessionCards : []),
+    [sessionStarted, sessionCards],
+  );
 
   const reviewCount = useMemo(
     () => cards.filter((c) => c.srsReps > 0).length,
@@ -143,6 +150,7 @@ export function useFlashcardSession() {
     setShowAnswer(false);
     setSessionDone(0);
     setSessionAgain(0);
+    setSessionFailed([]);
     setSessionLevelUps(0);
     setSessionStarted(false);
     setCramMode(false);
@@ -204,7 +212,12 @@ export function useFlashcardSession() {
       // latencia de red entre tarjeta y tarjeta (la fluidez importa aquí).
       logReview(card.id, rating).catch(() => {});
       void bumpStudyToday({ reviews: 1 });
-      if (rating === 0) setSessionAgain((n) => n + 1);
+      if (rating === 0) {
+        setSessionAgain((n) => n + 1);
+        setSessionFailed((list) =>
+          list.some((w) => w.id === card.id) ? list : [...list, card],
+        );
+      }
       advance();
     },
     [card, idx, advance, user.id],
@@ -234,7 +247,10 @@ export function useFlashcardSession() {
     setIdx(prevIdx);
     setShowAnswer(true);
     setSessionDone((d) => Math.max(0, d - 1));
-    if (wasAgain) setSessionAgain((n) => Math.max(0, n - 1));
+    if (wasAgain) {
+      setSessionAgain((n) => Math.max(0, n - 1));
+      setSessionFailed((list) => list.filter((w) => w.id !== prev.id));
+    }
     setLastAction(null);
   }, [lastAction]);
 
@@ -247,7 +263,14 @@ export function useFlashcardSession() {
     setShowAnswer(false);
     setSessionDone(0);
     setSessionAgain(0);
+    setSessionFailed([]);
     setLastAction(null);
+  }
+
+  /** Repasar solo las palabras falladas en la sesión que acaba de terminar. */
+  function reviewFailed() {
+    if (sessionFailed.length === 0) return;
+    beginSession([...sessionFailed], true);
   }
 
   // El vocabulario completo solo está cargado si hizo falta; si no, se pide aquí.
@@ -326,6 +349,8 @@ export function useFlashcardSession() {
     sessionDone,
     sessionAgain,
     sessionLevelUps,
+    sessionFailed,
+    reviewFailed,
     cramMode,
     lastAction,
     reviewCount,

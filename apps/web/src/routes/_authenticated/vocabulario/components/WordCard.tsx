@@ -1,22 +1,9 @@
 import { srsToLevel, levelColor, isLeech } from "@/lib/srs";
+import { srsDueLabel } from "../lib/due-label";
 import { speak } from "@/lib/speech";
 import { Volume2, Search, EyeOff, Eye, Trash2, Check } from "lucide-react";
 import type { Word } from "@/types";
 
-function srsDueLabel(due: string): { label: string; urgent: boolean } {
-  const d = new Date(due);
-  const now = new Date();
-  const diff = Math.round(
-    (d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
-  );
-  if (diff <= 0) return { label: "Hoy", urgent: true };
-  if (diff === 1) return { label: "Mañana", urgent: false };
-  if (diff < 7) return { label: `${diff} d`, urgent: false };
-  return {
-    label: d.toLocaleDateString("es", { day: "numeric", month: "short" }),
-    urgent: false,
-  };
-}
 
 interface WordCardProps {
   word: Word;

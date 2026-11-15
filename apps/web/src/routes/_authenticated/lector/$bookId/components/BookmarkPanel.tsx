@@ -3,6 +3,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import type { BookmarkEntry, ReaderThemeColors } from "@/types/reader";
 import { READER_ACCENTS } from "../lib/reader-theme";
 import ReaderPanel from "./ReaderPanel";
+import { useTranslation } from "@/i18n";
 
 const AMBER = READER_ACCENTS.bookmark;
 
@@ -21,10 +22,11 @@ export default function BookmarkPanel({
   onGoTo,
   onDelete,
 }: BookmarkPanelProps) {
+  const { t: tr } = useTranslation("reader");
   return (
     <ReaderPanel
       theme={t}
-      title="Marcadores"
+      title={tr("bookmarks")}
       count={bookmarks.length}
       onClose={onClose}
     >

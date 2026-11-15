@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
 import { Figure, FigureRow } from "@/components/Figure";
-import { RotateCcw, Sparkles, BookOpen } from "lucide-react";
+import { RotateCcw, Sparkles, BookOpen, ArrowUpRight } from "lucide-react";
+import type { Word } from "@/types";
+import { useTranslation } from "@/i18n";
 
 interface SessionCompleteProps {
   cramMode: boolean;
@@ -13,6 +15,9 @@ interface SessionCompleteProps {
   deckId: string | null;
   onRefetch: () => void;
   onCram: () => void;
+  /** Palabras falladas en la sesión que acaba de terminar. */
+  failedWords?: Word[];
+  onReviewFailed?: () => void;
 }
 
 export default function SessionComplete({
@@ -24,7 +29,10 @@ export default function SessionComplete({
   deckId,
   onRefetch,
   onCram,
+  failedWords = [],
+  onReviewFailed,
 }: SessionCompleteProps) {
+  const { t } = useTranslation("study");
   // Sin una sola tarjeta y sin sesión hecha no hay nada que celebrar: guiar
   // al lector en vez de mostrar un "Todo al día" engañoso.
   if (!hasCards && sessionDone === 0) {
@@ -33,7 +41,7 @@ export default function SessionComplete({
         <EmptyState
           variant="plain"
           headingLevel="h1"
-          title="Aún no hay tarjetas"
+          title={t("summary.noCards")}
           actions={
             deckId ? (
               <Link
@@ -41,7 +49,7 @@ export default function SessionComplete({
                 viewTransition
                 className={buttonVariants()}
               >
-                Ir al vocabulario
+                {t("summary.goVocab")}
               </Link>
             ) : (
               <Link
@@ -49,14 +57,12 @@ export default function SessionComplete({
                 viewTransition
                 className={buttonVariants({ className: "gap-2" })}
               >
-                <BookOpen className="h-4 w-4" /> Ir a la biblioteca
+                <BookOpen className="h-4 w-4" /> {t("summary.goLibrary")}
               </Link>
             )
           }
         >
-          {deckId
-            ? "Este mazo está vacío. Añádele palabras desde tu vocabulario."
-            : "Las flashcards se crean solas: abre un libro y toca las palabras que no conozcas."}
+          {deckId ? t("summary.noCardsDeck") : t("summary.noCardsBody")}
         </EmptyState>
       </div>
     );
@@ -67,36 +73,81 @@ export default function SessionComplete({
       <span aria-hidden className="asterism">
         ⁂
       </span>
-      <p className="eyebrow mt-6">Fin de la sesión</p>
+      <p className="eyebrow mt-6">{t("summary.eyebrow")}</p>
       <h1 className="mt-3 font-display text-4xl font-medium leading-tight md:text-5xl">
-        {cramMode ? "Sesión libre completada" : "Todo al día"}
+        {cramMode ? t("summary.freeDone") : t("summary.allDone")}
       </h1>
 
       {sessionDone > 0 && (
         <FigureRow className="mt-10 w-full text-left">
-          <Figure label="Repasadas" value={sessionDone} />
+          <Figure label={t("summary.reviewed")} value={sessionDone} />
           <Figure
-            label="Falladas"
+            label={t("summary.failed")}
             value={sessionAgain}
             tone={sessionAgain > 0 ? "destructive" : "default"}
           />
           <Figure
-            label="Suben de nivel"
+            label={t("summary.levelUps")}
             value={sessionLevelUps}
             tone={sessionLevelUps > 0 ? "primary" : "default"}
           />
         </FigureRow>
       )}
 
+      {failedWords.length > 0 && (
+        <section
+          aria-labelledby="failed-title"
+          className="mt-10 w-full text-left"
+        >
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="failed-title" className="font-display text-xl font-medium">
+              {t("summary.toStrengthen")}
+            </h2>
+            <span className="text-xs text-muted-foreground figures">
+              {t("summary.failedCount", { count: failedWords.length })}
+            </span>
+          </div>
+          <ul className="mt-3 divide-y divide-border border-y border-border">
+            {failedWords.map((w) => (
+              <li key={w.id}>
+                <Link
+                  to={`/vocabulario?word=${w.id}`}
+                  viewTransition
+                  className="group flex items-baseline gap-3 py-3 outline-none focus-visible:bg-accent"
+                >
+                  <span className="shrink-0 font-display text-lg font-medium group-hover:text-primary">
+                    {w.term}
+                  </span>
+                  <span className="prose-reading min-w-0 flex-1 truncate text-[15px] text-muted-foreground">
+                    {w.translation || "—"}
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 self-center text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="mt-10 flex flex-wrap justify-center gap-2">
+        {failedWords.length > 0 && onReviewFailed && (
+          <Button onClick={onReviewFailed} className="gap-2">
+            <RotateCcw className="h-4 w-4" />
+            {t("summary.reviewFailed", { count: failedWords.length })}
+          </Button>
+        )}
         {hasCards && (
-          <Button onClick={onRefetch} className="gap-2">
-            <RotateCcw className="h-4 w-4" /> Repasar de nuevo
+          <Button
+            onClick={onRefetch}
+            variant={failedWords.length > 0 ? "outline" : "default"}
+            className="gap-2"
+          >
+            <RotateCcw className="h-4 w-4" /> {t("summary.again")}
           </Button>
         )}
         {hasCards && (
           <Button variant="secondary" onClick={onCram} className="gap-2">
-            <Sparkles className="h-4 w-4" /> Modo libre
+            <Sparkles className="h-4 w-4" /> {t("summary.free")}
           </Button>
         )}
         <Link
@@ -104,7 +155,7 @@ export default function SessionComplete({
           viewTransition
           className={buttonVariants({ variant: "outline" })}
         >
-          Ver vocabulario
+          {t("summary.seeVocab")}
         </Link>
         {deckId && (
           <Link
@@ -112,7 +163,7 @@ export default function SessionComplete({
             viewTransition
             className={buttonVariants({ variant: "outline" })}
           >
-            Repasar todo
+            {t("summary.reviewAll")}
           </Link>
         )}
       </div>

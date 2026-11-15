@@ -1,0 +1,43 @@
+{
+  "back": "Back to the library",
+  "library": "Library",
+  "prevChapter": "Previous chapter",
+  "nextChapter": "Next chapter",
+  "chapters": "Chapters",
+  "chaptersNow": "Chapters. Now: {{chapter}}",
+  "loading": "Loading…",
+  "search": "Search in the book",
+  "bookmarks": "Bookmarks",
+  "bookmarksCount": "Bookmarks ({{count}})",
+  "settings": "Reading settings",
+  "fullscreen": "Full screen",
+  "exitFullscreen": "Exit full screen",
+  "more": "More options",
+  "footer": {
+    "lessThanMin": "Less than 1 min left in the chapter",
+    "minutes": "≈ {{count}} min left in the chapter",
+    "percentLabel": "You've read {{count}}% of the book"
+  },
+  "conflict": {
+    "title": "You kept reading on another device",
+    "bodyPct": "You're at {{count}}% there. Continue from there or stay on this page?",
+    "body": "Continue from where you left off there or stay on this page?",
+    "goThere": "Go there",
+    "stay": "Stay here"
+  },
+  "lookup": {
+    "dialog": "Translation of {{term}}",
+    "listen": "Listen to how {{term}} sounds",
+    "listenShort": "Listen",
+    "close": "Close",
+    "translating": "Translating",
+    "lemma": "base form:",
+    "save": "Save to vocabulary",
+    "saved": "Already in vocabulary",
+    "addBookmark": "Add bookmark",
+    "noteless": "Bookmark without a note",
+    "missingAi": "To translate words you need an AI key (Groq or Gemini, <b>both free</b>). You set it up once and it stays only in your browser.",
+    "setupAi": "Set up AI in Settings"
+  },
+  "panelClose": "Close {{title}}"
+}

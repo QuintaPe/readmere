@@ -1,0 +1,89 @@
+{
+  "greeting": {
+    "morning": "Buenos días",
+    "afternoon": "Buenas tardes",
+    "evening": "Buenas noches",
+    "withName": "{{greeting}}, {{name}}"
+  },
+  "streak_one": "día seguido",
+  "streak_other": "días seguidos",
+  "reading": {
+    "continue": "Sigue leyendo",
+    "library": "Tu biblioteca",
+    "continueBtn": "Continuar",
+    "startBtn": "Empezar a leer",
+    "emptyTitle": "Aún no has abierto ningún libro",
+    "emptyBody": "Sube un EPUB y toca las palabras que no conozcas: de ahí salen tus repasos.",
+    "goLibrary": "Ir a la biblioteca"
+  },
+  "today": {
+    "title": "Hoy",
+    "due_one": "tarjeta para repasar",
+    "due_other": "tarjetas para repasar",
+    "upToDate": "Nada pendiente: estás al día.",
+    "startReview": "Empezar el repaso",
+    "freeReview": "Repaso libre",
+    "goal": "Meta diaria",
+    "goalDone": "Meta de hoy completada.",
+    "goalLeft_one": "Te queda 1 acción para completarla.",
+    "goalLeft_other": "Te quedan {{count}} acciones para completarla."
+  },
+  "figures": {
+    "vocabulary": "Vocabulario",
+    "vocabularyHint": "palabras guardadas",
+    "streak": "Racha actual",
+    "record": "Racha récord",
+    "day_one": "día",
+    "day_other": "días",
+    "doneToday": "Hechas hoy",
+    "doneTodayHint": "repasos y palabras"
+  },
+  "week": {
+    "title": "Esta semana",
+    "seeStats": "Ver estadísticas",
+    "aria": "Actividad de los últimos 7 días",
+    "today": "Hoy",
+    "none": "sin actividad",
+    "actions_one": "{{count}} acción",
+    "actions_other": "{{count}} acciones",
+    "goalMet": "meta cumplida",
+    "summaryNone": "Sin actividad esta semana: abre un libro o repasa unas tarjetas.",
+    "summaryAll": "Los 7 días con actividad. Así se aprende.",
+    "summary": "{{count}} de 7 días con actividad."
+  },
+  "shelf": {
+    "title": "También en tu mesilla",
+    "seeAll": "Ver todos"
+  },
+  "wotd": {
+    "eyebrow": "Palabra del día",
+    "listen": "Escuchar la pronunciación de {{term}}",
+    "listenShort": "Escuchar",
+    "seeCard": "Ver la ficha"
+  },
+  "guide": {
+    "eyebrow": "Primeros pasos",
+    "title": "Aprende con el libro que ya querías leer",
+    "progress": "{{done}} de {{total}}",
+    "progressLabel": "Primeros pasos completados",
+    "hide": "Ocultar la guía de primeros pasos",
+    "hideShort": "Ocultar",
+    "done": " (hecho)",
+    "steps": {
+      "lang": "Elige el idioma que estudias",
+      "ai": "Activa la traducción al instante",
+      "book": "Abre un libro",
+      "word": "Toca tu primera palabra"
+    },
+    "langGroup": "Idioma que estudias",
+    "langError": "No se pudo guardar el idioma. Inténtalo de nuevo.",
+    "aiBody": "Al tocar una palabra, una IA la traduce según la frase. Necesita una clave gratuita de Groq o Gemini: se pega una vez en Ajustes y se guarda solo en tu navegador.",
+    "aiCta": "Configurar en Ajustes",
+    "demo": "Probar con Alicia en el País de las Maravillas",
+    "preparing": "Preparando…",
+    "demoError": "No se pudo preparar el libro de ejemplo.",
+    "upload": "Subir mi EPUB",
+    "wordBody": "Abre <title>{{title}}</title> y selecciona una palabra que no conozcas: verás su traducción y podrás guardarla. Esa es tu primera flashcard.",
+    "openBook": "Abrir el libro"
+  }
+}

@@ -3,6 +3,7 @@ import { MoreHorizontal } from "lucide-react";
 import { BookCover } from "@/components/BookCover";
 import { ProgressRule } from "@/components/ProgressRule";
 import type { Book } from "@/types";
+import { useTranslation } from "@/i18n";
 
 interface BookCardProps {
   book: Book;
@@ -10,6 +11,7 @@ interface BookCardProps {
 }
 
 export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
+  const { t } = useTranslation("library");
   const pct = Math.round((b.progress || 0) * 100);
   const done = pct >= 100;
 
@@ -28,7 +30,7 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
         to={to}
         viewTransition
         state={{ coverPath: b.coverPath, title: b.title }}
-        aria-label={`${pct > 0 ? "Continuar" : "Leer"} ${b.title}`}
+        aria-label={`${pct > 0 ? t("card.continue") : t("card.read")} ${b.title}`}
         className="relative block rounded-[3px] outline-none [perspective:900px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         {/* Sombra del libro sobre la balda: se abre al "sacarlo" */}
@@ -53,12 +55,12 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
             {b.title}
           </h3>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {b.author || "Sin autor"}
+            {b.author || t("common:noAuthor")}
           </p>
         </div>
         <button
           onClick={onOpenDetail}
-          aria-label={`Detalles de ${b.title}`}
+          aria-label={t("card.details", { title: b.title })}
           className="tap-target -mr-2 -mt-1.5 grid shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <MoreHorizontal className="h-4 w-4" />
@@ -67,15 +69,15 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
 
       <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground figures">
         {done ? (
-          <span className="eyebrow !text-[10px] !text-success">Leído</span>
+          <span className="eyebrow !text-[10px] !text-success">{t("card.finished")}</span>
         ) : pct > 0 ? (
           <>
-            <ProgressRule value={pct} label={`Progreso de ${b.title}`} />
+            <ProgressRule value={pct} label={t("card.progress", { title: b.title })} />
             <span className="shrink-0">{pct} %</span>
           </>
         ) : (
           <span className="eyebrow !text-[10px]">
-            {b.genre || "Sin empezar"}
+            {b.genre || t("card.notStarted")}
           </span>
         )}
       </div>

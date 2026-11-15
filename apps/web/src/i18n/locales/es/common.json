@@ -21,5 +21,12 @@
     "loading": "Cargando…",
     "saving": "Guardando…",
     "empty": "No hay nada aquí todavía"
+  },
+  "noAuthor": "Sin autor",
+  "globalSearch": {
+    "placeholder": "Buscar palabras, libros, mazos…",
+    "short": "Buscar palabras, libros…",
+    "title": "Búsqueda global",
+    "noResults": "Sin resultados para «{{q}}»"
   }
 }

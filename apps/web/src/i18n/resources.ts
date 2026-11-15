@@ -11,6 +11,10 @@ import auth from "./locales/es/auth.json";
 import settings from "./locales/es/settings.json";
 import validation from "./locales/es/validation.json";
 import errors from "./locales/es/errors.json";
+import dashboard from "./locales/es/dashboard.json";
+import library from "./locales/es/library.json";
+import reader from "./locales/es/reader.json";
+import study from "./locales/es/study.json";
 
 import { DEFAULT_LANGUAGE, type Namespace } from "./languages";
 
@@ -30,6 +34,10 @@ export const DEFAULT_BUNDLE = {
   settings,
   validation,
   errors,
+  dashboard,
+  library,
+  reader,
+  study,
 } as const;
 
 /** Resources iniciales en memoria: solo el idioma por defecto, ya cargado. */

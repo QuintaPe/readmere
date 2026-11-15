@@ -30,6 +30,8 @@ import {
 import type { ReaderSettings } from "@/types/reader";
 
 import ReaderToolbar from "./components/ReaderToolbar";
+import PositionConflictBanner from "./components/PositionConflictBanner";
+import ReaderFooter from "./components/ReaderFooter";
 import SearchPanel from "./components/SearchPanel";
 import BookmarkPanel from "./components/BookmarkPanel";
 import TocPanel from "./components/TocPanel";
@@ -75,6 +77,7 @@ export default function Reader() {
   // capítulos) vive en useEpubBook; el componente aporta lo suyo —resaltados,
   // popups, toolbar— a través de estos tres callbacks.
   const {
+    readingStats, conflict, resolveConflict,
     bookMeta, ready, error, chapters, currentChapter, currentChapterIdx,
     renditionRef, bookRef, chaptersRef, currentChapterIdxRef,
     bookLanguageRef, currentCfiRef, currentExcerptRef,
@@ -379,6 +382,22 @@ export default function Reader() {
   // Por cada documento de capítulo que epub.js renderiza: resaltados de
   // palabras guardadas y frases de marcadores, click para reabrir el popup,
   // selección de texto → lookup, y auto-ocultado de la toolbar al hacer scroll.
+  // Dónde estaba la palabra tocada, para que el panel de traducción del
+  // móvil no la tape (WordLookupPopup desplaza el texto si hace falta).
+  // Se guarda como función: el rectángulo se mide cuando se necesita.
+  const lookupAnchorRef = useRef<(() => DOMRect | null) | null>(null);
+  const getLookupAnchor = useCallback(() => lookupAnchorRef.current?.() ?? null, []);
+  const getReaderScroller = useCallback(
+    () => viewerRef.current?.querySelector<HTMLElement>(".epub-container") ?? null,
+    [],
+  );
+  /** Rectángulo de algo dentro del iframe del capítulo, en coordenadas de la ventana. */
+  function toWindowRect(r: DOMRect, win: Window): DOMRect | null {
+    const frame = win.frameElement?.getBoundingClientRect();
+    if (!frame) return null;
+    return new DOMRect(frame.left + r.left, frame.top + r.top, r.width, r.height);
+  }
+
   function handleContentDocument(doc: Document, win: Window) {
     highlightSavedInDoc(doc);
     highlightPhrasesInDoc(doc, bookmarkPhrasesRef.current);
@@ -387,6 +406,7 @@ export default function Reader() {
       const target = e.target as HTMLElement;
       if (target.classList.contains("lc-saved")) {
         e.stopPropagation();
+        lookupAnchorRef.current = () => toWindowRect(target.getBoundingClientRect(), win);
         const term = target.textContent?.trim() ?? "";
         const word = savedWordsDataRef.current.find(
           (w) => w.term.toLowerCase() === term.toLowerCase(),
@@ -431,6 +451,8 @@ export default function Reader() {
       const range = sel?.getRangeAt(0);
       let context = "";
       if (range) {
+        const anchorRange = range.cloneRange();
+        lookupAnchorRef.current = () => toWindowRect(anchorRange.getBoundingClientRect(), win);
         const para = (range.startContainer as Node).parentElement?.textContent ?? "";
         context = para.slice(0, 400);
       }
@@ -525,8 +547,8 @@ export default function Reader() {
         fullscreen
           ? "fixed inset-0 z-[100] flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
           : // Sin cabecera de la app (móvil) el lector toca el borde superior:
-            // respeta el notch / isla dinámica en la PWA instalada.
-            "flex h-[calc(100dvh-var(--app-header-h,3.5rem))] w-full flex-col overflow-hidden max-lg:pt-[env(safe-area-inset-top)] max-lg:pb-[env(safe-area-inset-bottom)]"
+        // respeta el notch / isla dinámica en la PWA instalada.
+          "flex h-[calc(100dvh-var(--app-header-h,3.5rem))] w-full flex-col overflow-hidden max-lg:pt-[env(safe-area-inset-top)] max-lg:pb-[env(safe-area-inset-bottom)]"
       }
       style={{ background: t.bg, color: t.text, maxWidth: fullscreen ? "100vw" : undefined }}
     >
@@ -668,6 +690,14 @@ export default function Reader() {
               </div>
             </div>
           )}
+          {conflict && ready && (
+            <PositionConflictBanner
+              theme={t}
+              conflict={conflict}
+              onGoRemote={() => resolveConflict("remote")}
+              onStayHere={() => resolveConflict("local")}
+            />
+          )}
           <div
             ref={viewerRef}
             className="h-full w-full"
@@ -692,6 +722,8 @@ export default function Reader() {
               lookup={lookup}
               bookLanguage={bookLanguage}
               raised={audiobookState.hasFile}
+              getAnchorRect={getLookupAnchor}
+              getScrollContainer={getReaderScroller}
               onClose={() => setLookup(null)}
               onSave={saveWord}
               onAddBookmark={() => {
@@ -745,6 +777,11 @@ export default function Reader() {
           />
         </div>
       </div>
+
+      {/* Pie de progreso de lectura (el reproductor muestra el del audio) */}
+      {ready && readingStats && !audioOnly && (
+        <ReaderFooter theme={t} stats={readingStats} />
+      )}
 
       {audioOnly && (
         <AudiobookMode

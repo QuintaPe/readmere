@@ -216,26 +216,28 @@ export default function AdminUserDetailPage() {
               Sin sesiones registradas
             </p>
           ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-muted-foreground text-left">
-                  <th className="pb-2 font-medium">Día</th>
-                  <th className="pb-2 font-medium">Repasos</th>
-                  <th className="pb-2 font-medium">Palabras añadidas</th>
-                  <th className="pb-2 font-medium">Minutos lectura</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {user.recentSessions.map((s) => (
-                  <tr key={s.day}>
-                    <td className="py-2 pr-4">{s.day}</td>
-                    <td className="py-2 pr-4">{s.reviews}</td>
-                    <td className="py-2 pr-4">{s.wordsAdded}</td>
-                    <td className="py-2">{s.readingMinutes}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-muted-foreground text-left">
+                    <th className="pb-2 font-medium">Día</th>
+                    <th className="pb-2 font-medium">Repasos</th>
+                    <th className="pb-2 font-medium">Palabras añadidas</th>
+                    <th className="pb-2 font-medium">Minutos lectura</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {user.recentSessions.map((s) => (
+                    <tr key={s.day}>
+                      <td className="py-2 pr-4">{s.day}</td>
+                      <td className="py-2 pr-4">{s.reviews}</td>
+                      <td className="py-2 pr-4">{s.wordsAdded}</td>
+                      <td className="py-2">{s.readingMinutes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </CardContent>
       </Card>

@@ -128,9 +128,9 @@ export function useStatsData() {
   const retention =
     reviewLogs.length >= 10
       ? Math.round(
-          (reviewLogs.filter((r) => r.rating > 0).length / reviewLogs.length) *
+        (reviewLogs.filter((r) => r.rating > 0).length / reviewLogs.length) *
             100,
-        )
+      )
       : null;
 
   return {

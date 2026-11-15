@@ -1,0 +1,32 @@
+{
+  "title": "Biblioteca",
+  "count_one": "{{count}} libro",
+  "count_other": "{{count}} libros",
+  "shelfEyebrow": "Tu estantería",
+  "subtitle": "Toca cualquier palabra para traducirla mientras lees.",
+  "subtitleEmpty": "Sube tus EPUB y léelos con traducción al instante.",
+  "upload": "Subir EPUB",
+  "uploading": "Subiendo...",
+  "readingNow": "Leyendo ahora",
+  "continueReading": "Continuar leyendo",
+  "searchPlaceholder": "Buscar por título o autor...",
+  "searchLabel": "Buscar libros por título o autor",
+  "sort": {
+    "recent": "Más recientes",
+    "alpha": "Alfabético",
+    "progress": "Por progreso",
+    "year": "Por año"
+  },
+  "genreFilter": "Filtrar por género",
+  "allGenres": "Todos",
+  "shelf": "Estantería",
+  "noMatches": "No hay libros que coincidan con tu búsqueda.",
+  "card": {
+    "continue": "Continuar",
+    "read": "Leer",
+    "details": "Detalles de {{title}}",
+    "progress": "Progreso de {{title}}",
+    "finished": "Leído",
+    "notStarted": "Sin empezar"
+  }
+}
