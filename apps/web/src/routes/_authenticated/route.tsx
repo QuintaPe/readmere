@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { refreshTokenIfNeeded } from "@/modules/auth";
 import { AuthContext } from "@/auth/auth-context";
@@ -8,6 +8,8 @@ import { startReviewQueueSync } from "@/lib/review-queue";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import GlobalSearch from "@/components/GlobalSearch";
+import { AppLoader } from "@/components/AppLoader";
+import { useTranslation } from "@/i18n";
 import { ShieldCheck } from "lucide-react";
 
 function ImpersonationBanner() {
@@ -21,7 +23,7 @@ function ImpersonationBanner() {
   }
 
   return (
-    <div className="flex items-center justify-between bg-amber-500/20 border-b border-amber-500/40 px-4 py-1.5 text-xs text-amber-600 dark:text-amber-400">
+    <div className="flex items-center justify-between border-b border-warning/40 bg-warning/15 px-4 py-1.5 text-xs text-foreground">
       <div className="flex items-center gap-2">
         <ShieldCheck className="h-3.5 w-3.5" />
         Estás impersonando a un usuario como administrador
@@ -33,6 +35,29 @@ function ImpersonationBanner() {
         Volver al admin
       </button>
     </div>
+  );
+}
+
+// Sección actual → clave del namespace `nav`, para el título de la cabecera.
+const SECTION_KEYS: Array<[prefix: string, key: string]> = [
+  ["/dashboard", "dashboard"],
+  ["/lector", "library"],
+  ["/vocabulario", "vocabulary"],
+  ["/mazos", "decks"],
+  ["/flashcards", "flashcards"],
+  ["/estadisticas", "stats"],
+  ["/ajustes", "settings"],
+];
+
+function SectionTitle() {
+  const { pathname } = useLocation();
+  const { t } = useTranslation("nav");
+  const key = SECTION_KEYS.find(([prefix]) => pathname.startsWith(prefix))?.[1];
+  if (!key) return null;
+  return (
+    <span className="truncate font-display text-[15px] font-medium text-foreground/80">
+      {t(key)}
+    </span>
   );
 }
 
@@ -56,11 +81,7 @@ export default function ProtectedRoute() {
   }, [isAuthenticated]);
 
   if (isAuthenticated === null) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        Cargando...
-      </div>
-    );
+    return <AppLoader />;
   }
 
   if (!isAuthenticated || !user) {
@@ -75,9 +96,10 @@ export default function ProtectedRoute() {
           {!chromeHidden && <AppSidebar />}
           <div className="flex min-w-0 flex-1 flex-col">
             {!chromeHidden && (
-              <header className="flex h-12 items-center gap-2 border-b border-border bg-background/60 px-3 backdrop-blur">
+              <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur sm:px-5">
                 <SidebarTrigger />
-                <span className="text-sm text-muted-foreground">Readmere</span>
+                <span aria-hidden className="h-4 w-px bg-border" />
+                <SectionTitle />
                 <GlobalSearch />
               </header>
             )}

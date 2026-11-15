@@ -1,6 +1,6 @@
-﻿import { X } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Chapter, ReaderThemeColors } from "@/types/reader";
+import ReaderPanel from "./ReaderPanel";
 
 interface TocPanelProps {
   theme: ReaderThemeColors;
@@ -18,25 +18,12 @@ export default function TocPanel({
   onGoToChapter,
 }: TocPanelProps) {
   return (
-    <div
-      className="absolute inset-y-0 right-0 z-20 flex w-[88vw] flex-col border-l shadow-xl sm:w-72 lg:static lg:order-last lg:z-auto lg:shadow-none"
-      style={{ background: t.bg, borderColor: "rgba(128,128,128,0.2)" }}
+    <ReaderPanel
+      theme={t}
+      title="Capítulos"
+      width="narrow"
+      onClose={onClose}
     >
-      <div
-        className="flex items-center justify-between px-4 py-2 border-b shrink-0"
-        style={{ borderColor: "rgba(128,128,128,0.2)" }}
-      >
-        <span className="text-sm font-semibold" style={{ color: t.text }}>
-          Capítulos
-        </span>
-        <button
-          onClick={onClose}
-          className="rounded p-1"
-          style={{ color: t.text }}
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
       <ScrollArea className="flex-1 h-0">
         <div className="p-2">
           {chapters.length === 0 ? (
@@ -67,6 +54,6 @@ export default function TocPanel({
           )}
         </div>
       </ScrollArea>
-    </div>
+    </ReaderPanel>
   );
 }

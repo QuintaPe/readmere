@@ -167,18 +167,29 @@ function extractJson(text: string): string {
   return fenced ? fenced[1] : t;
 }
 
-function fetchGemini(model: string, apiKey: string, prompt: string): Promise<Response> {
-  return fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
-    },
-  );
+// Los modelos "-latest" (preview) a veces se quedan colgados sin responder
+// ni error; sin timeout esa llamada nunca cae a los fallbackModels.
+const GEMINI_TIMEOUT_MS = 15_000;
+
+async function fetchGemini(model: string, apiKey: string, prompt: string): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+  try {
+    return await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" },
+        }),
+        signal: controller.signal,
+      },
+    );
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function callAi(prompt: string): Promise<string> {
@@ -188,13 +199,31 @@ async function callAi(prompt: string): Promise<string> {
 
   let res: Response;
   if (def.kind === "gemini") {
-    res = await fetchGemini(def.model, apiKey, prompt);
-    // 429 = cuota agotada para ese modelo concreto; cada modelo de Gemini
-    // tiene su propia cuota, así que probamos los fallbacks antes de rendirnos.
-    for (const fallback of def.fallbackModels ?? []) {
-      if (res.status !== 429) break;
-      res = await fetchGemini(fallback, apiKey, prompt);
+    const models = [def.model, ...(def.fallbackModels ?? [])];
+    let timedOut = false;
+    let lastRes: Response | undefined;
+    for (const model of models) {
+      try {
+        lastRes = await fetchGemini(model, apiKey, prompt);
+        timedOut = false;
+      } catch {
+        // Abort por timeout (u otro fallo de red): probamos el siguiente modelo.
+        timedOut = true;
+        continue;
+      }
+      // 429 = cuota agotada para ese modelo concreto; cada modelo de Gemini
+      // tiene su propia cuota, así que probamos los fallbacks antes de rendirnos.
+      if (lastRes.status === 429) continue;
+      break;
     }
+    if (!lastRes) {
+      throw new Error(
+        timedOut
+          ? "Gemini no responde (timeout). Intenta de nuevo."
+          : "AI no responde.",
+      );
+    }
+    res = lastRes;
   } else if (def.kind === "anthropic") {
     res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",

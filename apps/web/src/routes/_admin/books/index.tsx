@@ -23,9 +23,9 @@ export default function AdminBooksPage() {
     useAdminBooks();
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
       <div>
-        <h1 className="text-2xl font-bold">Libros</h1>
+        <h1 className="font-display text-3xl font-medium">Libros</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Todos los libros subidos a la plataforma
         </p>

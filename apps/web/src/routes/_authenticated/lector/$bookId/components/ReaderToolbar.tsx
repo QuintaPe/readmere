@@ -15,6 +15,11 @@ import {
 import Tip from "./Tip";
 import type { ReaderThemeColors } from "@/types/reader";
 
+// El hover se pinta con `currentColor` (la tinta del tema del lector), así
+// no hace falta tocar estilos desde eventos de ratón.
+const NAV_BTN =
+  "rounded-md p-1.5 transition-colors hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)] touch:p-2.5 disabled:opacity-30 disabled:hover:bg-transparent";
+
 interface ReaderToolbarProps {
   theme: ReaderThemeColors;
   ready: boolean;
@@ -74,31 +79,26 @@ export default function ReaderToolbar({
         }}
         onMouseEnter={onMouseEnter}
       >
-        <Link to="/lector" viewTransition>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-1 shrink-0"
-            style={{ color: t.text }}
-          >
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0 gap-1 hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]"
+          style={{ color: t.text }}
+          asChild
+        >
+          <Link to="/lector" viewTransition>
             <ArrowLeft className="h-4 w-4" />{" "}
             <span className="hidden sm:inline">Biblioteca</span>
-          </Button>
-        </Link>
+          </Link>
+        </Button>
 
         <div className="flex items-center gap-1 shrink-0">
           <Tip label="Capítulo anterior" shortcut="←">
             <button
               onClick={onPrevChapter}
               disabled={!ready || currentChapterIdx <= 0}
-              className="rounded-md p-1.5 transition-colors touch:p-2.5 disabled:opacity-30"
+              className={NAV_BTN}
               style={{ color: t.text }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.background = `${t.text}18`)
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background = "transparent")
-              }
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -107,14 +107,8 @@ export default function ReaderToolbar({
             <button
               onClick={onNextChapter}
               disabled={!ready || currentChapterIdx >= chaptersLength - 1}
-              className="rounded-md p-1.5 transition-colors touch:p-2.5 disabled:opacity-30"
+              className={NAV_BTN}
               style={{ color: t.text }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.background = `${t.text}18`)
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background = "transparent")
-              }
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -122,8 +116,8 @@ export default function ReaderToolbar({
         </div>
 
         <div
-          className="flex-1 truncate text-center text-xs font-medium"
-          style={{ color: t.link }}
+          className="flex-1 truncate text-center font-display text-[13px] font-medium"
+          style={{ color: `${t.text}cc` }}
         >
           {currentChapter || bookTitle || "Cargando..."}
         </div>

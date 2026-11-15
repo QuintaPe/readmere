@@ -14,8 +14,9 @@ export default defineConfig({
         short_name: "Readmere",
         description: "Lectura de EPUBs con vocabulario inteligente y flashcards",
         lang: "es",
-        theme_color: "#5b6cff",
-        background_color: "#0b0b10",
+        // Papel nocturno (tema por defecto) — ver --background en index.css
+        theme_color: "#100e0c",
+        background_color: "#100e0c",
         display: "standalone",
         start_url: "/",
         icons: [

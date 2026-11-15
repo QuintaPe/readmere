@@ -22,6 +22,7 @@ import { displayCfiAlignedTop } from "./lib/epub-navigation";
 import { audiobookKeys } from "./lib/audiobook-keys";
 import {
   THEMES,
+  READER_ACCENTS,
   buildThemeObj,
   loadSettings,
   saveSettings,
@@ -113,7 +114,7 @@ export default function Reader() {
     handleFollowClick,
   } = useFollowScroll({ hasFile: audiobookState.hasFile, renditionRef, viewerRef });
 
-  const themeLinkColorRef = useRef("#5b7cff");
+  const themeLinkColorRef = useRef(THEMES.dark.link);
   const [cursorOffset, setCursorOffset] = useState(0);
   const cursorOffsetRef = useRef(0);
   useLayoutEffect(() => { cursorOffsetRef.current = cursorOffset; }, [cursorOffset]);
@@ -147,7 +148,7 @@ export default function Reader() {
       }
       for (const bm of bms) {
         r.annotations.add("highlight", bm.cfi, { id: bm.id }, undefined, "lc-bookmark-hl", {
-          fill: "#f59e0b",
+          fill: READER_ACCENTS.bookmark,
           "fill-opacity": "0.22",
           "mix-blend-mode": "normal",
         });
@@ -503,10 +504,10 @@ export default function Reader() {
 
   if (error) {
     return (
-      <div className="flex h-[calc(100vh-3rem)] items-center justify-center">
+      <div className="flex h-[calc(100dvh-3.5rem)] items-center justify-center">
         <div className="text-center space-y-4">
           <p className="text-lg text-muted-foreground">{error}</p>
-          <Link to="/lector" viewTransition><Button>Volver a la biblioteca</Button></Link>
+          <Button asChild><Link to="/lector" viewTransition>Volver a la biblioteca</Link></Button>
         </div>
       </div>
     );
@@ -523,15 +524,15 @@ export default function Reader() {
       className={
         fullscreen
           ? "fixed inset-0 z-[100] flex flex-col overflow-hidden"
-          : "flex h-[calc(100vh-3rem)] w-full flex-col overflow-hidden"
+          : "flex h-[calc(100dvh-3.5rem)] w-full flex-col overflow-hidden"
       }
       style={{ background: t.bg, color: t.text, maxWidth: fullscreen ? "100vw" : undefined }}
     >
       <style>{`
         #epub-toc-list::-webkit-scrollbar { width: 5px; }
         #epub-toc-list::-webkit-scrollbar-track { background: transparent; }
-        #epub-toc-list::-webkit-scrollbar-thumb { background: rgba(91,124,255,0.4); border-radius: 999px; }
-        #epub-toc-list::-webkit-scrollbar-thumb:hover { background: rgba(91,124,255,0.7); }
+        #epub-toc-list::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.4); border-radius: 999px; }
+        #epub-toc-list::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.7); }
       `}</style>
 
       <ReaderToolbar
@@ -645,15 +646,15 @@ export default function Reader() {
                     src={cover}
                     alt={title ?? ""}
                     style={vtName}
-                    className="h-[70vh] max-h-[620px] w-auto max-w-[80vw] rounded-xl object-cover shadow-2xl ring-1 ring-black/20"
+                    className="h-[70vh] max-h-[620px] w-auto max-w-[80vw] rounded-[3px] object-cover shadow-2xl ring-1 ring-black/20"
                   />
                 ) : (
                   <div
                     style={vtName}
-                    className="flex h-[70vh] max-h-[620px] w-[46vh] max-w-[80vw] flex-col items-center justify-center gap-3 rounded-xl bg-gradient-to-br from-primary/30 via-primary/10 to-background px-4 text-center shadow-2xl"
+                    className="flex h-[70vh] max-h-[620px] w-[46vh] max-w-[80vw] flex-col items-center justify-center gap-4 rounded-[3px] bg-primary px-8 text-center text-primary-foreground shadow-2xl"
                   >
-                    <BookOpen className="h-10 w-10 text-primary/50" />
-                    <p className="line-clamp-3 text-xs font-semibold leading-tight text-foreground/70">
+                    <BookOpen className="h-8 w-8 opacity-60" />
+                    <p className="line-clamp-4 font-display text-2xl font-medium leading-tight">
                       {title}
                     </p>
                   </div>
@@ -716,7 +717,7 @@ export default function Reader() {
                 display: "flex", alignItems: "center", justifyContent: "center",
                 background: followScroll ? t.link : `${t.bg}ee`,
                 border: `1px solid ${followScroll ? t.link : t.text}22`,
-                color: followScroll ? "#fff" : `${t.text}70`,
+                color: followScroll ? t.selText : `${t.text}70`,
                 backdropFilter: "blur(12px)",
                 boxShadow: followScroll ? `0 0 0 3px ${t.link}33` : "none",
                 transition: "all .2s",

@@ -25,7 +25,7 @@ export default function WordLookupPopup({
   const navigate = useNavigate();
   return (
     <div
-      className={`popup-rise absolute left-1/2 z-40 w-[min(520px,calc(100%-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl shadow-2xl ${
+      className={`popup-rise absolute left-1/2 z-40 w-[min(520px,calc(100%-2rem))] -translate-x-1/2 overflow-hidden rounded-lg shadow-2xl ${
         raised ? "bottom-28" : "bottom-4"
       }`}
       style={{
@@ -41,10 +41,7 @@ export default function WordLookupPopup({
       >
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span
-              className="font-serif text-[26px] font-semibold tracking-tight"
-              style={{ fontVariationSettings: '"opsz" 72, "SOFT" 30' }}
-            >
+            <span className="font-display text-[30px] font-medium leading-tight">
               {lookup.term}
             </span>
             {!lookup.loading && lookup.difficulty && (
@@ -65,8 +62,8 @@ export default function WordLookupPopup({
               )}
               {lookup.partOfSpeech && (
                 <span
-                  className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-                  style={{ background: `${t.link}20`, color: t.link }}
+                  className="prose-reading text-sm italic"
+                  style={{ color: t.link }}
                 >
                   {lookup.partOfSpeech}
                 </span>

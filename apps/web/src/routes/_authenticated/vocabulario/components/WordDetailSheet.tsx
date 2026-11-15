@@ -103,13 +103,16 @@ export default function WordDetailSheet({
               detailWord.srsReps,
             );
             const color =
-              detailWord.status === "ignored" ? "#6b7280" : levelColor(level);
+              detailWord.status === "ignored"
+                ? "var(--status-ignored)"
+                : levelColor(level);
             const due = srsDueLabel(detailWord.srsDue);
             return (
               <>
-                <div className="flex items-start justify-between gap-3 p-6 pb-4">
-                  <div className="flex-1 min-w-0">
-                    <SheetTitle className="text-3xl font-bold leading-tight">
+                {/* pr-14: deja sitio a la X de cerrar de la hoja */}
+                <div className="flex items-start justify-between gap-3 border-b border-border p-6 pb-5 pr-14">
+                  <div className="min-w-0 flex-1">
+                    <SheetTitle className="break-words text-4xl leading-tight">
                       {detailWord.term}
                     </SheetTitle>
                     {detailWord.phonetic && (
@@ -119,54 +122,49 @@ export default function WordDetailSheet({
                     )}
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       {detailWord.partOfSpeech && (
-                        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                        <span className="prose-reading text-sm italic text-primary">
                           {detailWord.partOfSpeech}
                         </span>
                       )}
                       {detailWord.difficulty && (
-                        <span className="rounded-full border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                        <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
                           {detailWord.difficulty}
                         </span>
                       )}
                       {detailWord.lemma &&
                         detailWord.lemma !== detailWord.term && (
-                          <span className="text-xs text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                             base:{" "}
-                            <span className="font-medium text-foreground">
-                              {detailWord.lemma}
-                            </span>
+                          <span className="font-medium text-foreground">
+                            {detailWord.lemma}
                           </span>
-                        )}
+                        </span>
+                      )}
                     </div>
                   </div>
-                  <div className="flex shrink-0 flex-col items-center justify-between self-stretch">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() =>
-                          speak(detailWord.term, detailWord.language || "en")
-                        }
-                        className="rounded-full bg-primary/10 p-2.5 text-primary transition-opacity hover:opacity-70"
-                      >
-                        <Volume2 className="h-5 w-5" />
-                      </button>
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    <button
+                      onClick={() =>
+                        speak(detailWord.term, detailWord.language || "en")
+                      }
+                      aria-label={`Pronunciar ${detailWord.term}`}
+                      title="Pronunciar"
+                      className="tap-target grid place-items-center rounded-md text-primary transition-colors hover:bg-primary/10"
+                    >
+                      <Volume2 className="h-5 w-5" />
+                    </button>
+                    {!editing && (
                       <button
                         onClick={startEdit}
-                        className="rounded-full bg-muted p-2.5 text-muted-foreground transition-opacity hover:opacity-70"
+                        aria-label="Editar palabra"
                         title="Editar"
+                        className="tap-target grid place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
-                    </div>
-                    <div
-                      className="flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-bold text-white"
-                      style={{ background: color }}
-                    >
-                      {detailWord.status === "ignored" ? "â€“" : level}
-                    </div>
+                    )}
                   </div>
                 </div>
-
-                <div className="h-px bg-border mx-6" />
 
                 {editing ? (
                   <div className="flex-1 overflow-y-auto p-6 space-y-4">
@@ -248,25 +246,23 @@ export default function WordDetailSheet({
                 ) : (
                   <div className="flex-1 overflow-y-auto p-6 space-y-7">
                     {detailWord.translation && (
-                      <p className="text-2xl font-semibold text-primary">
+                      <p className="font-display text-2xl font-medium text-primary">
                         {detailWord.translation}
                       </p>
                     )}
                     {detailWord.definition && (
-                      <p className="text-sm leading-relaxed text-muted-foreground">
+                      <p className="prose-reading text-[15px] text-foreground/85">
                         {detailWord.definition}
                       </p>
                     )}
                     {detailWord.example && (
-                      <blockquote className="border-l-2 border-primary/30 pl-4 text-sm italic text-muted-foreground">
-                        "{detailWord.example}"
+                      <blockquote className="prose-reading border-l-2 border-highlight pl-4 text-[15px] italic text-foreground/80">
+                        {detailWord.example}
                       </blockquote>
                     )}
                     {detailWord.synonyms && (
                       <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                          Sinónimos
-                        </p>
+                        <p className="eyebrow mb-2">Sinónimos</p>
                         <div className="flex flex-wrap gap-1.5">
                           {detailWord.synonyms
                             .split(",")
@@ -275,7 +271,7 @@ export default function WordDetailSheet({
                             .map((s) => (
                               <span
                                 key={s}
-                                className="rounded-lg bg-muted px-2.5 py-1 text-sm"
+                                className="rounded-full border border-border px-2.5 py-0.5 text-sm"
                               >
                                 {s}
                               </span>
@@ -284,8 +280,8 @@ export default function WordDetailSheet({
                       </div>
                     )}
                     {isLeech(detailWord) && detailWord.status !== "ignored" && (
-                      <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5 text-sm">
-                        <Bug className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                      <div className="flex items-start gap-2.5 rounded-md border border-warning/40 bg-warning/10 p-3.5 text-sm">
+                        <Bug className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                         <p className="leading-relaxed text-muted-foreground">
                           Esta palabra se te resiste ({detailWord.srsLapses}{" "}
                           fallos). Prueba a editar la traducción o el ejemplo
@@ -293,11 +289,17 @@ export default function WordDetailSheet({
                         </p>
                       </div>
                     )}
-                    <div className="space-y-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <div>
+                      <p className="eyebrow mb-2 flex items-center gap-2">
+                        <span
+                          aria-hidden
+                          className="h-2 w-2 rounded-full"
+                          style={{ background: color }}
+                        />
                         Repaso espaciado
                       </p>
-                      {(
+                      <dl className="divide-y divide-border border-y border-border">
+                        {(
                         [
                           [
                             "Próximo repaso",
@@ -319,28 +321,27 @@ export default function WordDetailSheet({
                             ? [["Fuente", detailWord.source, false]]
                             : []),
                         ] as [string, string, boolean][]
-                      ).map(([label, value, highlight]) => (
-                        <div
-                          key={label}
-                          className="flex items-center justify-between text-sm"
-                        >
-                          <span className="text-muted-foreground">{label}</span>
-                          <span
-                            className={
-                              highlight
-                                ? "font-medium text-primary"
-                                : "capitalize"
-                            }
+                        ).map(([label, value, highlight]) => (
+                          <div
+                            key={label}
+                            className="flex items-center justify-between gap-4 py-2 text-sm"
                           >
-                            {value}
-                          </span>
-                        </div>
-                      ))}
+                            <dt className="text-muted-foreground">{label}</dt>
+                            <dd
+                              className={`truncate figures ${
+                                highlight ? "font-medium text-primary" : ""
+                              }`}
+                            >
+                              {value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
                     </div>
                   </div>
                 )}
 
-                <div className="flex gap-2 border-t p-6">
+                <div className="flex gap-2 border-t border-border p-6">
                   {editing ? (
                     <>
                       <Button

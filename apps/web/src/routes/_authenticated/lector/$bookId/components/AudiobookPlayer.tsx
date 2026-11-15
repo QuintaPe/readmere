@@ -189,7 +189,7 @@ export default function AudiobookPlayer({
           width: isTouchDevice ? "44px" : "36px",
           height: isTouchDevice ? "44px" : "36px",
           borderRadius: "50%",
-          background: t.link, color: "#fff",
+          background: t.link, color: t.selText,
           display: "flex", alignItems: "center", justifyContent: "center",
           flexShrink: 0, transition: "opacity .12s",
         }}

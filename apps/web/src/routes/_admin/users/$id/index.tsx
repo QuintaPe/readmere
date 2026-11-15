@@ -38,10 +38,10 @@ interface UserDetail {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  new: "#6366f1",
-  learning: "#f59e0b",
-  known: "#10b981",
-  ignored: "#6b7280",
+  new: "var(--status-new)",
+  learning: "var(--status-learning)",
+  known: "var(--status-known)",
+  ignored: "var(--status-ignored)",
 };
 const STATUS_LABELS: Record<string, string> = {
   new: "Nuevas",
@@ -103,7 +103,7 @@ export default function AdminUserDetailPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">
+          <h1 className="font-display text-3xl font-medium">
             {user.displayName || user.email}
           </h1>
           <p className="text-sm text-muted-foreground">{user.email}</p>
@@ -192,7 +192,7 @@ export default function AdminUserDetailPage() {
                         style={{
                           width: `${pct}%`,
                           backgroundColor:
-                            STATUS_COLORS[ws.status] || "#6b7280",
+                            STATUS_COLORS[ws.status] || "var(--status-ignored)",
                         }}
                       />
                     </div>

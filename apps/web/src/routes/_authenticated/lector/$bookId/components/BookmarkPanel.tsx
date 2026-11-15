@@ -1,8 +1,10 @@
-import { X, BookmarkPlus, Trash2, ChevronRight } from "lucide-react";
+import { BookmarkPlus, Trash2, ChevronRight } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { BookmarkEntry, ReaderThemeColors } from "@/types/reader";
+import { READER_ACCENTS } from "../lib/reader-theme";
+import ReaderPanel from "./ReaderPanel";
 
-const AMBER = "#f59e0b";
+const AMBER = READER_ACCENTS.bookmark;
 
 interface BookmarkPanelProps {
   theme: ReaderThemeColors;
@@ -20,36 +22,12 @@ export default function BookmarkPanel({
   onDelete,
 }: BookmarkPanelProps) {
   return (
-    <div
-      className="absolute inset-y-0 right-0 z-20 flex w-[88vw] flex-col border-l shadow-xl sm:w-80 lg:static lg:order-last lg:z-auto lg:shadow-none"
-      style={{ background: t.bg, borderColor: `${t.text}1f` }}
+    <ReaderPanel
+      theme={t}
+      title="Marcadores"
+      count={bookmarks.length}
+      onClose={onClose}
     >
-      {/* Header */}
-      <div
-        className="flex shrink-0 items-center justify-between border-b px-4 py-3"
-        style={{ borderColor: `${t.text}14` }}
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold" style={{ color: t.text }}>
-            Marcadores
-          </span>
-          {bookmarks.length > 0 && (
-            <span
-              className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums"
-              style={{ background: `${t.link}1f`, color: t.link }}
-            >
-              {bookmarks.length}
-            </span>
-          )}
-        </div>
-        <button
-          onClick={onClose}
-          className="rounded-full p-1.5 transition-opacity hover:opacity-70"
-          style={{ background: `${t.text}10`, color: t.text }}
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
 
       <ScrollArea className="h-0 flex-1">
         <div className="space-y-2 p-3">
@@ -126,6 +104,6 @@ export default function BookmarkPanel({
           )}
         </div>
       </ScrollArea>
-    </div>
+    </ReaderPanel>
   );
 }

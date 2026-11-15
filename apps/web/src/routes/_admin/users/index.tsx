@@ -45,10 +45,10 @@ export default function AdminUsersPage() {
   } = useAdminUsers();
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Usuarios</h1>
+          <h1 className="font-display text-3xl font-medium">Usuarios</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Gestión de cuentas de usuario
           </p>
@@ -205,7 +205,7 @@ export default function AdminUsersPage() {
                             {u.status === "suspended" ? (
                               <UserCheck className="h-3.5 w-3.5 text-green-500" />
                             ) : (
-                              <UserX className="h-3.5 w-3.5 text-orange-500" />
+                              <UserX className="h-3.5 w-3.5 text-warning" />
                             )}
                           </Button>
                           <AlertDialog>

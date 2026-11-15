@@ -1,8 +1,9 @@
 import { X, Bookmark } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReaderThemeColors } from "@/types/reader";
+import { READER_ACCENTS } from "../lib/reader-theme";
 
-const AMBER = "#f59e0b";
+const AMBER = READER_ACCENTS.bookmark;
 
 interface AddBookmarkDialogProps {
   theme: ReaderThemeColors;
@@ -42,7 +43,7 @@ export default function AddBookmarkDialog({
         <div className="flex items-center gap-2.5">
           <span
             className="grid h-8 w-8 place-items-center rounded-full"
-            style={{ background: "rgba(245,158,11,0.15)", color: AMBER }}
+            style={{ background: `${AMBER}26`, color: AMBER }}
           >
             <Bookmark className="h-4 w-4" />
           </span>

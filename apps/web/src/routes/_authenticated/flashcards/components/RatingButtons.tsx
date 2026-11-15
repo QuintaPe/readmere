@@ -1,4 +1,3 @@
-import { RotateCcw } from "lucide-react";
 import type { SrsRating } from "@/lib/srs";
 import type { Word } from "@/types";
 
@@ -8,62 +7,63 @@ interface RatingButtonsProps {
 }
 
 export default function RatingButtons({ card, onRate }: RatingButtonsProps) {
+  const interval = card.srsInterval || 1;
+  const ease = card.srsEase || 2.5;
+  const isNew = card.srsReps === 0;
+
+  // Cada valoración con su tinta (--rating-*) y el plazo en que volverá.
+  const ratings: Array<{
+    rating: SrsRating;
+    label: string;
+    when: string;
+    tone: string;
+  }> = [
+    { rating: 0, label: "De nuevo", when: "10 min", tone: "var(--rating-again)" },
+    {
+      rating: 1,
+      label: "Difícil",
+      when: `< ${Math.max(1, Math.round(interval * 1.2))} d`,
+      tone: "var(--rating-hard)",
+    },
+    {
+      rating: 2,
+      label: "Bien",
+      when: `~ ${isNew ? 1 : Math.round(interval * ease)} d`,
+      tone: "var(--rating-good)",
+    },
+    {
+      rating: 3,
+      label: "Fácil",
+      when: `~ ${isNew ? 3 : Math.round(interval * ease * 1.3)} d`,
+      tone: "var(--rating-easy)",
+    },
+  ];
+
   return (
-    <div className="mt-6 space-y-2">
+    <div className="popup-rise mt-6">
+      <p className="eyebrow mb-3 text-center">¿Qué tal la recordabas?</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <button
-          onClick={() => onRate(0)}
-          className="flex flex-col items-center gap-1 rounded-xl border-2 touch:py-4 border-destructive/40 bg-destructive/10 py-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/20"
-        >
-          <RotateCcw className="h-4 w-4" />
-          De nuevo
-          <span className="text-[10px] opacity-60">10 min</span>
-        </button>
-        <button
-          onClick={() => onRate(1)}
-          className="flex flex-col items-center gap-1 rounded-xl border-2 touch:py-4 border-orange-500/30 bg-orange-500/10 py-3 text-sm font-medium text-orange-400 transition-colors hover:bg-orange-500/20"
-        >
-          Difícil
-          <span className="text-[10px] opacity-60">
-            &lt; {Math.max(1, Math.round((card.srsInterval || 1) * 1.2))}d
-          </span>
-        </button>
-        <button
-          onClick={() => onRate(2)}
-          className="flex flex-col items-center gap-1 rounded-xl border-2 touch:py-4 border-primary/40 bg-primary/10 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/20"
-        >
-          Bien
-          <span className="text-[10px] opacity-60">
-            ~
-            {card.srsReps === 0
-              ? 1
-              : Math.round((card.srsInterval || 1) * (card.srsEase || 2.5))}
-            d
-          </span>
-        </button>
-        <button
-          onClick={() => onRate(3)}
-          className="flex flex-col items-center gap-1 rounded-xl border-2 touch:py-4 border-blue-500/30 bg-blue-500/10 py-3 text-sm font-medium text-blue-400 transition-colors hover:bg-blue-500/20"
-        >
-          Fácil
-          <span className="text-[10px] opacity-60">
-            ~
-            {card.srsReps === 0
-              ? 3
-              : Math.round(
-                  (card.srsInterval || 1) * (card.srsEase || 2.5) * 1.3,
-                )}
-            d
-          </span>
-        </button>
+        {ratings.map(({ rating, label, when, tone }) => (
+          <button
+            key={rating}
+            onClick={() => onRate(rating)}
+            style={{ "--tone": tone } as React.CSSProperties}
+            className="group relative flex flex-col items-center gap-0.5 rounded-lg border border-border bg-card px-2 py-3 text-sm font-medium outline-none transition-[border-color,background-color,transform] hover:border-[var(--tone)] hover:bg-[color-mix(in_oklch,var(--tone)_8%,var(--card))] focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px touch:py-4"
+          >
+            <span
+              aria-hidden
+              className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-[var(--tone)]"
+            />
+            <span className="text-[var(--tone)]">{label}</span>
+            <span className="text-[11px] font-normal text-muted-foreground figures">
+              {when}
+            </span>
+            <kbd className="touch:hidden absolute right-1.5 top-1.5 rounded border border-border px-1 font-sans text-[9px] font-normal text-muted-foreground">
+              {rating + 1}
+            </kbd>
+          </button>
+        ))}
       </div>
-      <p className="touch:hidden text-center text-xs text-muted-foreground">
-        Teclas:{" "}
-        <kbd className="rounded border border-border bg-muted px-1">1</kbd> ·{" "}
-        <kbd className="rounded border border-border bg-muted px-1">2</kbd> ·{" "}
-        <kbd className="rounded border border-border bg-muted px-1">3</kbd> ·{" "}
-        <kbd className="rounded border border-border bg-muted px-1">4</kbd>
-      </p>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Trophy, RotateCcw, Sparkles, BookOpen } from "lucide-react";
-
-const display = { fontVariationSettings: '"opsz" 144, "SOFT" 40, "WONK" 1' } as const;
+import { Button, buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/EmptyState";
+import { Figure, FigureRow } from "@/components/Figure";
+import { RotateCcw, Sparkles, BookOpen } from "lucide-react";
 
 interface SessionCompleteProps {
   cramMode: boolean;
@@ -26,73 +26,68 @@ export default function SessionComplete({
   onCram,
 }: SessionCompleteProps) {
   // Sin una sola tarjeta y sin sesión hecha no hay nada que celebrar: guiar
-  // al lector en vez de mostrar un trofeo engañoso de "Todo al día".
+  // al lector en vez de mostrar un "Todo al día" engañoso.
   if (!hasCards && sessionDone === 0) {
     return (
-      <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-          <BookOpen className="h-10 w-10 text-primary" />
-        </div>
-        <h1 className="mt-6 font-serif text-3xl font-medium tracking-tight md:text-4xl" style={display}>
-          Aún no hay tarjetas
-        </h1>
-        <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+      <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
+        <EmptyState
+          variant="plain"
+          title="Aún no hay tarjetas"
+          actions={
+            deckId ? (
+              <Link
+                to="/vocabulario"
+                viewTransition
+                className={buttonVariants()}
+              >
+                Ir al vocabulario
+              </Link>
+            ) : (
+              <Link
+                to="/lector"
+                viewTransition
+                className={buttonVariants({ className: "gap-2" })}
+              >
+                <BookOpen className="h-4 w-4" /> Ir a la biblioteca
+              </Link>
+            )
+          }
+        >
           {deckId
             ? "Este mazo está vacío. Añádele palabras desde tu vocabulario."
             : "Las flashcards se crean solas: abre un libro y toca las palabras que no conozcas."}
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {deckId ? (
-            <Link to="/vocabulario" viewTransition>
-              <Button className="gap-2">Ir al vocabulario</Button>
-            </Link>
-          ) : (
-            <Link to="/lector" viewTransition>
-              <Button className="gap-2">
-                <BookOpen className="h-4 w-4" /> Ir a la biblioteca
-              </Button>
-            </Link>
-          )}
-        </div>
+        </EmptyState>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-        <Trophy className="h-10 w-10 text-primary" />
-      </div>
-      <h1 className="mt-6 font-serif text-3xl font-medium tracking-tight md:text-4xl" style={display}>
+    <div className="rise mx-auto flex max-w-xl flex-col items-center px-4 py-16 text-center sm:px-6 sm:py-24">
+      <span aria-hidden className="asterism">
+        ⁂
+      </span>
+      <p className="eyebrow mt-6">Fin de la sesión</p>
+      <h1 className="mt-3 font-display text-4xl font-medium leading-tight md:text-5xl">
         {cramMode ? "Sesión libre completada" : "Todo al día"}
       </h1>
+
       {sessionDone > 0 && (
-        <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
-          <div className="flex flex-col items-center gap-0.5">
-            <span className="text-2xl font-bold text-foreground">
-              {sessionDone}
-            </span>
-            <span className="text-muted-foreground">repasadas</span>
-          </div>
-          {sessionAgain > 0 && (
-            <div className="flex flex-col items-center gap-0.5">
-              <span className="text-2xl font-bold text-destructive">
-                {sessionAgain}
-              </span>
-              <span className="text-muted-foreground">falladas</span>
-            </div>
-          )}
-          {sessionLevelUps > 0 && (
-            <div className="flex flex-col items-center gap-0.5">
-              <span className="text-2xl font-bold text-primary">
-                {sessionLevelUps}
-              </span>
-              <span className="text-muted-foreground">subieron de nivel</span>
-            </div>
-          )}
-        </div>
+        <FigureRow className="mt-10 w-full text-left">
+          <Figure label="Repasadas" value={sessionDone} />
+          <Figure
+            label="Falladas"
+            value={sessionAgain}
+            tone={sessionAgain > 0 ? "destructive" : "default"}
+          />
+          <Figure
+            label="Suben de nivel"
+            value={sessionLevelUps}
+            tone={sessionLevelUps > 0 ? "primary" : "default"}
+          />
+        </FigureRow>
       )}
-      <div className="mt-6 flex flex-wrap justify-center gap-2">
+
+      <div className="mt-10 flex flex-wrap justify-center gap-2">
         {hasCards && (
           <Button onClick={onRefetch} className="gap-2">
             <RotateCcw className="h-4 w-4" /> Repasar de nuevo
@@ -103,12 +98,20 @@ export default function SessionComplete({
             <Sparkles className="h-4 w-4" /> Modo libre
           </Button>
         )}
-        <Link to="/vocabulario" viewTransition>
-          <Button variant="outline">Ver vocabulario</Button>
+        <Link
+          to="/vocabulario"
+          viewTransition
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Ver vocabulario
         </Link>
         {deckId && (
-          <Link to="/flashcards" viewTransition>
-            <Button variant="outline">Repasar todo</Button>
+          <Link
+            to="/flashcards"
+            viewTransition
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Repasar todo
           </Link>
         )}
       </div>

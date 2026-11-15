@@ -1,5 +1,4 @@
-﻿import {
-  X,
+import {
   Sun,
   Moon,
   AlignLeft,
@@ -21,6 +20,7 @@ import type {
   TextAlign,
   ReaderThemeColors,
 } from "@/types/reader";
+import ReaderPanel from "./ReaderPanel";
 
 interface SettingsPanelProps {
   theme: ReaderThemeColors;
@@ -40,26 +40,12 @@ export default function SettingsPanel({
   onSetSettings,
 }: SettingsPanelProps) {
   return (
-    <div
-      className="absolute inset-y-0 right-0 z-20 w-[88vw] overflow-y-auto border-l shadow-xl sm:w-80 lg:static lg:order-last lg:z-auto lg:shadow-none"
-      style={{ background: t.bg, borderColor: "rgba(128,128,128,0.2)" }}
+    <ReaderPanel
+      theme={t}
+      title="Ajustes de lectura"
+      onClose={onClose}
     >
-      <div
-        className="flex items-center justify-between px-4 py-3 border-b shrink-0"
-        style={{ borderColor: "rgba(128,128,128,0.2)" }}
-      >
-        <span className="text-sm font-semibold" style={{ color: t.text }}>
-          Ajustes de lectura
-        </span>
-        <button
-          onClick={onClose}
-          className="rounded p-1"
-          style={{ color: t.text }}
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-      <div className="p-4 space-y-6">
+      <div className="flex-1 space-y-6 overflow-y-auto p-4">
         {/* Theme */}
         <div>
           <p
@@ -285,6 +271,6 @@ export default function SettingsPanel({
           Restablecer valores
         </button>
       </div>
-    </div>
+    </ReaderPanel>
   );
 }

@@ -6,9 +6,6 @@ import { hasToken } from "@/auth/auth-storage";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Ripple } from "@/components/Ripple";
 
-/* Fraunces display axes — soft, hand-cut character for the big type */
-const display = { fontVariationSettings: '"opsz" 144, "SOFT" 40, "WONK" 1' } as const;
-
 const SAVED_WORDS = [
   { w: "ephemeral",  t: "efímero",    known: false },
   { w: "melancholy", t: "melancolía", known: true  },
@@ -105,20 +102,20 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <BrandLogo size="sm" />
           <div className="flex items-center gap-1.5">
-            <Link to="/auth" viewTransition>
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" asChild>
+              <Link to="/auth" viewTransition>
                 Iniciar sesión
-              </Button>
-            </Link>
-            <Link to="/auth" viewTransition>
-              <Button size="sm" className="rounded-full px-5">Crear cuenta</Button>
-            </Link>
+              </Link>
+            </Button>
+            <Button size="sm" className="rounded-full px-5" asChild>
+              <Link to="/auth" viewTransition>Crear cuenta</Link>
+            </Button>
           </div>
         </div>
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────────────────── */}
-      <section className="landing-grain relative overflow-hidden">
+      <section className="paper-grain relative overflow-hidden">
         <div className="landing-grid pointer-events-none absolute inset-0" />
         <div className="landing-glow pointer-events-none absolute inset-0" />
 
@@ -133,8 +130,7 @@ export default function Landing() {
               </div>
 
               <h1
-                className="font-serif text-[46px] font-medium leading-[1.0] tracking-tight md:text-[70px]"
-                style={display}
+                className="font-display text-[46px] font-medium leading-[1.0] tracking-tight md:text-[70px]"
               >
                 Aprende un idioma
                 <br />
@@ -153,12 +149,12 @@ export default function Landing() {
 
               <div className="flex flex-col gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <Link to="/auth" viewTransition>
-                    <Button size="lg" className="group gap-2 rounded-full px-7 text-[15px] font-semibold">
+                  <Button size="lg" className="group gap-2 rounded-full px-7 text-[15px] font-semibold" asChild>
+                    <Link to="/auth" viewTransition>
                       Empezar a leer gratis
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                   <span className="text-[13px] text-muted-foreground/80">
                     Sin tarjeta · cuenta en 30 s
                   </span>
@@ -175,9 +171,9 @@ export default function Landing() {
             </div>
 
             {/* ── Reading surface — the real product, annotated in the margin ── */}
-            <div className="landing-rise relative mx-auto w-full max-w-md" style={{ animationDelay: "0.22s" }}>
+            <div className="rise relative mx-auto w-full max-w-md" style={{ animationDelay: "0.22s" }}>
               {/* marginalia: the one detail that says "a person made this" */}
-              <div className="landing-rise-2 pointer-events-none absolute -left-4 -top-9 z-20 hidden rotate-[-5deg] md:block lg:-left-16">
+              <div className="rise-2 pointer-events-none absolute -left-4 -top-9 z-20 hidden rotate-[-5deg] md:block lg:-left-16">
                 <span className="font-serif text-[15px] italic text-primary/90">
                   lee la frase entera,
                   <br />
@@ -190,9 +186,9 @@ export default function Landing() {
               </div>
 
               {/* page stacked behind, for depth without glow-blobs */}
-              <div className="absolute inset-x-3 -bottom-3 top-3 -rotate-[2.2deg] rounded-2xl border border-border/40 bg-card/40" />
+              <div className="absolute inset-x-3 -bottom-3 top-3 -rotate-[2.2deg] rounded-lg border border-border/60 bg-card/60" />
 
-              <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_30px_70px_-20px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)]">
+              <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-[0_30px_70px_-28px_rgb(60_40_20/0.35)] dark:shadow-[0_30px_70px_-20px_rgb(0_0_0/0.75)]">
                 {/* page header */}
                 <div className="flex items-center justify-between border-b border-border/40 px-6 pt-5 pb-3">
                   <span className="font-serif text-[13px] italic text-muted-foreground">
@@ -216,7 +212,7 @@ export default function Landing() {
                 </div>
 
                 {/* lookup card */}
-                <div className="mx-5 mb-5 overflow-hidden rounded-xl border border-primary/25 bg-primary/[0.06]">
+                <div className="mx-5 mb-5 overflow-hidden rounded-md border border-primary/25 bg-primary/[0.06]">
                   <div className="flex items-start justify-between px-4 pt-4 pb-3">
                     <div>
                       <div className="flex items-center gap-2">
@@ -283,7 +279,7 @@ export default function Landing() {
         <div className="mx-auto grid max-w-5xl gap-6 px-6 py-20 md:grid-cols-[auto_1fr] md:gap-12">
           <span className="eyebrow pt-3">La idea</span>
           <div>
-            <p className="font-serif text-[28px] font-medium leading-[1.28] tracking-tight md:text-[40px]" style={display}>
+            <p className="font-display text-[28px] font-medium leading-[1.28] tracking-tight md:text-[40px]">
               Nadie recuerda una palabra de una lista.
               <span className="text-muted-foreground"> Todos recuerdan </span>
               <span className="italic text-primary">dónde</span>
@@ -297,18 +293,18 @@ export default function Landing() {
       {/* ── How it works ────────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-5xl px-6 py-24">
         <div className="mb-12 flex items-baseline gap-4">
-          <span className="font-serif text-[15px] text-primary/70" style={display}>I</span>
+          <span className="font-display text-[15px] text-primary/70">I</span>
           <span className="eyebrow">Cómo funciona</span>
           <span className="h-px flex-1 bg-border/50" />
         </div>
-        <h2 className="mb-14 max-w-2xl font-serif text-3xl font-medium tracking-tight md:text-[40px]" style={display}>
+        <h2 className="mb-14 max-w-2xl font-display text-3xl font-medium tracking-tight md:text-[40px]">
           De una página cualquiera a una palabra que ya es tuya.
         </h2>
 
         <div className="divide-y divide-border/40 border-y border-border/40">
           {STEPS.map(({ n, title, desc }) => (
             <div key={n} className="group grid gap-4 py-9 md:grid-cols-[auto_1fr] md:gap-12">
-              <span className="font-serif text-4xl font-medium text-primary/70 md:text-5xl" style={display}>
+              <span className="font-display text-4xl font-medium text-primary/70 md:text-5xl">
                 {n}
               </span>
               <div className="max-w-2xl">
@@ -324,7 +320,7 @@ export default function Landing() {
       <section className="border-t border-border/40">
         <div className="mx-auto max-w-5xl px-6 py-24">
           <div className="mb-14 flex items-baseline gap-4">
-            <span className="font-serif text-[15px] text-primary/70" style={display}>II</span>
+            <span className="font-display text-[15px] text-primary/70">II</span>
             <span className="eyebrow">Qué hay dentro</span>
             <span className="h-px flex-1 bg-border/50" />
           </div>
@@ -333,10 +329,10 @@ export default function Landing() {
             {INSIDE.map(({ n, label, title, desc, meta }) => (
               <div key={title} className="flex flex-col">
                 <div className="flex items-center gap-3">
-                  <span className="font-serif text-[15px] text-primary/70" style={display}>{n}</span>
+                  <span className="font-display text-[15px] text-primary/70">{n}</span>
                   <span className="eyebrow text-primary/80">{label}</span>
                 </div>
-                <h3 className="mt-4 font-serif text-[23px] font-medium leading-snug tracking-tight" style={display}>
+                <h3 className="mt-4 font-display text-[23px] font-medium leading-snug tracking-tight">
                   {title}
                 </h3>
                 <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">{desc}</p>
@@ -353,14 +349,14 @@ export default function Landing() {
       <section className="border-t border-border/40">
         <div className="mx-auto max-w-5xl px-6 py-24">
           <div className="mb-14 flex items-baseline gap-4">
-            <span className="font-serif text-[15px] text-primary/70" style={display}>III</span>
+            <span className="font-display text-[15px] text-primary/70">III</span>
             <span className="eyebrow">Antes de empezar</span>
             <span className="h-px flex-1 bg-border/50" />
           </div>
           <div className="divide-y divide-border/40 border-y border-border/40">
             {FAQ.map(({ q, a }) => (
               <div key={q} className="grid gap-2 py-7 md:grid-cols-[0.9fr_1.1fr] md:gap-12">
-                <h3 className="font-serif text-[19px] font-medium tracking-tight" style={display}>
+                <h3 className="font-display text-[19px] font-medium tracking-tight">
                   {q}
                 </h3>
                 <p className="max-w-xl text-[15px] leading-relaxed text-muted-foreground">{a}</p>
@@ -376,7 +372,7 @@ export default function Landing() {
           <div className="mb-11 text-[17px] text-primary/55">✳</div>
 
           <div className="grid gap-x-14 gap-y-9 md:grid-cols-[1.15fr_0.85fr] md:items-end">
-            <h2 className="font-serif text-[40px] font-medium leading-[1.0] tracking-tight md:text-[60px]" style={display}>
+            <h2 className="font-display text-[40px] font-medium leading-[1.0] tracking-tight md:text-[60px]">
               Tu próximo idioma está en el próximo libro que abras.
             </h2>
 
@@ -386,12 +382,12 @@ export default function Landing() {
                 que guardes, te acordarás de dónde salió.
               </p>
 
-              <Link to="/auth" viewTransition>
-                <Button size="lg" className="group gap-2 rounded-full px-9 text-base font-semibold">
+              <Button size="lg" className="group gap-2 rounded-full px-9 text-base font-semibold" asChild>
+                <Link to="/auth" viewTransition>
                   Empezar a leer gratis
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
 
               <div className="flex flex-col gap-2 text-[13px]">
                 <span className="text-muted-foreground/70">Sin tarjeta · sin anuncios · sin límite de palabras</span>
