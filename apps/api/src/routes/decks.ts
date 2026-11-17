@@ -17,19 +17,32 @@ async function getOwnedDeck(deckId: string, userId: string) {
 
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const userId = req.user!.id;
-  const [allDecks, wordCounts] = await Promise.all([
+  // Recuento por mazo Y por estado de la palabra, en una sola consulta: la
+  // tarjeta del mazo enseña cuánto de él ya se domina.
+  const [allDecks, statusCounts] = await Promise.all([
     db.select().from(decks).where(eq(decks.userId, userId)),
-    db.select({ deckId: deckWords.deckId, count: count() })
+    db.select({ deckId: deckWords.deckId, status: words.status, count: count() })
       .from(deckWords)
+      .innerJoin(words, eq(deckWords.wordId, words.id))
       .where(eq(deckWords.userId, userId))
-      .groupBy(deckWords.deckId),
+      .groupBy(deckWords.deckId, words.status),
   ]);
 
-  const countMap = new Map(wordCounts.map((r) => [r.deckId, r.count]));
-  const result = allDecks.map((d) => ({
-    ...d,
-    wordCount: countMap.get(d.id) ?? 0,
-  }));
+  type StatusCounts = { new: number; learning: number; known: number; ignored: number };
+  const byDeck = new Map<string, StatusCounts>();
+  for (const r of statusCounts) {
+    const c = byDeck.get(r.deckId) ?? { new: 0, learning: 0, known: 0, ignored: 0 };
+    if (r.status in c) c[r.status as keyof StatusCounts] += Number(r.count);
+    byDeck.set(r.deckId, c);
+  }
+  const result = allDecks.map((d) => {
+    const statusCount = byDeck.get(d.id) ?? { new: 0, learning: 0, known: 0, ignored: 0 };
+    return {
+      ...d,
+      wordCount: Object.values(statusCount).reduce((a, b) => a + b, 0),
+      statusCount,
+    };
+  });
 
   res.json(result);
 });
@@ -52,6 +65,36 @@ router.post('/', requireAuth, async (req: AuthRequest, res) => {
   });
 
   res.json({ success: true, id: deckId });
+});
+
+// Editar nombre, descripción o color. Solo cambia lo que llega.
+router.put('/:id', requireAuth, async (req: AuthRequest, res) => {
+  const userId = req.user!.id;
+  const deckId = String(req.params.id);
+  const { name, description, color } = req.body;
+
+  const deck = await getOwnedDeck(deckId, userId);
+  if (!deck) return res.status(404).json({ error: 'Deck not found' });
+
+  const patch: Partial<typeof decks.$inferInsert> = {};
+  if (name !== undefined) {
+    if (typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'name is required' });
+    }
+    patch.name = name.trim().slice(0, 100);
+  }
+  if (description !== undefined) {
+    patch.description =
+      typeof description === 'string' && description.trim()
+        ? description.slice(0, 500)
+        : null;
+  }
+  if (typeof color === 'string' && color) patch.color = color.slice(0, 30);
+
+  if (Object.keys(patch).length > 0) {
+    await db.update(decks).set(patch).where(eq(decks.id, deckId));
+  }
+  res.json({ success: true });
 });
 
 router.delete('/:id', requireAuth, async (req: AuthRequest, res) => {

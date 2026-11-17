@@ -26,7 +26,10 @@ app.set('trust proxy', 1);
 app.use(helmet());
 // Solo el frontend puede llamar a la API desde un navegador; en producción
 // FRONTEND_URL debe apuntar al dominio real.
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:8080' }));
+// En desarrollo se admite además el front local de Vite.
+const allowedOrigins = [process.env.FRONTEND_URL || 'http://localhost:8080'];
+if (process.env.NODE_ENV !== 'production') allowedOrigins.push('http://localhost:8080');
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 app.use(passport.initialize());
 
