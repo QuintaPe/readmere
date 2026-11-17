@@ -60,6 +60,10 @@ const LEVEL_FILTERS = [
 
 const VIEW_KEY = "vocab-view";
 
+/** Botón dentro del grupo con filetes de importar / exportar. */
+const GROUP_BTN =
+  "flex items-center gap-1.5 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
+
 export default function VocabularyPage() {
   const { t } = useTranslation("study");
   // ?q= permite llegar con la búsqueda ya puesta (p. ej. desde la búsqueda global)
@@ -194,7 +198,7 @@ export default function VocabularyPage() {
       if (detailWord?.id === id)
         setDetailWord((w) => (w ? { ...w, status } : null));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al actualizar");
+      toast.error(e instanceof Error ? e.message : t("errors:updateFailed"));
     }
   }
 
@@ -202,20 +206,24 @@ export default function VocabularyPage() {
     exportWordsCsv(filtered);
   }
 
+  function openImport() {
+    fileRef.current?.click();
+  }
+
   function exportAnki() {
     exportWordsAnki(filtered);
-    toast.success(`${filtered.length} tarjetas exportadas para Anki`);
+    toast.success(t("vocab.exportedAnki", { count: filtered.length }));
   }
 
   async function importCsv(file: File) {
     const parsed = parseWordsCsv(await file.text());
-    if ("error" in parsed) return toast.error(parsed.error);
+    if ("error" in parsed) return toast.error(t(parsed.error));
     // Una sola request para todo el archivo; el servidor salta duplicados.
     try {
       const { imported } = await createWordsBatch(parsed.rows);
-      toast.success(`${imported} palabras importadas`);
+      toast.success(t("vocab.imported", { count: imported }));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al importar");
+      toast.error(e instanceof Error ? e.message : t("errors:importFailed"));
     }
     invalidate();
   }
@@ -250,7 +258,7 @@ export default function VocabularyPage() {
         /* skip */
       }
     }
-    toast.success(`${ok} añadidas al mazo`);
+    toast.success(t("vocab.addedToDeck", { count: ok }));
     setSelected(new Set());
     setDeckOpen(false);
   }
@@ -277,30 +285,23 @@ export default function VocabularyPage() {
                 e.target.value = "";
               }}
             />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => fileRef.current?.click()}
-              className="gap-2"
+            {/* Importar y exportar son secundarios: un solo grupo con filetes,
+                para que "Añadir" sea la única acción que destaca. */}
+            <div
+              role="group"
+              aria-label={t("vocab.import")}
+              className="flex h-8 items-stretch divide-x divide-border overflow-hidden rounded-md border border-border touch:h-10"
             >
-              <Upload className="h-4 w-4" /> {t("vocab.import")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={exportCsv}
-              className="gap-2"
-            >
-              <Download className="h-4 w-4" /> CSV
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={exportAnki}
-              className="gap-2"
-            >
-              <Download className="h-4 w-4" /> Anki
-            </Button>
+              <button onClick={openImport} className={GROUP_BTN}>
+                <Upload className="h-3.5 w-3.5" /> {t("vocab.import")}
+              </button>
+              <button onClick={exportCsv} className={GROUP_BTN}>
+                <Download className="h-3.5 w-3.5" /> CSV
+              </button>
+              <button onClick={exportAnki} className={GROUP_BTN}>
+                <Download className="h-3.5 w-3.5" /> Anki
+              </button>
+            </div>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" className="gap-2">
@@ -324,7 +325,7 @@ export default function VocabularyPage() {
           <div
             role="group"
             aria-label={t("vocab.filterLevel")}
-            className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+            className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
           >
             {LEVEL_FILTERS.map(({ key, label, dot }) => {
               const count = levelGroups[key];
@@ -354,8 +355,11 @@ export default function VocabularyPage() {
             })}
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
+          {/* Móvil: búsqueda + vista en una fila y los desplegables en dos
+              columnas debajo (antes eran cuatro filas apiladas).
+              Escritorio: todo en una fila, con la vista al final. */}
+          <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="h-10 pl-9 touch:h-11"
@@ -365,10 +369,10 @@ export default function VocabularyPage() {
                 onChange={(e) => setQ(e.target.value)}
               />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="order-3 grid w-full grid-cols-2 gap-2 sm:order-2 sm:flex sm:w-auto [&>*:last-child:nth-child(odd)]:col-span-2">
               {languages.length > 1 && (
                 <Select value={langFilter} onValueChange={setLangFilter}>
-                  <SelectTrigger className="h-10 w-full touch:h-11 sm:w-32">
+                  <SelectTrigger className="h-10 touch:h-11 sm:w-32">
                     <SelectValue placeholder={t("vocab.language")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -383,7 +387,7 @@ export default function VocabularyPage() {
               )}
               {sourceBooks.length > 0 && (
                 <Select value={bookFilter} onValueChange={setBookFilter}>
-                  <SelectTrigger className="h-10 w-full touch:h-11 sm:w-44">
+                  <SelectTrigger className="h-10 touch:h-11 sm:w-44">
                     <SelectValue placeholder={t("vocab.book")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -400,7 +404,7 @@ export default function VocabularyPage() {
                 value={sortBy}
                 onValueChange={(v) => setSortBy(v as "recent" | "due" | "alpha")}
               >
-                <SelectTrigger className="h-10 w-full touch:h-11 sm:w-44">
+                <SelectTrigger className="h-10 touch:h-11 sm:w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -409,34 +413,34 @@ export default function VocabularyPage() {
                   <SelectItem value="alpha">{t("vocab.sort.alpha")}</SelectItem>
                 </SelectContent>
               </Select>
-              {/* Fichas o lista compacta */}
-              <div
-                role="group"
-                aria-label={t("study:vocab.view")}
-                className="flex shrink-0 rounded-md border border-input bg-card p-0.5"
-              >
-                {(
-                  [
-                    { v: "cards", label: t("study:vocab.cards"), Icon: LayoutGrid },
-                    { v: "list", label: t("study:vocab.list"), Icon: ListIcon },
-                  ] as const
-                ).map(({ v, label, Icon }) => (
-                  <button
-                    key={v}
-                    onClick={() => changeView(v)}
-                    aria-pressed={view === v}
-                    aria-label={t("study:vocab.viewOf", { name: label.toLowerCase() })}
-                    title={label}
-                    className={`grid h-9 w-9 place-items-center rounded-[5px] transition-colors touch:h-10 touch:w-10 ${
-                      view === v
-                        ? "bg-foreground text-background"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </button>
-                ))}
-              </div>
+            </div>
+            {/* Fichas o lista compacta */}
+            <div
+              role="group"
+              aria-label={t("study:vocab.view")}
+              className="order-2 flex shrink-0 rounded-md border border-input bg-card p-0.5 sm:order-3"
+            >
+              {(
+                [
+                  { v: "cards", label: t("study:vocab.cards"), Icon: LayoutGrid },
+                  { v: "list", label: t("study:vocab.list"), Icon: ListIcon },
+                ] as const
+              ).map(({ v, label, Icon }) => (
+                <button
+                  key={v}
+                  onClick={() => changeView(v)}
+                  aria-pressed={view === v}
+                  aria-label={t("study:vocab.viewOf", { name: label.toLowerCase() })}
+                  title={label}
+                  className={`grid h-9 w-9 place-items-center rounded-[5px] transition-colors touch:h-10 touch:w-10 ${
+                    view === v
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                </button>
+              ))}
             </div>
           </div>
         </>

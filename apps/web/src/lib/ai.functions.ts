@@ -1,3 +1,4 @@
+import { tStatic } from "@/i18n/static";
 interface BookMetadataInput {
   title: string;
   author?: string | null;
@@ -30,6 +31,7 @@ export interface AiProviderDef {
   keyUrl: string;
   placeholder: string;
   /** Apunte corto para la UI: "gratis", "de pago"... */
+  /** Clave de settings:ai.notes.<note> */
   note?: string;
 }
 
@@ -42,7 +44,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "llama-3.3-70b-versatile",
     keyUrl: "https://console.groq.com/keys",
     placeholder: "gsk_...",
-    note: "gratis y rápido (recomendado)",
+    note: "freeFast",
   },
   {
     id: "gemini",
@@ -54,7 +56,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     fallbackModels: ["gemini-flash-lite-latest"],
     keyUrl: "https://aistudio.google.com/apikey",
     placeholder: "AIza...",
-    note: "gratis",
+    note: "free",
   },
   {
     id: "cerebras",
@@ -64,7 +66,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "llama-3.3-70b",
     keyUrl: "https://cloud.cerebras.ai",
     placeholder: "csk-...",
-    note: "gratis",
+    note: "free",
   },
   {
     id: "openrouter",
@@ -74,7 +76,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "openrouter/free",
     keyUrl: "https://openrouter.ai/keys",
     placeholder: "sk-or-...",
-    note: "muchos modelos",
+    note: "manyModels",
   },
   {
     id: "openai",
@@ -84,7 +86,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "gpt-4o-mini",
     keyUrl: "https://platform.openai.com/api-keys",
     placeholder: "sk-...",
-    note: "de pago",
+    note: "paid",
   },
   {
     id: "anthropic",
@@ -93,7 +95,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "claude-haiku-4-5-20251001",
     keyUrl: "https://console.anthropic.com/settings/keys",
     placeholder: "sk-ant-...",
-    note: "de pago",
+    note: "paid",
   },
   {
     id: "mistral",
@@ -103,7 +105,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "mistral-small-latest",
     keyUrl: "https://console.mistral.ai/api-keys",
     placeholder: "...",
-    note: "tiene capa gratis",
+    note: "freeTier",
   },
   {
     id: "deepseek",
@@ -113,7 +115,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "deepseek-chat",
     keyUrl: "https://platform.deepseek.com/api_keys",
     placeholder: "sk-...",
-    note: "de pago (barato)",
+    note: "paidCheap",
   },
   {
     id: "together",
@@ -123,7 +125,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
     keyUrl: "https://api.together.ai/settings/api-keys",
     placeholder: "...",
-    note: "de pago",
+    note: "paid",
   },
   {
     id: "xai",
@@ -133,7 +135,7 @@ export const AI_PROVIDERS: AiProviderDef[] = [
     model: "grok-3-mini",
     keyUrl: "https://console.x.ai",
     placeholder: "xai-...",
-    note: "de pago",
+    note: "paid",
   },
 ];
 
@@ -194,7 +196,7 @@ async function fetchGemini(model: string, apiKey: string, prompt: string): Promi
 
 async function callAi(prompt: string): Promise<string> {
   const ai = getAiProvider();
-  if (!ai) throw new Error("AI no configurada. Añade tu clave API en los Ajustes.");
+  if (!ai) throw new Error(tStatic("errors:ai.notConfigured"));
   const { def, apiKey } = ai;
 
   let res: Response;
@@ -219,8 +221,8 @@ async function callAi(prompt: string): Promise<string> {
     if (!lastRes) {
       throw new Error(
         timedOut
-          ? "Gemini no responde (timeout). Intenta de nuevo."
-          : "AI no responde.",
+          ? tStatic("errors:ai.timeout")
+          : tStatic("errors:ai.noResponse"),
       );
     }
     res = lastRes;
@@ -257,10 +259,10 @@ async function callAi(prompt: string): Promise<string> {
     });
   }
 
-  if (res.status === 429) throw new Error("Demasiadas solicitudes, intenta más tarde");
+  if (res.status === 429) throw new Error(tStatic("errors:ai.rateLimited"));
   if (res.status === 401 || res.status === 403)
-    throw new Error("Clave API inválida. Revisa los Ajustes.");
-  if (!res.ok) throw new Error(`AI error ${res.status}`);
+    throw new Error(tStatic("errors:ai.invalidKey"));
+  if (!res.ok) throw new Error(tStatic("errors:ai.status", { status: res.status }));
   const json = await res.json();
 
   if (def.kind === "gemini")

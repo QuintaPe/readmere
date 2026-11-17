@@ -21,6 +21,7 @@ import {
 import { Loader2, Sparkles } from "lucide-react";
 import { translateWord } from "@/lib/ai.functions";
 import { toast } from "sonner";
+import { useTranslation } from "@/i18n";
 
 interface AddWordDialogProps {
   onDone: () => void;
@@ -28,6 +29,7 @@ interface AddWordDialogProps {
 
 export default function AddWordDialog({ onDone }: AddWordDialogProps) {
   const [term, setTerm] = useState("");
+  const { t } = useTranslation(["study", "errors"]);
   const [translation, setTranslation] = useState("");
   const [definition, setDefinition] = useState("");
   const [example, setExample] = useState("");
@@ -38,7 +40,7 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
   const [loading, setLoading] = useState(false);
 
   async function fillWithAi() {
-    if (!term.trim()) return toast.error("Escribe una palabra primero");
+    if (!term.trim()) return toast.error(t("addWord.needTerm"));
     setLoadingAi(true);
     try {
       const result = await translateWord({
@@ -54,7 +56,7 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
       if (result.lemma && result.lemma !== term.trim()) setLemma(result.lemma);
       if (result.difficulty) setDifficulty(result.difficulty);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error con la IA");
+      toast.error(e instanceof Error ? e.message : t("errors:aiFailed"));
     } finally {
       setLoadingAi(false);
     }
@@ -74,10 +76,10 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
         lemma: lemma.trim() || null,
         difficulty: difficulty || null,
       });
-      toast.success("Palabra añadida");
+      toast.success(t("addWord.added"));
       onDone();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al guardar");
+      toast.error(e instanceof Error ? e.message : t("errors:saveFailed"));
     } finally {
       setLoading(false);
     }
@@ -86,9 +88,9 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
   return (
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Añadir palabra</DialogTitle>
+        <DialogTitle>{t("addWord.title")}</DialogTitle>
         <DialogDescription>
-          Escribe la palabra y deja que la IA rellene el resto, o complétalo a mano.
+          {t("addWord.description")}
         </DialogDescription>
       </DialogHeader>
       <form
@@ -99,7 +101,7 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
         }}
       >
         <div className="grid grid-cols-[1fr_auto] gap-3">
-          <Field label="Palabra" required>
+          <Field label={t("addWord.term")} required>
             {(id) => (
               <Input
                 id={id}
@@ -118,7 +120,7 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
               />
             )}
           </Field>
-          <Field label="Idioma">
+          <Field label={t("addWord.language")}>
             {(id) => (
               <Select value={language} onValueChange={setLanguage}>
                 <SelectTrigger id={id} className="w-24">
@@ -148,27 +150,27 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
           ) : (
             <Sparkles className="h-4 w-4" />
           )}
-          {loadingAi ? "Buscando…" : "Rellenar con IA"}
+          {loadingAi ? t("addWord.filling") : t("addWord.fill")}
         </Button>
 
-        <Field label="Traducción">
+        <Field label={t("word.fields.translation")}>
           {(id) => (
             <Input id={id} value={translation} onChange={(e) => setTranslation(e.target.value)} />
           )}
         </Field>
 
         <div className="grid grid-cols-[1fr_auto] gap-3">
-          <Field label="Forma base">
+          <Field label={t("word.fields.lemma")}>
             {(id) => (
               <Input
                 id={id}
                 value={lemma}
                 onChange={(e) => setLemma(e.target.value)}
-                placeholder="ej.: run"
+                placeholder={t("addWord.lemmaPlaceholder")}
               />
             )}
           </Field>
-          <Field label="Nivel CEFR">
+          <Field label={t("word.fields.difficulty")}>
             {(id) => (
               <Select value={difficulty} onValueChange={setDifficulty}>
                 <SelectTrigger id={id} className="w-24">
@@ -186,7 +188,7 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
           </Field>
         </div>
 
-        <Field label="Definición">
+        <Field label={t("word.fields.definition")}>
           {(id) => (
             <Textarea
               id={id}
@@ -197,7 +199,10 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
             />
           )}
         </Field>
-        <Field label="Ejemplo" hint="La frase en la que la encontraste ayuda a recordarla.">
+        <Field
+          label={t("word.fields.example")}
+          hint={t("addWord.exampleHint")}
+        >
           {(id) => (
             <Textarea
               id={id}
@@ -211,7 +216,7 @@ export default function AddWordDialog({ onDone }: AddWordDialogProps) {
 
         <DialogFooter>
           <Button type="submit" disabled={loading || !term.trim()}>
-            {loading ? "Guardando…" : "Guardar palabra"}
+            {loading ? t("addWord.saving") : t("addWord.save")}
           </Button>
         </DialogFooter>
       </form>

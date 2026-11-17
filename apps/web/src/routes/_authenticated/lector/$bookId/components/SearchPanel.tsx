@@ -80,7 +80,7 @@ export default function SearchPanel({
             autoFocus
             type="search"
             aria-label={tr("search")}
-            placeholder="Buscar en el texto…"
+            placeholder={tr("searchPanel.placeholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="h-10 pl-9 text-sm"
@@ -96,12 +96,12 @@ export default function SearchPanel({
         <div aria-live="polite">
           {loading && (
             <p className="flex items-center justify-center gap-2 px-4 py-8 text-sm" style={{ color: `${t.text}99` }}>
-              <Loader2 className="h-4 w-4 animate-spin" /> Buscando…
+              <Loader2 className="h-4 w-4 animate-spin" /> {tr("searchPanel.searching")}
             </p>
           )}
           {!loading && results.length === 0 && (
             <p className="px-6 py-8 text-center text-sm" style={{ color: `${t.text}99` }}>
-              {query ? "Sin resultados." : "Escribe una palabra o frase y pulsa Intro."}
+              {query ? tr("searchPanel.noResults") : tr("searchPanel.hint")}
             </p>
           )}
           {results.length > 0 && (
@@ -130,7 +130,7 @@ export default function SearchPanel({
           )}
           {results.length === 50 && (
             <p className="py-3 text-center text-micro" style={{ color: `${t.text}99` }}>
-              Mostrando los primeros 50 resultados
+              {tr("searchPanel.capped")}
             </p>
           )}
         </div>

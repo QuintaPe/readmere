@@ -8,6 +8,7 @@ import {
   type StudyMode,
 } from "../lib/study-modes";
 import type { Word } from "@/types";
+import { Trans, useTranslation } from "@/i18n";
 
 const HEADWORD =
   "font-display text-4xl font-medium leading-[1.05] text-balance sm:text-6xl";
@@ -31,6 +32,7 @@ export default function FlashCard({
   const [typed, setTyped] = useState("");
   const [submitted, setSubmitted] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation("study");
 
   // Tarjeta o modo nuevos → limpiar lo escrito. Ajuste durante el render
   // (patrón documentado de React), no setState síncrono en un efecto.
@@ -49,16 +51,17 @@ export default function FlashCard({
 
   const lv = srsToLevel(card.srsInterval, card.srsReps);
   const color = levelColor(lv);
-  const levelLabel =
+  const levelKey =
     lv === 1
-      ? "Nueva"
+      ? "new"
       : lv <= 3
-        ? "Iniciando"
+        ? "starting"
         : lv <= 6
-          ? "Aprendiendo"
+          ? "learning"
           : lv <= 9
-            ? "Casi dominada"
-            : "Dominada";
+            ? "almost"
+            : "mastered";
+  const levelLabel = t(`card.levels.${levelKey}`);
 
   const typedCorrect =
     normalizeAnswer(submitted) === normalizeAnswer(card.term);
@@ -85,7 +88,7 @@ export default function FlashCard({
         </div>
         {card.translation && (
           <div className="mt-4 text-sm text-muted-foreground">
-            Pista: {card.translation}
+            {t("card.hint", { text: card.translation })}
           </div>
         )}
       </>
@@ -135,11 +138,12 @@ export default function FlashCard({
           >
             {typedCorrect ? (
               <>
-                <Check className="h-4 w-4" /> Correcto
+                <Check className="h-4 w-4" /> {t("card.correct")}
               </>
             ) : (
               <>
-                <X className="h-4 w-4" /> Escribiste: {submitted || "(nada)"}
+                <X className="h-4 w-4" />{" "}
+                {t("card.typed", { text: submitted || t("card.nothing") })}
               </>
             )}
           </div>
@@ -172,7 +176,7 @@ export default function FlashCard({
       <div
         role={canFlip ? "button" : undefined}
         tabIndex={canFlip ? 0 : undefined}
-        aria-label={canFlip ? "Mostrar respuesta" : undefined}
+        aria-label={canFlip ? t("session.showAnswer") : undefined}
         className={`card-elevated relative flex min-h-[340px] flex-col items-center justify-center rounded-lg px-6 py-12 text-center outline-none sm:px-12 ${
           canFlip
             ? "cursor-pointer focus-visible:ring-2 focus-visible:ring-ring"
@@ -186,7 +190,7 @@ export default function FlashCard({
             className="h-2 w-2 rounded-full"
             style={{ background: color }}
           />
-        Nivel {lv} · {levelLabel}
+          {t("card.level", { level: lv, label: levelLabel })}
         </div>
 
         {front}
@@ -210,8 +214,8 @@ export default function FlashCard({
               onKeyDown={(e) => {
                 if (e.key === "Enter") submitTyped();
               }}
-              placeholder="Escribe la palabra…"
-              aria-label="Escribe la palabra"
+              placeholder={t("card.typePlaceholder")}
+              aria-label={t("card.typeLabel")}
               className="h-11 flex-1 border-0 border-b-2 border-border bg-transparent px-2 text-center font-display text-xl outline-none transition-colors placeholder:font-sans placeholder:text-sm placeholder:text-muted-foreground focus:border-primary"
               autoFocus
             />
@@ -220,13 +224,17 @@ export default function FlashCard({
           <div className="mt-8 flex items-center gap-1 text-xs text-muted-foreground">
             {/* En táctil no hay teclado: la tarjeta se voltea tocándola. */}
             <span className="touch:hidden flex items-center gap-1">
-            Pulsa{" "}
-              <kbd className="mx-1 rounded border border-border bg-muted px-1.5 py-0.5 text-xs">
-              espacio
-              </kbd>{" "}
-            para ver
+              <Trans
+                t={t}
+                i18nKey="card.pressSpace"
+                components={{
+                  kbd: (
+                    <kbd className="mx-1 rounded border border-border bg-muted px-1.5 py-0.5 text-xs" />
+                  ),
+                }}
+              />
             </span>
-            <span className="hidden touch:inline">Toca la tarjeta para ver</span>
+            <span className="hidden touch:inline">{t("card.tapToSee")}</span>
           </div>
         )}
       </div>

@@ -4,7 +4,8 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import { registerSW } from "virtual:pwa-register";
 
-import { I18nProvider } from "./i18n";
+import { toast } from "sonner";
+import { I18nProvider, tStatic } from "./i18n";
 import { initTheme } from "./lib/theme";
 import "./index.css";
 import "@fontsource/outfit/400.css";
@@ -24,7 +25,7 @@ import ProtectedRoute from "./routes/_authenticated/route";
 import { AppLoader } from "./components/AppLoader";
 
 // Cada pantalla es un fragmento aparte que se descarga al visitarla: el
-// lector (epub.js) y el admin (recharts) ya no pesan en la primera carga,
+// lector (epub.js) y el admin ya no pesan en la primera carga,
 // que es lo que más se nota en el móvil. La PWA los precachea igualmente.
 type PageModule = { default: React.ComponentType };
 const page = (load: () => Promise<PageModule>) => async () => ({
@@ -120,8 +121,21 @@ const router = createBrowserRouter([
 // esto activa el seguimiento en vivo del modo "sistema".
 initTheme();
 
-// Actualiza el SW en segundo plano; la nueva versión entra al recargar.
-registerSW({ immediate: true });
+// El SW nuevo se descarga en segundo plano y espera: un aviso fijo ofrece
+// recargar cuando al lector le venga bien (nunca en mitad de una página).
+const updateSW = registerSW({
+  immediate: true,
+  onNeedRefresh() {
+    toast(tStatic("common:update.title"), {
+      description: tStatic("common:update.body"),
+      duration: Infinity,
+      action: {
+        label: tStatic("common:update.reload"),
+        onClick: () => void updateSW(true),
+      },
+    });
+  },
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

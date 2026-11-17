@@ -22,8 +22,10 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
   const isTransitioning = useViewTransitionState(to);
   const coverName = isTransitioning ? `book-cover-${b.id}` : undefined;
 
+  // h-full + mt-auto en el progreso: en cada fila de la balda las barras
+  // quedan a la misma altura aunque los títulos ocupen una o dos líneas.
   return (
-    <article className="group flex flex-col">
+    <article className="group flex h-full flex-col">
       {/* La portada entera abre el libro: un solo gesto, igual con ratón que
           con el dedo (antes las acciones vivían en un overlay de hover). */}
       <Link
@@ -67,16 +69,16 @@ export default function BookCard({ book: b, onOpenDetail }: BookCardProps) {
         </button>
       </div>
 
-      <div className="mt-2 flex items-center gap-2 text-micro text-muted-foreground figures">
+      <div className="mt-auto flex items-center gap-2 pt-2 text-micro text-muted-foreground figures">
         {done ? (
-          <span className="eyebrow !text-micro !text-success">{t("card.finished")}</span>
+          <span className="eyebrow text-success">{t("card.finished")}</span>
         ) : pct > 0 ? (
           <>
             <ProgressRule value={pct} label={t("card.progress", { title: b.title })} />
             <span className="shrink-0">{pct} %</span>
           </>
         ) : (
-          <span className="eyebrow !text-micro">
+          <span className="eyebrow">
             {b.genre || t("card.notStarted")}
           </span>
         )}

@@ -2,6 +2,7 @@ import { X, Bookmark } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReaderThemeColors } from "@/types/reader";
 import { READER_ACCENTS } from "../lib/reader-theme";
+import { useTranslation } from "@/i18n";
 
 const AMBER = READER_ACCENTS.bookmark;
 
@@ -24,6 +25,7 @@ export default function AddBookmarkDialog({
   onClose,
   raised = false,
 }: AddBookmarkDialogProps) {
+  const { t: tr } = useTranslation("reader");
   return (
     // Igual que el panel de traducción: hoja inferior en el teléfono,
     // tarjeta flotante desde `sm`, y por encima del reproductor (z-50).
@@ -47,12 +49,12 @@ export default function AddBookmarkDialog({
         <div className="flex items-center gap-2.5">
           <Bookmark className="h-[18px] w-[18px]" style={{ color: AMBER }} />
           <h2 id="add-bm-title" className="font-display text-xl font-medium">
-            Añadir marcador
+            {tr("bookmark.add")}
           </h2>
         </div>
         <button
           onClick={onClose}
-          aria-label="Cerrar"
+          aria-label={tr("lookup.close")}
           className="tap-target -mr-2 grid place-items-center rounded-md transition-colors hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]"
           style={{ color: `${t.text}b3` }}
         >
@@ -72,8 +74,8 @@ export default function AddBookmarkDialog({
         )}
 
         <Textarea
-          aria-label="Nota del marcador"
-          placeholder="Nota opcional…"
+          aria-label={tr("bookmark.noteLabel")}
+          placeholder={tr("bookmark.notePlaceholder")}
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
           rows={2}
@@ -100,7 +102,7 @@ export default function AddBookmarkDialog({
           className="flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-sm font-semibold transition-opacity hover:opacity-85 touch:py-3"
           style={{ background: t.link, color: t.selText }}
         >
-          <Bookmark className="h-4 w-4" /> Guardar marcador
+          <Bookmark className="h-4 w-4" /> {tr("bookmark.save")}
         </button>
       </div>
     </div>

@@ -9,7 +9,7 @@
   "uploading": "Uploading...",
   "readingNow": "Reading now",
   "continueReading": "Continue reading",
-  "searchPlaceholder": "Search by title or author...",
+  "searchPlaceholder": "Title or author…",
   "searchLabel": "Search books by title or author",
   "sort": {
     "recent": "Most recent",
@@ -28,5 +28,48 @@
     "progress": "Progress of {{title}}",
     "finished": "Finished",
     "notStarted": "Not started"
+  },
+  "deleted": "Book deleted",
+  "added": "Book added",
+  "onlyEpub": "Only EPUB files are supported",
+  "tooBig": "The file exceeds the 50 MB limit",
+  "empty": {
+    "title": "How Readmere works",
+    "uploadFirst": "Upload my first book",
+    "preparing": "Getting it ready…",
+    "tryDemo": "Try it with Alice in Wonderland",
+    "step1": "Upload an EPUB (or open the sample book).",
+    "step2": "Tap any word while reading to translate and save it.",
+    "step3": "Review it with flashcards right when you were about to forget it.",
+    "aiNote": "Tap-to-translate uses a free AI key (Groq or Gemini). <link>Set it up in Settings</link> in a minute."
+  },
+  "detail": {
+    "finished": "Finished",
+    "unknownAuthor": "Unknown author",
+    "edit": "Edit",
+    "editAria": "Edit book details",
+    "fields": {
+      "title": "Title",
+      "author": "Author",
+      "genre": "Genre",
+      "publishedYear": "Year published",
+      "coverPath": "Cover URL",
+      "synopsis": "Synopsis"
+    },
+    "progress": "Progress",
+    "progressLabel": "Reading progress",
+    "saved": "Saved",
+    "continue": "Continue reading",
+    "readNow": "Read now",
+    "delete": "Delete book"
+  },
+  "cover": {
+    "title": "Choose a cover",
+    "none": "No covers were found for this book. A cover with its title will be used.",
+    "found": "Covers found",
+    "noCover": "No cover",
+    "use": "Use this cover",
+    "continue": "Continue",
+    "item": "Cover {{n}}"
   }
 }

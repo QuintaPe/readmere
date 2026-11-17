@@ -12,7 +12,7 @@ export default function NotFoundRoute() {
       <p className="mt-14 font-display text-[7rem] font-medium leading-none text-primary/80 figures sm:text-[9rem]">
         404
       </p>
-      <p className="eyebrow mt-4">Página arrancada</p>
+      <p className="eyebrow mt-4">{t("errors:notFoundEyebrow")}</p>
       <h1 className="mt-3 font-display text-3xl font-medium leading-tight">
         {t("errors:notFoundTitle")}
       </h1>

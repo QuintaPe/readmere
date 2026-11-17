@@ -5,79 +5,51 @@ import { Button } from "@/components/ui/button";
 import { hasToken } from "@/auth/auth-storage";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Ripple } from "@/components/Ripple";
+import { Trans, useTranslation, UI_LANGUAGES } from "@/i18n";
 
+// Palabras del cuaderno de muestra: son datos del ejemplo (un lector de
+// habla hispana leyendo en inglés), no texto de la interfaz.
 const SAVED_WORDS = [
   { w: "ephemeral",  t: "efímero",    known: false },
   { w: "melancholy", t: "melancolía", known: true  },
   { w: "solitude",   t: "soledad",    known: false },
 ];
 
-const STEPS = [
-  {
-    n: "01",
-    title: "Abre el libro que ya querías leer",
-    desc: "Sube cualquier EPUB en el idioma que estás aprendiendo. Tu novela, tu ensayo, tu cómic. Nada de frases de manual que no diría nadie.",
-  },
-  {
-    n: "02",
-    title: "Toca la palabra que se te resiste",
-    desc: "La IA la traduce según la frase entera —no según el diccionario— con definición, pronunciación y un ejemplo. Sigues leyendo sin perder el hilo.",
-  },
-  {
-    n: "03",
-    title: "Repásala justo antes de olvidarla",
-    desc: "Lo que guardas vuelve como flashcard en el momento en que tu memoria empezaba a soltarla. Cinco minutos al día, ordenados por el algoritmo.",
-  },
-];
+// Claves de las secciones en el namespace `landing`
+const STEPS = ["s1", "s2", "s3"] as const;
+const FAQ = ["q1", "q2", "q3", "q4", "q5"] as const;
 
-const INSIDE = [
-  {
-    n: "01",
-    label: "Para leer",
-    title: "Un lector que no estorba",
-    desc: "Sube tu EPUB y léelo con tu tipografía y tu progreso guardado. Tocas una palabra y traduces sin salir de la página.",
-    meta: ["Cualquier EPUB", "Progreso sincronizado", "Pronunciación nativa"],
-  },
-  {
-    n: "02",
-    label: "Para entender",
-    title: "El significado que estás leyendo",
-    desc: "La misma palabra cambia según la frase. La IA lee la oración entera y te da el sentido real, no el primero del diccionario.",
-    meta: ["Traducción en contexto", "Definición y ejemplo", "Función gramatical"],
-  },
-  {
-    n: "03",
-    label: "Para no olvidar",
-    title: "Flashcards que eligen su momento",
-    desc: "Repetición espaciada (SM-2, como Anki) integrada. Cada palabra reaparece justo cuando ibas a olvidarla. Sin montar mazos a mano.",
-    meta: ["Algoritmo SM-2", "Sesiones de 5 min", "Estadísticas reales"],
-  },
-];
-
-const FAQ = [
-  {
-    q: "¿Tengo que usar mis propios libros?",
-    a: "Sí, y es lo mejor del método. Subes el EPUB que ya querías leer y aprendes con frases reales, no con ejemplos de manual que no diría nadie.",
-  },
-  {
-    q: "¿Es gratis de verdad?",
-    a: "Sí. Sin tarjeta, sin anuncios y sin límite de palabras guardadas. Creas la cuenta y empiezas a leer.",
-  },
-  {
-    q: "¿En qué idiomas funciona?",
-    a: "En cualquiera que estés leyendo. La IA traduce a tu idioma desde inglés, francés, alemán, italiano, portugués, japonés, chino y más.",
-  },
-  {
-    q: "¿Se parece a Anki?",
-    a: "El repaso usa el mismo algoritmo de repetición espaciada (SM-2), pero no montas mazos a mano: las flashcards salen solas de las palabras que guardas leyendo.",
-  },
-  {
-    q: "¿Cómo suena la pronunciación?",
-    a: "La voz del propio navegador lee la palabra en voz alta, en su idioma. Sin configurar nada y sin coste.",
-  },
-];
+/** Cambio de idioma compacto para la barra de la landing: ES · EN. */
+function LanguageToggle() {
+  const { i18n } = useTranslation();
+  return (
+    <div className="flex items-center rounded-full border border-border/70 p-0.5 text-micro font-semibold uppercase tracking-[0.12em]">
+      {UI_LANGUAGES.map((l) => {
+        const active = i18n.language === l.code;
+        return (
+          <button
+            key={l.code}
+            type="button"
+            lang={l.code}
+            aria-pressed={active}
+            aria-label={l.label}
+            onClick={() => i18n.changeLanguage(l.code)}
+            className={`rounded-full px-2 py-1 transition-colors touch:px-3 touch:py-2 ${
+              active
+                ? "bg-foreground text-background"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {l.code}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Landing() {
+  const { t } = useTranslation("landing");
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -101,14 +73,23 @@ export default function Landing() {
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <BrandLogo size="sm" />
+          <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+            <a href="#como-funciona" className="transition-colors hover:text-foreground">
+              {t("nav.how")}
+            </a>
+            <a href="#preguntas" className="transition-colors hover:text-foreground">
+              {t("nav.faq")}
+            </a>
+          </nav>
           <div className="flex items-center gap-1.5">
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" asChild>
+            <LanguageToggle />
+            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground max-sm:hidden" asChild>
               <Link to="/auth" viewTransition>
-                Iniciar sesión
+                {t("nav.signIn")}
               </Link>
             </Button>
             <Button size="sm" className="rounded-full px-5" asChild>
-              <Link to="/auth" viewTransition>Crear cuenta</Link>
+              <Link to="/auth" viewTransition>{t("nav.signUp")}</Link>
             </Button>
           </div>
         </div>
@@ -124,46 +105,44 @@ export default function Landing() {
             <div className="hero-stagger flex flex-col gap-7">
               <div className="flex items-center gap-3">
                 <span className="text-primary">✳</span>
-                <span className="eyebrow">Lector · Vocabulario · Memoria</span>
+                <span className="eyebrow">{t("hero.eyebrow")}</span>
               </div>
 
               <h1
-                className="font-display text-[46px] font-medium leading-[1.0] tracking-tight md:text-[70px]"
+                className="font-display text-[46px] font-medium leading-[1.12] tracking-tight text-balance pb-5 md:pb-9 md:text-[62px]"
               >
-                Aprende un idioma
+                {t("hero.title")}
                 <br />
                 <span className="relative italic text-primary">
-                  sin dejar de leer
+                  {t("hero.titleEm")}
                   <Ripple className="absolute -bottom-[0.08em] left-0 h-[0.36em] w-full overflow-visible text-primary/55" />
                 </span>
                 .
               </h1>
 
               <p className="dropcap max-w-md text-lg leading-relaxed text-muted-foreground">
-                Los idiomas no se memorizan, se encuentran. Readmere convierte
-                cualquier libro en tu método: tocas una palabra, la entiendes en
-                su contexto, y vuelve a ti antes de que se te escape.
+                {t("hero.lead")}
               </p>
 
               <div className="flex flex-col gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                   <Button size="lg" className="group gap-2 rounded-full px-7 text-reading font-semibold" asChild>
                     <Link to="/auth" viewTransition>
-                      Empezar a leer gratis
+                      {t("hero.cta")}
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </Button>
                   <span className="text-sm text-muted-foreground/80">
-                    Sin tarjeta · cuenta en 30 s
+                    {t("hero.ctaNote")}
                   </span>
                 </div>
               </div>
 
               {/* Languages — concrete, not a fabricated metric */}
               <div className="mt-3 flex items-baseline gap-4 border-t border-border/50 pt-5">
-                <span className="eyebrow shrink-0">Lees en</span>
+                <span className="eyebrow shrink-0">{t("hero.readIn")}</span>
                 <p className="font-serif text-reading italic text-foreground/70">
-                  inglés · français · deutsch · 日本語 · italiano · português · 中文 …
+                  {t("hero.languages")}
                 </p>
               </div>
             </div>
@@ -173,9 +152,9 @@ export default function Landing() {
               {/* marginalia: the one detail that says "a person made this" */}
               <div className="rise pointer-events-none absolute -left-4 -top-9 z-20 hidden rotate-[-5deg] md:block lg:-left-16" style={{ animationDelay: "400ms" }}>
                 <span className="font-serif text-reading italic text-primary/90">
-                  lee la frase entera,
+                  {t("demo.marginalia1")}
                   <br />
-                  no la palabra suelta
+                  {t("demo.marginalia2")}
                 </span>
                 <svg width="56" height="40" viewBox="0 0 56 40" fill="none" className="mt-1 text-primary/70">
                   <path d="M3 2C9 22 26 35 53 33" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="1 5" />
@@ -192,7 +171,7 @@ export default function Landing() {
                   <span className="font-serif text-sm italic text-muted-foreground">
                     The Picture of Dorian Gray
                   </span>
-                  <span className="text-micro tabular-nums text-muted-foreground/60">Cap. 1 · pág. 12</span>
+                  <span className="text-micro tabular-nums text-muted-foreground/60">{t("demo.page")}</span>
                 </div>
 
                 {/* book text */}
@@ -217,24 +196,28 @@ export default function Landing() {
                         <span className="font-serif text-lg font-semibold">lilac</span>
                         <span className="text-xs text-muted-foreground">/ˈlaɪlək/</span>
                         <span className="rounded-full bg-muted px-2 py-0.5 text-micro font-medium text-muted-foreground">
-                          sustantivo
+                          {t("demo.pos")}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-reading font-semibold">lila — el arbusto en flor</p>
+                      <p className="mt-1.5 text-reading font-semibold">{t("demo.translation")}</p>
                       <p className="mt-0.5 text-xs italic text-muted-foreground">
                         “…the heavy scent of the lilac”
                       </p>
                     </div>
-                    <button className="mt-0.5 rounded-lg p-1.5 text-muted-foreground hover:bg-muted">
+                    <button
+                      type="button"
+                      aria-label={t("demo.listen")}
+                      className="mt-0.5 rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
+                    >
                       <Volume2 className="h-4 w-4" />
                     </button>
                   </div>
                   <div className="flex gap-2 border-t border-primary/15 px-4 py-3">
                     <button className="flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground">
-                      <Plus className="h-3.5 w-3.5" /> Guardar palabra
+                      <Plus className="h-3.5 w-3.5" /> {t("demo.save")}
                     </button>
                     <button className="rounded-lg px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted">
-                      Ya la sé
+                      {t("demo.know")}
                     </button>
                   </div>
                 </div>
@@ -243,19 +226,19 @@ export default function Landing() {
                 <div className="border-t border-border/40 px-5 py-4">
                   <div className="mb-3 flex items-center justify-between">
                     <p className="text-micro font-semibold uppercase tracking-[0.18em] text-muted-foreground/60">
-                      Tu cuaderno
+                      {t("demo.notebook")}
                     </p>
-                    <span className="text-micro text-muted-foreground/50">3 esta sesión</span>
+                    <span className="text-micro text-muted-foreground/50">{t("demo.session")}</span>
                   </div>
                   <div className="space-y-1.5">
-                    {SAVED_WORDS.map(({ w, t, known }) => (
+                    {SAVED_WORDS.map(({ w, t: tr, known }) => (
                       <div key={w} className="flex items-center justify-between rounded-lg bg-background/40 px-3 py-2.5">
                         <div className="flex items-baseline gap-2.5">
                           <span className="font-serif text-sm font-semibold">{w}</span>
-                          <span className="text-xs text-muted-foreground">{t}</span>
+                          <span className="text-xs text-muted-foreground">{tr}</span>
                         </div>
                         <span className={`text-micro font-semibold ${known ? "text-success" : "text-primary/90"}`}>
-                          {known ? "✓ dominada" : "en repaso"}
+                          {known ? t("demo.mastered") : t("demo.reviewing")}
                         </span>
                       </div>
                     ))}
@@ -275,39 +258,43 @@ export default function Landing() {
       {/* ── Philosophy epigraph ─────────────────────────────────────────────── */}
       <section className="border-y border-border/40">
         <div className="mx-auto grid max-w-5xl gap-6 px-6 py-20 md:grid-cols-[auto_1fr] md:gap-12">
-          <span className="eyebrow pt-3">La idea</span>
+          <span className="eyebrow pt-3">{t("idea.eyebrow")}</span>
           <div>
             <p className="font-display text-[28px] font-medium leading-[1.28] tracking-tight md:text-[40px]">
-              Nadie recuerda una palabra de una lista.
-              <span className="text-muted-foreground"> Todos recuerdan </span>
-              <span className="italic text-primary">dónde</span>
-              <span className="text-muted-foreground"> la leyeron por primera vez.</span>
+              <Trans
+                t={t}
+                i18nKey="idea.quote"
+                components={{
+                  muted: <span className="text-muted-foreground" />,
+                  em: <span className="italic text-primary" />,
+                }}
+              />
             </p>
-            <p className="mt-6 text-sm text-muted-foreground">Eso es todo. El resto es ponértelo fácil.</p>
+            <p className="mt-6 text-sm text-muted-foreground">{t("idea.coda")}</p>
           </div>
         </div>
       </section>
 
       {/* ── How it works ────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-5xl px-6 py-24">
+      <section id="como-funciona" className="mx-auto max-w-5xl scroll-mt-20 px-6 py-24">
         <div className="mb-12 flex items-baseline gap-4">
           <span className="font-display text-reading text-primary/70">I</span>
-          <span className="eyebrow">Cómo funciona</span>
+          <span className="eyebrow">{t("how.eyebrow")}</span>
           <span className="h-px flex-1 bg-border/50" />
         </div>
         <h2 className="mb-14 max-w-2xl font-display text-3xl font-medium tracking-tight md:text-[40px]">
-          De una página cualquiera a una palabra que ya es tuya.
+          {t("how.title")}
         </h2>
 
         <div className="divide-y divide-border/40 border-y border-border/40">
-          {STEPS.map(({ n, title, desc }) => (
-            <div key={n} className="group grid gap-4 py-9 md:grid-cols-[auto_1fr] md:gap-12">
+          {STEPS.map((k, i) => (
+            <div key={k} className="group grid gap-4 py-9 md:grid-cols-[auto_1fr] md:gap-12">
               <span className="font-display text-4xl font-medium text-primary/70 md:text-5xl">
-                {n}
+                {String(i + 1).padStart(2, "0")}
               </span>
               <div className="max-w-2xl">
-                <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
-                <p className="mt-2.5 text-reading leading-relaxed text-muted-foreground">{desc}</p>
+                <h3 className="text-xl font-semibold tracking-tight">{t(`how.${k}.title`)}</h3>
+                <p className="mt-2.5 text-reading leading-relaxed text-muted-foreground">{t(`how.${k}.desc`)}</p>
               </div>
             </div>
           ))}
@@ -319,23 +306,25 @@ export default function Landing() {
         <div className="mx-auto max-w-5xl px-6 py-24">
           <div className="mb-14 flex items-baseline gap-4">
             <span className="font-display text-reading text-primary/70">II</span>
-            <span className="eyebrow">Qué hay dentro</span>
+            <span className="eyebrow">{t("inside.eyebrow")}</span>
             <span className="h-px flex-1 bg-border/50" />
           </div>
 
           <div className="grid gap-x-12 gap-y-14 md:grid-cols-3">
-            {INSIDE.map(({ n, label, title, desc, meta }) => (
-              <div key={title} className="flex flex-col">
+            {STEPS.map((k, i) => (
+              <div key={k} className="flex flex-col">
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-reading text-primary/70">{n}</span>
-                  <span className="eyebrow text-primary/80">{label}</span>
+                  <span className="font-display text-reading text-primary/70">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="eyebrow">{t(`inside.${k}.label`)}</span>
                 </div>
                 <h3 className="mt-4 font-display text-[23px] font-medium leading-snug tracking-tight">
-                  {title}
+                  {t(`inside.${k}.title`)}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{desc}</p>
-                <p className="mt-5 border-t border-border/40 pt-4 text-xs leading-relaxed text-foreground/55">
-                  {meta.join("  ·  ")}
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t(`inside.${k}.desc`)}</p>
+                <p className="mt-5 whitespace-pre-wrap border-t border-border/40 pt-4 text-xs leading-relaxed text-foreground/55">
+                  {t(`inside.${k}.meta`)}
                 </p>
               </div>
             ))}
@@ -344,20 +333,20 @@ export default function Landing() {
       </section>
 
       {/* ── FAQ ─────────────────────────────────────────────────────────────── */}
-      <section className="border-t border-border/40">
+      <section id="preguntas" className="scroll-mt-14 border-t border-border/40">
         <div className="mx-auto max-w-5xl px-6 py-24">
           <div className="mb-14 flex items-baseline gap-4">
             <span className="font-display text-reading text-primary/70">III</span>
-            <span className="eyebrow">Antes de empezar</span>
+            <span className="eyebrow">{t("faq.eyebrow")}</span>
             <span className="h-px flex-1 bg-border/50" />
           </div>
           <div className="divide-y divide-border/40 border-y border-border/40">
-            {FAQ.map(({ q, a }) => (
-              <div key={q} className="grid gap-2 py-7 md:grid-cols-[0.9fr_1.1fr] md:gap-12">
+            {FAQ.map((k) => (
+              <div key={k} className="grid gap-2 py-7 md:grid-cols-[0.9fr_1.1fr] md:gap-12">
                 <h3 className="font-display text-lg font-medium tracking-tight">
-                  {q}
+                  {t(`faq.${k}.q`)}
                 </h3>
-                <p className="max-w-xl text-reading leading-relaxed text-muted-foreground">{a}</p>
+                <p className="max-w-xl text-reading leading-relaxed text-muted-foreground">{t(`faq.${k}.a`)}</p>
               </div>
             ))}
           </div>
@@ -367,32 +356,36 @@ export default function Landing() {
       {/* ── Final CTA — editorial closing spread ────────────────────────────── */}
       <section className="border-t border-border/40 bg-background">
         <div className="mx-auto max-w-5xl px-6 py-28">
-          <div className="mb-11 text-lg text-primary/55">✳</div>
+          {/* El mismo arranque que el hero (✳ + versalitas): el ornamento
+              suelto parecía un carácter perdido. */}
+          <div className="mb-10 flex items-center gap-3">
+            <span className="text-primary">✳</span>
+            <span className="eyebrow">{t("cta.eyebrow")}</span>
+          </div>
 
           <div className="grid gap-x-14 gap-y-9 md:grid-cols-[1.15fr_0.85fr] md:items-end">
-            <h2 className="font-display text-[40px] font-medium leading-[1.0] tracking-tight md:text-[60px]">
-              Tu próximo idioma está en el próximo libro que abras.
+            <h2 className="font-display text-[40px] font-medium leading-[1.06] tracking-tight text-balance md:text-[60px]">
+              {t("cta.title")}
             </h2>
 
             <div className="flex flex-col items-start gap-6 md:pb-2">
               <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
-                Empieza con uno que ya tengas ganas de leer. De la primera palabra
-                que guardes, te acordarás de dónde salió.
+                {t("cta.body")}
               </p>
 
               <Button size="lg" className="group gap-2 rounded-full px-9 text-base font-semibold" asChild>
                 <Link to="/auth" viewTransition>
-                  Empezar a leer gratis
+                  {t("hero.cta")}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Button>
 
               <div className="flex flex-col gap-2 text-sm">
-                <span className="text-muted-foreground/70">Sin tarjeta · sin anuncios · sin límite de palabras</span>
+                <span className="text-muted-foreground/70">{t("cta.note")}</span>
                 <span className="text-muted-foreground">
-                  ¿Ya tienes cuenta?{" "}
+                  {t("cta.haveAccount")}{" "}
                   <Link to="/auth" viewTransition className="font-medium text-primary underline-offset-4 hover:underline">
-                    Inicia sesión
+                    {t("cta.signIn")}
                   </Link>
                 </span>
               </div>
@@ -405,9 +398,9 @@ export default function Landing() {
       <footer className="border-t border-border/40">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground sm:flex-row">
           <BrandLogo size="sm" />
-          <span className="text-muted-foreground/70">Para quien aprende leyendo, no repitiendo.</span>
-          <Link to="/auth" viewTransition className="flex items-center gap-1 font-medium text-primary hover:underline">
-            Empezar <ArrowUpRight className="h-3.5 w-3.5" />
+          <span className="text-muted-foreground/70">{t("footer.tagline")}</span>
+          <Link to="/auth" viewTransition className="flex items-center gap-1 py-2 font-medium text-primary hover:underline">
+            {t("footer.start")} <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </footer>

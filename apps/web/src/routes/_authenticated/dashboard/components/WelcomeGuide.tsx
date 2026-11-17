@@ -10,6 +10,7 @@ import { invalidateBooks } from "@/hooks/useCollections";
 import { updateProfile } from "@/modules/profiles";
 import { LANGS } from "../../ajustes/constants";
 import { useTranslation, Trans } from "@/i18n";
+import { languageName } from "@/lib/language-name";
 import type { Book } from "@/types";
 import {
   GUIDE_DISMISSED_KEY,
@@ -39,14 +40,8 @@ export default function WelcomeGuide({
   const navigate = useNavigate();
   const { t, i18n } = useTranslation("dashboard");
   // Nombre de cada idioma en el idioma de la interfaz ("Inglés" / "English")
-  const langName = (code: string, fallback: string) => {
-    try {
-      const n = new Intl.DisplayNames([i18n.language], { type: "language" }).of(code);
-      return n ? n.charAt(0).toUpperCase() + n.slice(1) : fallback;
-    } catch {
-      return fallback;
-    }
-  };
+  const langName = (code: string, fallback: string) =>
+    languageName(code, i18n.language, fallback);
   const [lang, setLang] = useState(targetLanguage);
   const [langChosen, setLangChosen] = useState(readFlag(GUIDE_LANG_KEY) === "1");
   const [busy, setBusy] = useState(false);

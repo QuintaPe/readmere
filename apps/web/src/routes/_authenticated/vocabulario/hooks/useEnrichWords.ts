@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { tStatic } from "@/i18n/static";
 import { getProfile } from "@/modules/profiles";
 import { updateWord } from "@/modules/words";
 import { enrichWordsBatch, missingEnrichFields } from "@/lib/ai.functions";
@@ -16,7 +17,7 @@ export function useEnrichWords() {
   async function enrichWords(words: Word[]): Promise<boolean> {
     const candidates = words.filter((w) => missingEnrichFields(w).length > 0);
     if (!candidates.length) {
-      toast.info("Las palabras seleccionadas ya tienen todos los campos");
+      toast.info(tStatic("study:vocab.enrichNothing"));
       return false;
     }
     setEnriching(true);
@@ -35,12 +36,12 @@ export function useEnrichWords() {
       }
       toast.success(
         filled
-          ? `${filled} ${filled === 1 ? "palabra completada" : "palabras completadas"} con IA`
-          : "La IA no devolvió datos para estas palabras",
+          ? tStatic("study:vocab.enriched", { count: filled })
+          : tStatic("study:vocab.enrichEmpty"),
       );
       return true;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al completar con IA");
+      toast.error(e instanceof Error ? e.message : tStatic("errors:enrichFailed"));
       return false;
     } finally {
       setEnriching(false);

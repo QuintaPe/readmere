@@ -4,11 +4,12 @@ export type StudyMode = "normal" | "reverse" | "typing" | "cloze";
 
 export const STUDY_MODE_KEY = "study_mode";
 
-export const STUDY_MODES: { key: StudyMode; label: string }[] = [
-  { key: "normal", label: "Clásico" },
-  { key: "reverse", label: "Inversa" },
-  { key: "typing", label: "Escritura" },
-  { key: "cloze", label: "Cloze" },
+export const STUDY_MODES: { key: StudyMode }[] = [
+  // Etiqueta: study:session.modes.<key>
+  { key: "normal" },
+  { key: "reverse" },
+  { key: "typing" },
+  { key: "cloze" },
 ];
 
 // Oculta el término dentro de la frase de ejemplo. Devuelve null si la frase

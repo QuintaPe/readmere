@@ -52,6 +52,7 @@ export const NAMESPACES = [
   "library", // biblioteca y estantería
   "reader", // lector de EPUB
   "study", // flashcards y vocabulario
+  "landing", // página pública de presentación
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

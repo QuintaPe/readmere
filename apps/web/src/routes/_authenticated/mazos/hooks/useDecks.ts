@@ -2,16 +2,18 @@ import { useMemo } from "react";
 import { deleteDeck } from "@/modules/decks";
 import { useDeckList, invalidateDecks } from "@/hooks/useCollections";
 import { useUndoableDelete } from "@/hooks/useUndoableDelete";
+import { useTranslation } from "@/i18n";
 
 export function useDecks() {
   const { decks: raw, loading } = useDeckList();
+  const { t } = useTranslation("study");
 
   // Borrado con deshacer: el mazo desaparece al instante y el DELETE real
   // se difiere 5s (deshacer conserva el mazo y sus palabras asociadas).
   const { pendingDelete, queueDelete } = useUndoableDelete({
     onDelete: deleteDeck,
     onDeleted: invalidateDecks,
-    label: "Mazo eliminado",
+    label: t("decks.deleted"),
   });
 
   const decks = useMemo(

@@ -54,7 +54,7 @@ export default function SettingsPanel({
             className="mb-2.5 text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
             style={{ color: t.text }}
           >
-            Tema
+            {tr("prefs.theme")}
           </p>
           <div className="flex gap-2">
             {(["dark", "light", "sepia"] as ReaderTheme[]).map((th) => (
@@ -79,11 +79,7 @@ export default function SettingsPanel({
                   <span className="text-base">Aa</span>
                 )}
                 <div className="mt-1">
-                  {th === "dark"
-                    ? "Oscuro"
-                    : th === "light"
-                      ? "Claro"
-                      : "Sepia"}
+                  {tr(`prefs.themes.${th}`)}
                 </div>
               </button>
             ))}
@@ -97,10 +93,10 @@ export default function SettingsPanel({
               className="text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
               style={{ color: t.text }}
             >
-              Tamaño
+              {tr("prefs.size")}
             </p>
             <span className="text-xs tabular-nums" style={{ color: t.link }}>
-              {settings.fontSize}%
+              {settings.fontSize} %
             </span>
           </div>
           <Slider
@@ -125,7 +121,7 @@ export default function SettingsPanel({
             className="mb-2.5 text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
             style={{ color: t.text }}
           >
-            Fuente
+            {tr("prefs.font")}
           </p>
           <div className="grid grid-cols-3 gap-2">
             {[
@@ -163,7 +159,7 @@ export default function SettingsPanel({
               className="text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
               style={{ color: t.text }}
             >
-              Interlineado
+              {tr("prefs.lineHeight")}
             </p>
             <span className="text-xs tabular-nums" style={{ color: t.link }}>
               {settings.lineHeight.toFixed(1)}
@@ -180,8 +176,8 @@ export default function SettingsPanel({
             className="flex justify-between mt-1 text-micro opacity-60"
             style={{ color: t.text }}
           >
-            <span>Compacto</span>
-            <span>Espacioso</span>
+            <span>{tr("prefs.compact")}</span>
+            <span>{tr("prefs.spacious")}</span>
           </div>
         </div>
 
@@ -191,38 +187,40 @@ export default function SettingsPanel({
             className="mb-2.5 text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
             style={{ color: t.text }}
           >
-            Alineación
+            {tr("prefs.align")}
           </p>
           <div className="flex gap-2">
             {[
-              { id: "left" as TextAlign, icon: AlignLeft, label: "Izq." },
+              { id: "left" as TextAlign, icon: AlignLeft },
               {
                 id: "justify" as TextAlign,
                 icon: AlignJustify,
-                label: "Just.",
               },
-              { id: "center" as TextAlign, icon: AlignCenter, label: "Centro" },
-              { id: "right" as TextAlign, icon: AlignRight, label: "Dcha." },
-            ].map(({ id, icon: Icon, label }) => (
-              <button
-                key={id}
-                onClick={() => onUpdate({ textAlign: id })}
-                className="flex-1 rounded-lg py-2 flex flex-col items-center gap-1 border transition-all"
-                style={{
-                  background:
+              { id: "center" as TextAlign, icon: AlignCenter },
+              { id: "right" as TextAlign, icon: AlignRight },
+            ].map(({ id, icon: Icon }) => {
+              const label = tr(`prefs.aligns.${id}`);
+              return (
+                <button
+                  key={id}
+                  onClick={() => onUpdate({ textAlign: id })}
+                  className="flex-1 rounded-lg py-2 flex flex-col items-center gap-1 border transition-all"
+                  style={{
+                    background:
                     settings.textAlign === id ? `${t.link}22` : "transparent",
-                  color: settings.textAlign === id ? t.link : t.text,
-                  borderColor:
+                    color: settings.textAlign === id ? t.link : t.text,
+                    borderColor:
                     settings.textAlign === id
                       ? t.link
                       : `${t.text}2e`,
-                  borderWidth: settings.textAlign === id ? 2 : 1,
-                }}
-              >
-                <Icon className="h-4 w-4" />
-                <span className="text-micro">{label}</span>
-              </button>
-            ))}
+                    borderWidth: settings.textAlign === id ? 2 : 1,
+                  }}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span className="text-micro">{label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -233,10 +231,10 @@ export default function SettingsPanel({
               className="text-micro font-semibold uppercase tracking-[0.16em] opacity-70"
               style={{ color: t.text }}
             >
-              Márgenes
+              {tr("prefs.margins")}
             </p>
             <span className="text-xs tabular-nums" style={{ color: t.link }}>
-              {settings.marginH}%
+              {settings.marginH} %
             </span>
           </div>
           <Slider
@@ -250,8 +248,8 @@ export default function SettingsPanel({
             className="flex justify-between mt-1 text-micro opacity-60"
             style={{ color: t.text }}
           >
-            <span>Sin margen</span>
-            <span>Amplio</span>
+            <span>{tr("prefs.noMargin")}</span>
+            <span>{tr("prefs.wide")}</span>
           </div>
         </div>
 
@@ -270,7 +268,7 @@ export default function SettingsPanel({
             opacity: 0.6,
           }}
         >
-          Restablecer valores
+          {tr("prefs.reset")}
         </button>
       </div>
     </ReaderPanel>

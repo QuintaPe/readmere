@@ -3,6 +3,7 @@ import { fetchApi } from "@/lib/api";
 import { translateWord, activeAiProvider } from "@/lib/ai.functions";
 import { bumpStudyToday } from "@/lib/streak";
 import { toast } from "sonner";
+import { tStatic } from "@/i18n/static";
 import type { Lookup } from "@/types/reader";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -100,10 +101,10 @@ export function useWordLookup({
         }),
       });
     } catch (e) {
-      return toast.error(e instanceof Error ? e.message : "Error al guardar");
+      return toast.error(e instanceof Error ? e.message : tStatic("errors:saveFailed"));
     }
     await bumpStudyToday({ wordsAdded: 1 });
-    toast.success("Guardada en vocabulario");
+    toast.success(tStatic("reader:lookup.savedToast"));
     if (!savedTermsRef.current.includes(lookup.term)) {
       savedTermsRef.current = [...savedTermsRef.current, lookup.term];
       rehighlightAll();

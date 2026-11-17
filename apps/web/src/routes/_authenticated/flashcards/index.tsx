@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Sparkles, Layers, Undo2, ChevronRight } from "lucide-react";
+import { Layers, Undo2, ChevronRight } from "lucide-react";
 import { useFlashcardSession } from "./hooks/useFlashcardSession";
 import {
   STUDY_MODES,
@@ -10,6 +10,7 @@ import {
   type StudyMode,
 } from "./lib/study-modes";
 import SessionComplete from "./components/SessionComplete";
+import SessionStart from "./components/SessionStart";
 import FlashCard from "./components/FlashCard";
 import RatingButtons from "./components/RatingButtons";
 import SwipeableCard from "./components/SwipeableCard";
@@ -20,7 +21,21 @@ import { useTranslation } from "@/i18n";
 const CHIP =
   "flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground figures";
 
+function readSavedMode(): StudyMode {
+  try {
+    const saved = localStorage.getItem(STUDY_MODE_KEY);
+    return STUDY_MODES.some((m) => m.key === saved)
+      ? (saved as StudyMode)
+      : "normal";
+  } catch {
+    return "normal";
+  }
+}
+
 export default function FlashcardsPage() {
+  // `entered`: el lector ya pasó por la portada de la sesión. Mientras no,
+  // los atajos de teclado del hook quedan apagados.
+  const [entered, setEntered] = useState(false);
   const {
     deckId,
     deck,
@@ -46,20 +61,29 @@ export default function FlashcardsPage() {
     advance,
     refetchSession,
     startCram,
-  } = useFlashcardSession();
+  } = useFlashcardSession({ keyboard: entered });
   const { t } = useTranslation("study");
 
-  const [mode, setMode] = useState<StudyMode>(() => {
-    const saved = localStorage.getItem(STUDY_MODE_KEY);
-    return STUDY_MODES.some((m) => m.key === saved)
-      ? (saved as StudyMode)
-      : "normal";
-  });
+  const [mode, setMode] = useState<StudyMode>(readSavedMode);
 
   function changeMode(m: StudyMode) {
     setMode(m);
-    localStorage.setItem(STUDY_MODE_KEY, m);
+    try {
+      localStorage.setItem(STUDY_MODE_KEY, m);
+    } catch {
+      /* sin almacenamiento: el modo vale solo para esta visita */
+    }
   }
+
+  // Ajustes durante el render (patrón documentado de React):
+  // · otro mazo → vuelve a mostrarse la portada;
+  // · el modo libre se elige desde la pantalla final: no necesita portada.
+  const [prevDeckId, setPrevDeckId] = useState(deckId);
+  if (deckId !== prevDeckId) {
+    setPrevDeckId(deckId);
+    setEntered(false);
+  }
+  if (sessionStarted && cramMode && !entered) setEntered(true);
 
   if (loading) {
     return (
@@ -70,7 +94,7 @@ export default function FlashcardsPage() {
         </div>
         <Skeleton className="h-1.5 w-full rounded-full" />
         <Skeleton className="mt-6 h-[340px] w-full rounded-lg" />
-        <Skeleton className="mt-6 h-12 w-full rounded-xl" />
+        <Skeleton className="mt-6 h-11 w-full rounded-md" />
       </div>
     );
   }
@@ -88,6 +112,19 @@ export default function FlashcardsPage() {
         onCram={startCram}
         failedWords={sessionFailed}
         onReviewFailed={reviewFailed}
+      />
+    );
+  }
+
+  if (!entered) {
+    return (
+      <SessionStart
+        reviewCount={reviewCount}
+        newCount={newCount}
+        deck={deckId ? deck : null}
+        mode={mode}
+        onModeChange={changeMode}
+        onStart={() => setEntered(true)}
       />
     );
   }
@@ -117,75 +154,35 @@ export default function FlashcardsPage() {
             viewTransition
             className="ml-auto text-xs text-muted-foreground hover:text-foreground"
           >
-            Repasar todo →
+            {t("session.reviewAll")}
           </Link>
         </div>
       )}
 
-      <div className="mb-3 flex items-center justify-between text-sm text-muted-foreground">
+      {/* Cabecera mínima: dónde vas y deshacer. El resto, al pie. */}
+      <div className="mb-3 flex items-center justify-between">
+        <span
+          aria-live="polite"
+          className="font-display text-lg font-medium figures"
+        >
+          {idx + 1}
+          <span className="text-muted-foreground"> / {cards.length}</span>
+        </span>
         <div className="flex items-center gap-3">
-          <span className="font-display text-lg font-medium text-foreground figures">
-            {idx + 1}
-            <span className="text-muted-foreground"> / {cards.length}</span>
-          </span>
-          {cramMode && <span className={CHIP}>Modo libre</span>}
-          {!cramMode && reviewCount > 0 && (
-            <span className={CHIP}>
-              <span className="h-1.5 w-1.5 rounded-full bg-status-learning" />
-              {reviewCount} repaso
-            </span>
-          )}
-          {!cramMode && newCount > 0 && (
-            <span className={CHIP}>
-              <span className="h-1.5 w-1.5 rounded-full bg-status-new" />
-              {newCount} nueva
-            </span>
-          )}
-          {sessionLevelUps > 0 && (
-            <span className={CHIP}>↑ {sessionLevelUps} nivel</span>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
+          {cramMode && <span className={CHIP}>{t("session.cram")}</span>}
           {lastAction && (
             <button
               onClick={undo}
-              title="Deshacer última valoración (Ctrl+Z)"
-              className="flex items-center gap-1 rounded-lg border border-border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+              title={t("session.undoTitle")}
+              className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground touch:py-2"
             >
-              <Undo2 className="h-3 w-3" /> Deshacer
+              <Undo2 className="h-3.5 w-3.5" /> {t("session.undo")}
             </button>
           )}
-          <span className="flex items-center gap-1">
-            <Sparkles className="h-3 w-3" /> {sessionDone} hechas
-            {sessionAgain > 0 && (
-              <span className="ml-1 text-destructive">· {sessionAgain} ✗</span>
-            )}
-          </span>
         </div>
       </div>
 
-      <ProgressRule value={progress * 100} label="Progreso de la sesión" />
-
-      <div
-        role="group"
-        aria-label="Modo de estudio"
-        className="mt-5 flex justify-center gap-1 rounded-lg border border-border bg-muted p-1"
-      >
-        {STUDY_MODES.map((m) => (
-          <button
-            key={m.key}
-            aria-pressed={mode === m.key}
-            onClick={() => changeMode(m.key)}
-            className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors touch:py-2.5 ${
-              mode === m.key
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
+      <ProgressRule value={progress * 100} label={t("session.progress")} />
 
       <SwipeableCard
         enabled={showAnswer && !alreadyReviewedToday}
@@ -207,7 +204,7 @@ export default function FlashcardsPage() {
           className="mt-6 gap-2"
           onClick={() => setShowAnswer(true)}
         >
-          Mostrar respuesta <ChevronRight className="h-4 w-4" />
+          {t("session.showAnswer")} <ChevronRight className="h-4 w-4" />
         </Button>
       ) : alreadyReviewedToday ? (
         <Button
@@ -216,7 +213,7 @@ export default function FlashcardsPage() {
           className="mt-6 gap-2"
           onClick={advance}
         >
-          Siguiente <ChevronRight className="h-4 w-4" />
+          {t("session.next")} <ChevronRight className="h-4 w-4" />
         </Button>
       ) : (
         <>
@@ -226,6 +223,43 @@ export default function FlashcardsPage() {
           </p>
         </>
       )}
+
+      {/* Pie: el estado de la sesión, en segundo plano */}
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-2 border-t border-border pt-4">
+        {!cramMode && reviewCount > 0 && (
+          <span className={CHIP}>
+            <span className="h-1.5 w-1.5 rounded-full bg-status-learning" />
+            {t("session.review", { count: reviewCount })}
+          </span>
+        )}
+        {!cramMode && newCount > 0 && (
+          <span className={CHIP}>
+            <span className="h-1.5 w-1.5 rounded-full bg-status-new" />
+            {t("session.new", { count: newCount })}
+          </span>
+        )}
+        {sessionDone > 0 && (
+          <span className={CHIP}>
+            {t("session.done", { count: sessionDone })}
+            {sessionAgain > 0 && (
+              <span
+                className="text-destructive"
+                aria-label={t("session.failedAria", { count: sessionAgain })}
+              >
+                · {sessionAgain} ✗
+              </span>
+            )}
+          </span>
+        )}
+        {sessionLevelUps > 0 && (
+          <span className={CHIP}>
+            {t("session.levelUps", { count: sessionLevelUps })}
+          </span>
+        )}
+      </div>
+      <p className="mt-3 text-center text-micro text-muted-foreground touch:hidden">
+        {t("session.keys")} · {t(`session.modes.${mode}`)}
+      </p>
     </div>
   );
 }

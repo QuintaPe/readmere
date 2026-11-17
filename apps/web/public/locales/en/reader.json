@@ -37,7 +37,101 @@
     "addBookmark": "Add bookmark",
     "noteless": "Bookmark without a note",
     "missingAi": "To translate words you need an AI key (Groq or Gemini, <b>both free</b>). You set it up once and it stays only in your browser.",
-    "setupAi": "Set up AI in Settings"
+    "setupAi": "Set up AI in Settings",
+    "savedToast": "Saved to vocabulary"
   },
-  "panelClose": "Close {{title}}"
+  "panelClose": "Close {{title}}",
+  "opening": "Opening the book…",
+  "followLine": "Go to the line",
+  "followingLine": "Following the line",
+  "bookmark": {
+    "add": "Add bookmark",
+    "noteLabel": "Bookmark note",
+    "notePlaceholder": "Optional note…",
+    "save": "Save bookmark",
+    "empty": "You have no bookmarks yet.",
+    "emptyHint": "Select a sentence and save it here.",
+    "noChapter": "No chapter",
+    "delete": "Delete bookmark",
+    "saved": "Bookmark saved"
+  },
+  "searchPanel": {
+    "placeholder": "Search the text…",
+    "searching": "Searching…",
+    "noResults": "No results.",
+    "hint": "Type a word or phrase and press Enter.",
+    "capped": "Showing the first 50 results"
+  },
+  "tocEmpty": "No chapters found",
+  "prefs": {
+    "theme": "Theme",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "sepia": "Sepia"
+    },
+    "size": "Size",
+    "font": "Font",
+    "lineHeight": "Line spacing",
+    "compact": "Compact",
+    "spacious": "Spacious",
+    "align": "Alignment",
+    "aligns": {
+      "left": "Left",
+      "justify": "Justify",
+      "center": "Centre",
+      "right": "Right"
+    },
+    "margins": "Margins",
+    "noMargin": "None",
+    "wide": "Wide",
+    "reset": "Reset to defaults"
+  },
+  "audio": {
+    "endOfChapterShort": "Ch. end",
+    "backToReading": "Back to reading",
+    "backToReadingEsc": "Back to reading (Esc)",
+    "timerActive": "Sleep timer on",
+    "audiobook": "Audiobook",
+    "audiobookShort": "audiobook",
+    "back10": "Back 10 s",
+    "forward10": "Forward 10 s",
+    "back10Long": "Back 10 seconds",
+    "forward10Long": "Forward 10 seconds",
+    "pause": "Pause",
+    "play": "Play",
+    "pauseKey": "Pause (space)",
+    "playKey": "Play (space)",
+    "speed": "Speed",
+    "speedValue": "Speed {{rate}}×",
+    "speedCurrent": "Playback speed: {{rate}}×",
+    "volume": "Volume",
+    "sleepIn": "Stop in",
+    "minutes": "{{count}} min",
+    "endOfChapter": "End of chapter",
+    "disable": "Turn off",
+    "sleepTimer": "Sleep timer",
+    "sleepTimerActive": "Sleep timer is on",
+    "link": "Link audiobook",
+    "reconnect": "Reconnect: {{name}}",
+    "fullMode": "Audiobook mode",
+    "fullModeAria": "Full-screen audiobook mode",
+    "settings": "Settings",
+    "settingsAria": "Audiobook settings",
+    "followText": "Follow text",
+    "followTextAria": "Follow the text while it plays",
+    "resetMapping": "Reset chapter mapping",
+    "line": "Line",
+    "lineEarlier": "Move the highlighted line 2 seconds earlier",
+    "lineLater": "Move the highlighted line 2 seconds later",
+    "unlink": "Unlink",
+    "unlinkAria": "Unlink audiobook",
+    "synced": "Chapters synced with AI",
+    "syncUnusable": "The AI couldn't sync the chapters. Try again or use another provider in Settings.",
+    "syncFailed": "Syncing chapters with AI failed."
+  },
+  "errors": {
+    "notFound": "Book not found",
+    "loadFailed": "The file could not be loaded"
+  }
 }

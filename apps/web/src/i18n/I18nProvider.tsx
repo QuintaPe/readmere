@@ -14,6 +14,7 @@ import {
   directionOf,
 } from "./languages";
 import { INITIAL_RESOURCES, type Bundle } from "./resources";
+import { setStaticI18n } from "./static";
 
 /** Clave de localStorage donde se recuerda el idioma elegido. */
 export const LANGUAGE_STORAGE_KEY = "ui_lang";
@@ -79,6 +80,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     applyDocumentLanguage(language);
   }, [language]);
+
+  // Mantiene al día tStatic() (traducción fuera de React).
+  useEffect(() => {
+    setStaticI18n(language, resources[language]);
+  }, [language, resources]);
 
   const changeLanguage = useCallback(
     (next: string) => {

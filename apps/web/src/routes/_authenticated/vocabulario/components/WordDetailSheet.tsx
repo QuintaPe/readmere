@@ -11,6 +11,7 @@ import { srsDueLabel } from "../lib/due-label";
 import { speak } from "@/lib/speech";
 import { toast } from "sonner";
 import type { Word } from "@/types";
+import { useTranslation } from "@/i18n";
 
 
 type EditDraft = Partial<
@@ -43,6 +44,7 @@ export default function WordDetailSheet({
   onSaved,
 }: WordDetailSheetProps) {
   const [editing, setEditing] = useState(false);
+  const { t, i18n } = useTranslation(["study", "errors", "common"]);
   const [editDraft, setEditDraft] = useState<EditDraft>({});
 
   async function saveEdit() {
@@ -52,9 +54,9 @@ export default function WordDetailSheet({
       const updated = { ...detailWord, ...editDraft };
       setEditing(false);
       onSaved(updated);
-      toast.success("Guardado");
+      toast.success(t("word.saved"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al guardar");
+      toast.error(e instanceof Error ? e.message : t("errors:saveFailed"));
     }
   }
 
@@ -93,7 +95,11 @@ export default function WordDetailSheet({
               detailWord.status === "ignored"
                 ? "var(--status-ignored)"
                 : levelColor(level);
-            const due = srsDueLabel(detailWord.srsDue);
+            const due = srsDueLabel(
+              detailWord.srsDue,
+              undefined,
+              i18n.language,
+            );
             return (
               <>
                 {/* pr-14: deja sitio a la X de cerrar de la hoja */}
@@ -121,7 +127,7 @@ export default function WordDetailSheet({
                       {detailWord.lemma &&
                         detailWord.lemma !== detailWord.term && (
                         <span className="text-xs text-muted-foreground">
-                            base:{" "}
+                            {t("word.base")}{" "}
                           <span className="font-medium text-foreground">
                             {detailWord.lemma}
                           </span>
@@ -134,8 +140,8 @@ export default function WordDetailSheet({
                       onClick={() =>
                         speak(detailWord.term, detailWord.language || "en")
                       }
-                      aria-label={`Pronunciar ${detailWord.term}`}
-                      title="Pronunciar"
+                      aria-label={t("vocab.pronounce", { term: detailWord.term })}
+                      title={t("word.pronounce")}
                       className="tap-target grid place-items-center rounded-md text-primary transition-colors hover:bg-primary/10"
                     >
                       <Volume2 className="h-5 w-5" />
@@ -143,8 +149,8 @@ export default function WordDetailSheet({
                     {!editing && (
                       <button
                         onClick={startEdit}
-                        aria-label="Editar palabra"
-                        title="Editar"
+                        aria-label={t("word.editAria")}
+                        title={t("word.edit")}
                         className="tap-target grid place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       >
                         <Pencil className="h-4 w-4" />
@@ -158,38 +164,42 @@ export default function WordDetailSheet({
                     {(
                       [
                         {
-                          label: "Traducción",
+                          label: t("word.fields.translation"),
                           key: "translation",
                           multiline: false,
                         },
                         {
-                          label: "Fonética",
+                          label: t("word.fields.phonetic"),
                           key: "phonetic",
                           multiline: false,
                         },
                         {
-                          label: "Categoría gramatical",
+                          label: t("word.fields.partOfSpeech"),
                           key: "partOfSpeech",
                           multiline: false,
                         },
                         {
-                          label: "Forma base",
+                          label: t("word.fields.lemma"),
                           key: "lemma",
                           multiline: false,
                         },
                         {
-                          label: "Nivel CEFR",
+                          label: t("word.fields.difficulty"),
                           key: "difficulty",
                           multiline: false,
                         },
                         {
-                          label: "Definición",
+                          label: t("word.fields.definition"),
                           key: "definition",
                           multiline: true,
                         },
-                        { label: "Ejemplo", key: "example", multiline: true },
                         {
-                          label: "Sinónimos",
+                          label: t("word.fields.example"),
+                          key: "example",
+                          multiline: true,
+                        },
+                        {
+                          label: t("word.fields.synonyms"),
                           key: "synonyms",
                           multiline: false,
                         },
@@ -249,7 +259,7 @@ export default function WordDetailSheet({
                     )}
                     {detailWord.synonyms && (
                       <div>
-                        <p className="eyebrow mb-2">Sinónimos</p>
+                        <p className="eyebrow mb-2">{t("word.fields.synonyms")}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {detailWord.synonyms
                             .split(",")
@@ -270,9 +280,7 @@ export default function WordDetailSheet({
                       <div className="flex items-start gap-2.5 rounded-md border border-warning/40 bg-warning/10 p-3.5 text-sm">
                         <Bug className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                         <p className="leading-relaxed text-muted-foreground">
-                          Esta palabra se te resiste ({detailWord.srsLapses}{" "}
-                          fallos). Prueba a editar la traducción o el ejemplo
-                          para hacerla más memorable, o ignórala por un tiempo.
+                          {t("word.leechBody", { count: detailWord.srsLapses })}
                         </p>
                       </div>
                     )}
@@ -283,29 +291,29 @@ export default function WordDetailSheet({
                           className="h-2 w-2 rounded-full"
                           style={{ background: color }}
                         />
-                        Repaso espaciado
+                        {t("word.srs")}
                       </p>
                       <dl className="divide-y divide-border border-y border-border">
                         {(
                         [
                           [
-                            "Próximo repaso",
+                            t("word.nextReview"),
                             detailWord.status === "ignored"
-                              ? "Ignorada"
+                              ? t("status.ignored")
                               : due.label,
                             due.urgent && detailWord.status !== "ignored",
                           ],
-                          ["Repasos", String(detailWord.srsReps ?? 0), false],
-                          ["Fallos", String(detailWord.srsLapses ?? 0), false],
+                          [t("word.reviews"), String(detailWord.srsReps ?? 0), false],
+                          [t("word.lapses"), String(detailWord.srsLapses ?? 0), false],
                           [
-                            "Nivel SRS",
+                            t("word.srsLevel"),
                             detailWord.status === "ignored"
-                              ? "Ignorada"
+                              ? t("status.ignored")
                               : `${level} / 10`,
                             false,
                           ],
                           ...(detailWord.source
-                            ? [["Fuente", detailWord.source, false]]
+                            ? [[t("word.source"), detailWord.source, false]]
                             : []),
                         ] as [string, string, boolean][]
                         ).map(([label, value, highlight]) => (
@@ -336,10 +344,10 @@ export default function WordDetailSheet({
                         className="flex-1"
                         onClick={() => setEditing(false)}
                       >
-                        Cancelar
+                        {t("common:actions.cancel")}
                       </Button>
                       <Button className="flex-1 gap-2" onClick={saveEdit}>
-                        <Check className="h-4 w-4" /> Guardar
+                        <Check className="h-4 w-4" /> {t("common:actions.save")}
                       </Button>
                     </>
                   ) : (
@@ -353,17 +361,18 @@ export default function WordDetailSheet({
                       >
                         {detailWord.status === "ignored" ? (
                           <>
-                            <Eye className="h-4 w-4" /> Activar
+                            <Eye className="h-4 w-4" /> {t("word.activate")}
                           </>
                         ) : (
                           <>
-                            <EyeOff className="h-4 w-4" /> Ignorar
+                            <EyeOff className="h-4 w-4" /> {t("word.ignore")}
                           </>
                         )}
                       </Button>
                       <Button
                         variant="destructive"
                         size="icon"
+                        aria-label={t("word.deleteAria", { term: detailWord.term })}
                         onClick={() => onDelete(detailWord.id)}
                       >
                         <Trash2 className="h-4 w-4" />

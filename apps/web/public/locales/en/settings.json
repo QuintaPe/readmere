@@ -4,7 +4,8 @@
     "languages": "Languages",
     "study": "Study",
     "appearance": "Appearance",
-    "ai": "Artificial Intelligence"
+    "ai": "Artificial Intelligence",
+    "data": "Your data"
   },
   "name": "Name",
   "nameHint": "How you appear in the app",
@@ -31,11 +32,29 @@
     "explanation": "AI translates the words you tap while reading, fills in their cards (definition, example, phonetics, synonyms, CEFR level) and looks up your books' data. Pick a service and paste its key; it is only stored in your browser, never on our server.",
     "service": "AI service",
     "apiKeyLabel": "{{provider}} API key",
-    "getKey": "Get a key →"
+    "getKey": "Get a key →",
+    "notes": {
+      "freeFast": "free and fast (recommended)",
+      "free": "free",
+      "manyModels": "many models",
+      "paid": "paid",
+      "freeTier": "has a free tier",
+      "paidCheap": "paid (cheap)"
+    }
   },
   "saveChanges": "Save changes",
   "saving": "Saving...",
   "signOut": "Sign out",
   "saved": "Changes saved",
-  "saveError": "Save failed"
+  "saveError": "Save failed",
+  "dirty": "You have unsaved changes",
+  "discard": "Discard",
+  "export": {
+    "title": "Download my data",
+    "hint": "Vocabulary, books, decks and profile in a JSON file. EPUB files are not included.",
+    "button": "Download JSON",
+    "working": "Preparing…",
+    "done": "Data downloaded",
+    "failed": "Your data could not be downloaded"
+  }
 }

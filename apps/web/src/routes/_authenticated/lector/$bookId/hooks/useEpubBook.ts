@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { fetchApi } from "@/lib/api";
 import { invalidateBooks } from "@/hooks/useCollections";
 import { bumpStudyToday } from "@/lib/streak";
@@ -146,8 +145,9 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
     (async () => {
       const book = await fetchApi(`/books/${bookId}`).catch(() => null);
       if (!book) {
-        setError("Libro no encontrado");
-        toast.error("Libro no encontrado");
+        // Clave i18n: la pantalla de error del lector la traduce y la muestra
+        // a página completa (un toast además era redundante).
+        setError("errors.notFound");
         return;
       }
       if (cancelled) return;
@@ -228,8 +228,7 @@ export function useEpubBook({ bookId, userId, viewerRef, events }: UseEpubBookOp
         const { resolveEpubUrl } = await import("@/lib/supabase");
         const resp = await fetch(await resolveEpubUrl(book.filePath));
         if (!resp.ok) {
-          setError("No se pudo cargar el archivo");
-          toast.error("No se pudo cargar el archivo");
+          setError("errors.loadFailed");
           return;
         }
         buf = await resp.arrayBuffer();

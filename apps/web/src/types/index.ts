@@ -54,6 +54,8 @@ export interface Deck {
   color: string;
   createdAt: string;
   wordCount: number;
+  /** Palabras del mazo por estado (backend reciente; puede faltar). */
+  statusCount?: { new: number; learning: number; known: number; ignored: number };
 }
 
 export interface StudySession {

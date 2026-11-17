@@ -14,6 +14,7 @@ import { listWords } from "@/modules/words";
 import { addWordToDeck } from "@/modules/decks";
 import { toast } from "sonner";
 import type { Word } from "@/types";
+import { useTranslation } from "@/i18n";
 
 interface AddWordsDialogProps {
   userId: string;
@@ -31,6 +32,7 @@ export default function AddWordsDialog({
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [words, setWords] = useState<Word[]>([]);
+  const { t } = useTranslation("study");
 
   useEffect(() => {
     listWords()
@@ -55,21 +57,21 @@ export default function AddWordsDialog({
         /* skip */
       }
     }
-    toast.success(`${successCount} añadidas`);
+    toast.success(t("addWords.added", { count: successCount }));
     onDone();
   }
 
   return (
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Añadir palabras al mazo</DialogTitle>
-        <DialogDescription>Marca las palabras de tu vocabulario que quieras repasar en este mazo.</DialogDescription>
+        <DialogTitle>{t("addWords.title")}</DialogTitle>
+        <DialogDescription>{t("addWords.description")}</DialogDescription>
       </DialogHeader>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          aria-label="Buscar palabras"
-          placeholder="Buscar…"
+          aria-label={t("addWords.searchLabel")}
+          placeholder={t("addWords.searchPlaceholder")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className="pl-9"
@@ -78,7 +80,7 @@ export default function AddWordsDialog({
       <ul className="max-h-80 divide-y divide-border overflow-y-auto border-y border-border">
         {available.length === 0 ? (
           <li className="py-10 text-center text-sm text-muted-foreground">
-            {q ? "Ninguna palabra coincide." : "Todas tus palabras ya están en este mazo."}
+            {q ? t("addWords.noMatch") : t("addWords.allIn")}
           </li>
         ) : (
           available.map((w) => (
@@ -109,8 +111,8 @@ export default function AddWordsDialog({
       <DialogFooter>
         <Button onClick={save} disabled={picked.size === 0}>
           {picked.size === 0
-            ? "Añadir"
-            : `Añadir ${picked.size} ${picked.size === 1 ? "palabra" : "palabras"}`}
+            ? t("addWords.add")
+            : t("addWords.addN", { count: picked.size })}
         </Button>
       </DialogFooter>
     </DialogContent>
