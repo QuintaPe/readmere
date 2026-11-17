@@ -25,9 +25,12 @@ export function useSessionGuard(requireRole?: "admin") {
         if (cancelled) return;
         setUser(user);
         setIsAuthenticated(requireRole ? user?.role === requireRole : true);
-      } catch {
+      } catch (err) {
         if (cancelled) return;
-        clearSession();
+        // Solo un 401 significa que el token ya no vale. Un corte de red, un
+        // 5xx o la petición cancelada por una recarga no deben cerrar la
+        // sesión: antes borraban el token y echaban al login sin motivo.
+        if ((err as { status?: number }).status === 401) clearSession();
         setIsAuthenticated(false);
       }
     })();

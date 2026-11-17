@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "@/i18n";
 
 // El elemento desaparece de la vista al instante pero el DELETE real se
 // retrasa UNDO_WINDOW_MS, dando margen a recuperarlo con todo intacto
@@ -25,6 +26,7 @@ export function useUndoableDelete({
   onDeleted,
   label = "Elemento eliminado",
 }: UndoableDeleteOptions) {
+  const { t } = useTranslation();
   // Ids ocultos de la vista a la espera del DELETE real
   const [pendingDelete, setPendingDelete] = useState<Set<string>>(new Set());
   const timers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
@@ -74,7 +76,7 @@ export function useUndoableDelete({
         await onDeleteRef.current(id);
         onDeletedRef.current?.();
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Error al eliminar");
+        toast.error(e instanceof Error ? e.message : t("errors:deleteFailed"));
       }
       setPendingDelete((s) => {
         const n = new Set(s);
@@ -85,7 +87,7 @@ export function useUndoableDelete({
     timers.current.set(id, timer);
 
     toast(label, {
-      action: { label: "Deshacer", onClick: () => undoDelete(id) },
+      action: { label: t("common:actions.undo"), onClick: () => undoDelete(id) },
       duration: UNDO_WINDOW_MS,
     });
     return true;

@@ -57,7 +57,11 @@ export async function fetchApi(endpoint: string, options: RequestInit = {}) {
     ) {
       handleSessionExpired();
     }
-    throw new Error(errorData.error || `API error: ${response.status}`);
+    // El código HTTP viaja con el error para que quien lo reciba distinga
+    // "sesión inválida" (401) de un fallo pasajero (red, 5xx).
+    throw Object.assign(new Error(errorData.error || `API error: ${response.status}`), {
+      status: response.status,
+    });
   }
 
   return response.json();

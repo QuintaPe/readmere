@@ -1,17 +1,10 @@
 import { useState, useEffect } from "react";
 import { getAdminStats, getAdminTimeline } from "@/modules/admin/stats";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, BookOpen, Brain, Layers } from "lucide-react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-  Legend,
-} from "recharts";
+import { PageHeader } from "@/components/PageHeader";
+import { Figure, FigureRow } from "@/components/Figure";
+import { BarSeries } from "@/components/BarSeries";
+import { Section } from "@/components/Section";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface AdminStats {
   users: number;
@@ -47,11 +40,37 @@ function mergeTimeline(timeline: Timeline) {
   addPoints(timeline.newUsers, "usuarios");
   addPoints(timeline.newWords, "palabras");
   addPoints(timeline.newBooks, "libros");
-  return Object.values(map).sort((a, b) => a.day.localeCompare(b.day));
+  // Rellena con ceros los días sin actividad: si solo llegan los días con
+  // datos, la curva une puntos lejanos e inventa subidas y bajadas.
+  const days = Object.keys(map).sort();
+  if (days.length === 0) return [];
+  const out: (typeof map)[string][] = [];
+  const end = new Date(`${days[days.length - 1]}T12:00`);
+  const start = new Date(end);
+  start.setDate(start.getDate() - 29);
+  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    out.push(map[key] ?? { day: key, usuarios: 0, palabras: 0, libros: 0 });
+  }
+  return out;
 }
 
-/** Cifras de los ejes: tinta apagada y tamaño micro, como las tablas. */
-const AXIS_TICK = { fontSize: 11, fill: "var(--muted-foreground)" };
+// Tres series con escalas muy distintas (las palabras se cuentan por
+// cientos, los usuarios por unidades): en una sola gráfica la de usuarios
+// quedaba aplastada contra el eje. Una pequeña gráfica por serie.
+const SERIES = [
+  { key: "usuarios", title: "Usuarios nuevos" },
+  { key: "palabras", title: "Palabras guardadas" },
+  { key: "libros", title: "Libros subidos" },
+] as const;
+
+/** "2026-11-16" → "16 nov" */
+function shortDay(day: string) {
+  return new Date(`${day}T12:00`).toLocaleDateString("es-ES", {
+    day: "numeric",
+    month: "short",
+  });
+}
 
 export default function AdminIndexPage() {
   const [stats, setStats] = useState<AdminStats | undefined>();
@@ -65,128 +84,73 @@ export default function AdminIndexPage() {
   const chartData = timeline ? mergeTimeline(timeline) : [];
 
   const cards = [
-    { label: "Usuarios", value: stats?.users, icon: Users },
-    { label: "Libros", value: stats?.books, icon: BookOpen },
-    { label: "Palabras", value: stats?.words, icon: Brain },
-    { label: "Mazos", value: stats?.decks, icon: Layers },
+    { label: "Usuarios", value: stats?.users },
+    { label: "Libros", value: stats?.books },
+    { label: "Palabras", value: stats?.words },
+    { label: "Mazos", value: stats?.decks },
   ];
 
   return (
     <div className="page page-wide space-y-8">
-      <div>
-        <h1 className="font-display text-3xl font-medium">Resumen</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Estadísticas globales de la plataforma
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Administración"
+        title="Resumen"
+        subtitle="Estadísticas globales de la plataforma"
+      />
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {cards.map(({ label, value, icon: Icon }) => (
-          <Card key={label}>
-            <CardHeader className="pb-2 flex flex-row items-center justify-between">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {label}
-              </CardTitle>
-              <Icon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-bold">{value ?? "—"}</p>
-            </CardContent>
-          </Card>
+      {/* Cifras como en el Inicio de la app: sin cajas ni iconos */}
+      <FigureRow>
+        {cards.map(({ label, value }) => (
+          <Figure key={label} label={label} value={value ?? "—"} />
         ))}
-      </div>
+      </FigureRow>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Actividad últimos 30 días</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {chartData.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">
-              Sin datos suficientes
-            </p>
-          ) : (
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart
-                data={chartData}
-                margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="usuarios" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="palabras" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--success)" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="var(--success)" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="libros" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--highlight)" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="var(--highlight)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                {/* Rejilla solo horizontal y en filete, como las tablas */}
-                <CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis
-                  dataKey="day"
-                  tick={AXIS_TICK}
-                  tickFormatter={(d) => d.slice(5)}
-                  axisLine={{ stroke: "var(--border)" }}
-                  tickLine={false}
-                  minTickGap={16}
-                />
-                <YAxis
-                  tick={AXIS_TICK}
-                  allowDecimals={false}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ stroke: "var(--muted-foreground)", strokeWidth: 1 }}
-                  contentStyle={{
-                    backgroundColor: "var(--popover)",
-                    color: "var(--popover-foreground)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 6,
-                    fontSize: 12,
-                    fontVariantNumeric: "tabular-nums",
-                  }}
-                  labelStyle={{ color: "var(--muted-foreground)", marginBottom: 4 }}
-                  labelFormatter={(d) => `Día: ${d}`}
-                />
-                <Legend
-                  iconType="plainline"
-                  wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="usuarios"
-                  stroke="var(--primary)"
-                  fill="url(#usuarios)"
-                  strokeWidth={1.75}
-                  activeDot={{ r: 3, strokeWidth: 0 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="palabras"
-                  stroke="var(--success)"
-                  fill="url(#palabras)"
-                  strokeWidth={1.75}
-                  activeDot={{ r: 3, strokeWidth: 0 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="libros"
-                  stroke="var(--highlight)"
-                  fill="url(#libros)"
-                  strokeWidth={1.75}
-                  activeDot={{ r: 3, strokeWidth: 0 }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+      <section className="space-y-5">
+        <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2.5">
+          <h2 className="eyebrow">Actividad · últimos 30 días</h2>
+          {chartData.length > 0 && (
+            <span className="text-micro text-muted-foreground figures">
+              {shortDay(chartData[0].day)} –{" "}
+              {shortDay(chartData[chartData.length - 1].day)}
+            </span>
           )}
-        </CardContent>
-      </Card>
+        </div>
+        {!timeline ? (
+          <div className="grid gap-6 lg:grid-cols-3">
+            {SERIES.map((s) => (
+              <Skeleton key={s.key} className="h-52 rounded-lg" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-3">
+            {SERIES.map(({ key, title }) => {
+              const sum = chartData.reduce((acc, d) => acc + d[key], 0);
+              return (
+                <Section
+                  key={key}
+                  title={title}
+                  note={
+                    <span className="figures">
+                      {sum} en total
+                    </span>
+                  }
+                >
+                  <BarSeries
+                    className="h-28"
+                    emptyLabel="Sin actividad en este periodo"
+                    data={chartData.map((d, i) => ({
+                      key: d.day,
+                      value: d[key],
+                      tooltip: `${shortDay(d.day)}: ${d[key]}`,
+                      emphasis: i === chartData.length - 1,
+                    }))}
+                  />
+                </Section>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

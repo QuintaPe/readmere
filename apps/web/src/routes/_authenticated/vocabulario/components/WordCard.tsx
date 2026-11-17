@@ -1,5 +1,6 @@
 import { srsToLevel, levelColor, isLeech } from "@/lib/srs";
 import { srsDueLabel } from "../lib/due-label";
+import { useTranslation } from "@/i18n";
 import { speak } from "@/lib/speech";
 import { Volume2, Search, EyeOff, Eye, Trash2, Check } from "lucide-react";
 import type { Word } from "@/types";
@@ -26,10 +27,11 @@ export default function WordCard({
   onToggleIgnore,
   onDelete,
 }: WordCardProps) {
+  const { t, i18n } = useTranslation("study");
   const level = srsToLevel(w.srsInterval, w.srsReps);
   const ignored = w.status === "ignored";
   const color = ignored ? "var(--status-ignored)" : levelColor(level);
-  const due = srsDueLabel(w.srsDue);
+  const due = srsDueLabel(w.srsDue, undefined, i18n.language);
   const leech = isLeech(w) && !ignored;
 
   return (
@@ -66,11 +68,13 @@ export default function WordCard({
           </span>
         )}
         {w.translation || (
-          <span className="text-muted-foreground">Sin traducción</span>
+          <span className="text-muted-foreground">{t("word.noTranslation")}</span>
         )}
       </p>
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5">
+        {/* Separador "·" en CSS y con su propio hueco: antes iba pegado al
+            texto ("·3 d") porque compartía nodo con él. */}
         <div className="flex min-w-0 items-center gap-2 text-micro text-muted-foreground figures">
           <span
             aria-hidden
@@ -78,24 +82,24 @@ export default function WordCard({
             style={{ background: color }}
           />
           <span className="shrink-0">
-            {ignored ? "Ignorada" : `Nivel ${level}`}
+            {ignored ? t("status.ignored") : t("vocab.level", { count: level })}
           </span>
           {!ignored && (
             <span
-              className={`shrink-0 ${due.urgent ? "font-semibold text-primary" : ""}`}
+              className={`shrink-0 before:mr-2 before:content-['·'] ${due.urgent ? "font-semibold text-primary" : ""}`}
             >
-              · {due.label}
+              {due.label}
             </span>
           )}
           {w.difficulty && (
-            <span className="truncate">· {w.difficulty}</span>
+            <span className="truncate before:mr-2 before:content-['·']">{w.difficulty}</span>
           )}
           {leech && (
             <span
-              className="shrink-0 text-warning"
-              title={`Se te resiste: ${w.srsLapses} fallos. Prueba a mejorar el ejemplo o suspéndela.`}
+              className="shrink-0 text-warning before:mr-2 before:content-['·']"
+              title={t("word.leechTitle", { count: w.srsLapses })}
             >
-              · difícil
+              {t("word.leechShort")}
             </span>
           )}
         </div>
@@ -107,24 +111,24 @@ export default function WordCard({
           <button
             onClick={() => speak(w.term, w.language || "en")}
             className={ACTION}
-            title="Pronunciar"
-            aria-label={`Pronunciar ${w.term}`}
+            title={t("word.pronounce")}
+            aria-label={t("vocab.pronounce", { term: w.term })}
           >
             <Volume2 className="h-3.5 w-3.5" />
           </button>
           <button
             onClick={onOpenDetail}
             className={ACTION}
-            title="Ver detalle"
-            aria-label={`Ver detalle de ${w.term}`}
+            title={t("word.detail")}
+            aria-label={t("word.detailAria", { term: w.term })}
           >
             <Search className="h-3.5 w-3.5" />
           </button>
           <button
             onClick={onToggleIgnore}
             className={ACTION}
-            title={ignored ? "Volver a repasar" : "Ignorar"}
-            aria-label={ignored ? "Volver a repasar" : "Ignorar"}
+            title={ignored ? t("word.unignore") : t("word.ignore")}
+            aria-label={ignored ? t("word.unignore") : t("word.ignore")}
           >
             {ignored ? (
               <Eye className="h-3.5 w-3.5" />
@@ -135,8 +139,8 @@ export default function WordCard({
           <button
             onClick={onDelete}
             className={`${ACTION} hover:!bg-destructive/10 hover:!text-destructive`}
-            title="Eliminar"
-            aria-label={`Eliminar ${w.term}`}
+            title={t("word.delete")}
+            aria-label={t("word.deleteAria", { term: w.term })}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>

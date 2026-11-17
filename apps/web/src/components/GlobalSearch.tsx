@@ -7,7 +7,8 @@ import { useTranslation } from "@/i18n";
 
 interface Result {
   id: string;
-  group: "Palabras" | "Libros" | "Mazos";
+  /** Clave de common:globalSearch.groups */
+  group: "words" | "books" | "decks";
   label: string;
   sublabel?: string;
   to: string;
@@ -32,7 +33,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
     if (!lq) return [];
     const out: Result[] = [];
     for (const w of words) {
-      if (out.filter((r) => r.group === "Palabras").length >= MAX_PER_GROUP)
+      if (out.filter((r) => r.group === "words").length >= MAX_PER_GROUP)
         break;
       if (
         w.term.toLowerCase().includes(lq) ||
@@ -40,14 +41,14 @@ function SearchContent({ onClose }: { onClose: () => void }) {
       )
         out.push({
           id: `w-${w.id}`,
-          group: "Palabras",
+          group: "words",
           label: w.term,
           sublabel: w.translation ?? undefined,
           to: `/vocabulario?q=${encodeURIComponent(w.term)}`,
         });
     }
     for (const b of books) {
-      if (out.filter((r) => r.group === "Libros").length >= MAX_PER_GROUP)
+      if (out.filter((r) => r.group === "books").length >= MAX_PER_GROUP)
         break;
       if (
         b.title.toLowerCase().includes(lq) ||
@@ -55,18 +56,18 @@ function SearchContent({ onClose }: { onClose: () => void }) {
       )
         out.push({
           id: `b-${b.id}`,
-          group: "Libros",
+          group: "books",
           label: b.title,
           sublabel: b.author ?? undefined,
           to: `/lector/${b.id}`,
         });
     }
     for (const d of decks) {
-      if (out.filter((r) => r.group === "Mazos").length >= MAX_PER_GROUP) break;
+      if (out.filter((r) => r.group === "decks").length >= MAX_PER_GROUP) break;
       if (d.name.toLowerCase().includes(lq))
         out.push({
           id: `d-${d.id}`,
-          group: "Mazos",
+          group: "decks",
           label: d.name,
           to: `/mazos/${d.id}`,
         });
@@ -92,7 +93,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const icons = { Palabras: BookText, Libros: BookOpen, Mazos: Layers } as const;
+  const icons = { words: BookText, books: BookOpen, decks: Layers } as const;
   let lastGroup = "";
 
   return (
@@ -130,7 +131,7 @@ function SearchContent({ onClose }: { onClose: () => void }) {
             <div key={r.id}>
               {showHeader && (
                 <p className="eyebrow px-3 pb-1 pt-3">
-                  {r.group}
+                  {t(`globalSearch.groups.${r.group}`)}
                 </p>
               )}
               <button

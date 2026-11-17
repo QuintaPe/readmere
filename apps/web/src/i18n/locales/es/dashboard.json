@@ -18,6 +18,7 @@
   },
   "today": {
     "title": "Hoy",
+    "allClear": "Al día",
     "due_one": "tarjeta para repasar",
     "due_other": "tarjetas para repasar",
     "upToDate": "Nada pendiente: estás al día.",
@@ -31,8 +32,9 @@
   "figures": {
     "vocabulary": "Vocabulario",
     "vocabularyHint": "palabras guardadas",
-    "streak": "Racha actual",
-    "record": "Racha récord",
+    "streak": "Racha",
+    "recordHint_one": "récord: {{count}} día",
+    "recordHint_other": "récord: {{count}} días",
     "day_one": "día",
     "day_other": "días",
     "doneToday": "Hechas hoy",
@@ -85,5 +87,58 @@
     "upload": "Subir mi EPUB",
     "wordBody": "Abre <title>{{title}}</title> y selecciona una palabra que no conozcas: verás su traducción y podrás guardarla. Esa es tu primera flashcard.",
     "openBook": "Abrir el libro"
+  },
+  "stats": {
+    "eyebrow": "Últimos 30 días",
+    "title": "Estadísticas",
+    "figures": {
+      "reviews": "Repasos",
+      "added": "Palabras añadidas",
+      "reading": "Leyendo",
+      "activeDays": "Días activos"
+    },
+    "minutes": "min",
+    "chapters": {
+      "activity": "Actividad",
+      "memory": "Memoria",
+      "reading": "Lectura"
+    },
+    "daily": "Actividad diaria",
+    "forecast": "Próximos repasos",
+    "forecastNote_one": "{{count}} carta pendiente hoy · próximos 14 días",
+    "forecastNote_other": "{{count}} cartas pendientes hoy · próximos 14 días",
+    "today": "Hoy",
+    "cards_one": "{{day}}: {{count}} carta",
+    "cards_other": "{{day}}: {{count}} cartas",
+    "consistency": "Constancia",
+    "consistencyNote": "Últimas 26 semanas",
+    "activity_one": "{{day}}: {{count}} actividad",
+    "activity_other": "{{day}}: {{count}} actividades",
+    "less": "Menos",
+    "more": "Más",
+    "retention": "Retención",
+    "retentionGood": "Buen equilibrio: recuerdas la mayoría de lo programado.",
+    "retentionOk": "Aceptable. Si baja más, revisa las palabras marcadas como difíciles.",
+    "retentionLow": "Baja: demasiadas olvidadas. Reduce cartas nuevas por día o repasa las difíciles.",
+    "vocabStatus": "Estado del vocabulario",
+    "readingProgress": "Progreso de lectura",
+    "lastDays_one": "Último día",
+    "lastDays_other": "Últimos {{count}} días",
+    "period": "Periodo",
+    "periodOption": "{{count}} d",
+    "periodOptionLabel": "Últimos {{count}} días",
+    "empty": {
+      "title": "Aún no hay nada que contar",
+      "body": "Las estadísticas se llenan solas cuando lees y repasas. Abre un libro y toca tu primera palabra.",
+      "cta": "Ir a la biblioteca"
+    },
+    "reviewsSeries": "Repasos",
+    "addedSeries": "Palabras añadidas",
+    "seriesTooltip": "{{day}}: {{count}}",
+    "hardest": "Se te resisten",
+    "hardestNote": "Las que más veces has fallado",
+    "hardestEmpty": "Ninguna palabra se te resiste todavía.",
+    "lapses_one": "{{count}} fallo",
+    "lapses_other": "{{count}} fallos"
   }
 }

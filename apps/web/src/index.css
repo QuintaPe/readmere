@@ -9,6 +9,12 @@
 @custom-variant touch (@media (pointer: coarse));
 
 /* Zona pulsable mínima cómoda (~44px) para controles icónicos en táctil. */
+/* Fila desplazable en horizontal (chips en móvil) sin barra visible. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
 @utility tap-target {
   min-height: 2.75rem;
   min-width: 2.75rem;
@@ -341,13 +347,16 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Hairline label used for section indexes */
-.eyebrow {
-  font-size: var(--text-micro);
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-muted-foreground);
+/* Etiqueta en versalitas para índices y cifras. En la capa components
+   para que las utilidades (text-*, tracking-*) puedan ajustarla. */
+@layer components {
+  .eyebrow {
+    font-size: var(--text-micro);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
 }
 
 /* Book-style drop cap — opens body copy like a printed page */
@@ -437,19 +446,21 @@
    Sigue el tema del LECTOR, no el de la app (se puede leer en sepia con
    la app en oscuro). readerVars() fija las cuatro tintas base; aquí se
    derivan las demás para que los componentes solo usen clases. */
-.reader-ui {
-  color: var(--r-ink);
-  --r-ink-soft:    color-mix(in srgb, var(--r-ink) 70%, transparent);
-  --r-ink-dim:     color-mix(in srgb, var(--r-ink) 60%, transparent);
-  --r-ink-faint:   color-mix(in srgb, var(--r-ink) 50%, transparent);
-  --r-ink-ghost:   color-mix(in srgb, var(--r-ink) 22%, transparent);
-  --r-line:        color-mix(in srgb, var(--r-ink) 12%, transparent);
-  --r-wash:        color-mix(in srgb, var(--r-ink) 4%, transparent);
-  --r-accent-soft: color-mix(in srgb, var(--r-accent) 12%, transparent);
-  --r-accent-line: color-mix(in srgb, var(--r-accent) 22%, transparent);
-  /* Rojo mezclado con la tinta: se oscurece sobre papel claro y se aclara
-     en oscuro, así se lee en los tres temas. */
-  --r-danger:      color-mix(in oklab, oklch(0.6 0.2 25) 72%, var(--r-ink));
+@layer components {
+  .reader-ui {
+    color: var(--r-ink);
+    --r-ink-soft:    color-mix(in srgb, var(--r-ink) 70%, transparent);
+    --r-ink-dim:     color-mix(in srgb, var(--r-ink) 60%, transparent);
+    --r-ink-faint:   color-mix(in srgb, var(--r-ink) 50%, transparent);
+    --r-ink-ghost:   color-mix(in srgb, var(--r-ink) 22%, transparent);
+    --r-line:        color-mix(in srgb, var(--r-ink) 12%, transparent);
+    --r-wash:        color-mix(in srgb, var(--r-ink) 4%, transparent);
+    --r-accent-soft: color-mix(in srgb, var(--r-accent) 12%, transparent);
+    --r-accent-line: color-mix(in srgb, var(--r-accent) 22%, transparent);
+    /* Rojo mezclado con la tinta: se oscurece sobre papel claro y se aclara
+       en oscuro, así se lee en los tres temas. */
+    --r-danger:      color-mix(in oklab, oklch(0.6 0.2 25) 72%, var(--r-ink));
+  }
 }
 @utility reader-float {
   background: color-mix(in srgb, var(--r-paper) 95%, transparent);

@@ -11,29 +11,42 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/Field";
 import { Check } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
-import { createDeck } from "@/modules/decks";
+import { createDeck, updateDeck } from "@/modules/decks";
+import type { Deck } from "@/types";
 import { toast } from "sonner";
 import { COLORS } from "../constants";
+import { useTranslation } from "@/i18n";
 
 interface NewDeckDialogProps {
   onDone: () => void;
+  /** Con un mazo, el diálogo lo edita en vez de crear uno nuevo. */
+  deck?: Pick<Deck, "id" | "name" | "description" | "color">;
 }
 
-export default function NewDeckDialog({ onDone }: NewDeckDialogProps) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [color, setColor] = useState<string>(COLORS[0].hex);
+/** Crear o editar un mazo (nombre, descripción y color del lomo). */
+export default function NewDeckDialog({ onDone, deck }: NewDeckDialogProps) {
+  const editing = Boolean(deck);
+  const [name, setName] = useState(deck?.name ?? "");
+  const [description, setDescription] = useState(deck?.description ?? "");
+  const [color, setColor] = useState<string>(deck?.color ?? COLORS[0].hex);
   const [loading, setLoading] = useState(false);
+  const { t } = useTranslation(["study", "errors"]);
 
   async function save() {
     if (!name.trim()) return;
     setLoading(true);
     try {
-      await createDeck({ name: name.trim(), description: description.trim() || null, color });
-      toast.success("Mazo creado");
+      const data = { name: name.trim(), description: description.trim() || null, color };
+      if (deck) {
+        await updateDeck(deck.id, data);
+        toast.success(t("editDeck.saved"));
+      } else {
+        await createDeck(data);
+        toast.success(t("newDeck.created"));
+      }
       onDone();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Error al crear");
+      toast.error(error instanceof Error ? error.message : t(editing ? "errors:saveFailed" : "errors:createFailed"));
     } finally {
       setLoading(false);
     }
@@ -42,9 +55,9 @@ export default function NewDeckDialog({ onDone }: NewDeckDialogProps) {
   return (
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>Nuevo mazo</DialogTitle>
+        <DialogTitle>{t(editing ? "editDeck.title" : "newDeck.title")}</DialogTitle>
         <DialogDescription>
-          Agrupa palabras por tema o por libro para repasarlas juntas.
+          {t(editing ? "editDeck.description" : "newDeck.description")}
         </DialogDescription>
       </DialogHeader>
       <form
@@ -54,7 +67,7 @@ export default function NewDeckDialog({ onDone }: NewDeckDialogProps) {
           save();
         }}
       >
-        <Field label="Nombre" required>
+        <Field label={t("newDeck.name")} required>
           {(id) => (
             <Input
               id={id}
@@ -66,7 +79,7 @@ export default function NewDeckDialog({ onDone }: NewDeckDialogProps) {
             />
           )}
         </Field>
-        <Field label="Descripción">
+        <Field label={t("newDeck.descriptionField")}>
           {(id) => (
             <Textarea
               id={id}
@@ -77,10 +90,11 @@ export default function NewDeckDialog({ onDone }: NewDeckDialogProps) {
           )}
         </Field>
         <fieldset>
-          <legend className="mb-2 text-xs font-medium text-muted-foreground">Color del lomo</legend>
+          <legend className="mb-2 text-xs font-medium text-muted-foreground">{t("newDeck.color")}</legend>
           <div role="radiogroup" className="flex flex-wrap gap-2">
-            {COLORS.map(({ hex, name: colorName }) => {
+            {COLORS.map(({ hex, key }) => {
               const checked = color === hex;
+              const colorName = t(`newDeck.colors.${key}`);
               return (
                 <button
                   key={hex}
@@ -105,7 +119,9 @@ export default function NewDeckDialog({ onDone }: NewDeckDialogProps) {
         </fieldset>
         <DialogFooter>
           <Button type="submit" disabled={loading || !name.trim()}>
-            {loading ? "Creando…" : "Crear mazo"}
+            {editing
+              ? loading ? t("editDeck.saving") : t("editDeck.save")
+              : loading ? t("newDeck.creating") : t("newDeck.create")}
           </Button>
         </DialogFooter>
       </form>

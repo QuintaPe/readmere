@@ -8,7 +8,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: "autoUpdate",
+      // "prompt": la versión nueva espera a que el lector acepte el aviso
+      // (main.tsx). Con autoUpdate la página se recargaba sola, a veces en
+      // mitad de una lectura o de un repaso.
+      registerType: "prompt",
       manifest: {
         name: "Readmere",
         short_name: "Readmere",

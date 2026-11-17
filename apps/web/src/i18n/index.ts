@@ -2,6 +2,7 @@
 export { I18nProvider, LANGUAGE_STORAGE_KEY } from "./I18nProvider";
 export { useTranslation, type TFunction } from "./useTranslation";
 export { Trans } from "./Trans";
+export { tStatic } from "./static";
 export type { TOptions } from "./translate";
 export {
   UI_LANGUAGES,

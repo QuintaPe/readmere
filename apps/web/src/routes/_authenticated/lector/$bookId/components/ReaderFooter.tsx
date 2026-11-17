@@ -1,6 +1,7 @@
 import type { ReaderThemeColors } from "@/types/reader";
 import type { ReadingStats } from "../hooks/useEpubBook";
 import { useTranslation } from "@/i18n";
+import { readerVars } from "../lib/reader-theme";
 
 interface ReaderFooterProps {
   theme: ReaderThemeColors;
@@ -18,21 +19,17 @@ export default function ReaderFooter({ theme: t, stats }: ReaderFooterProps) {
 
   return (
     <footer
-      className="relative shrink-0 select-none px-4 pb-1.5 pt-2"
-      style={{ color: `${t.text}8c` }}
+      className="reader-ui relative shrink-0 select-none px-4 pb-2 pt-2.5 text-(--r-ink-soft)"
+      style={readerVars(t)}
     >
-      {/* Filete de progreso del libro */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-px"
-        style={{ background: `${t.text}14` }}
-      >
+      {/* Filete de progreso del libro (2 px: con 1 px apenas se veía) */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-(--r-line)">
         <div
-          className="h-full transition-[width] duration-400"
-          style={{ width: `${pct}%`, background: `${t.link}99` }}
+          className="h-full bg-(--r-accent) opacity-70 transition-[width] duration-400"
+          style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 text-micro tabular-nums">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 text-xs tabular-nums">
         <span>
           {mins === null
             ? " "

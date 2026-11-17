@@ -22,11 +22,11 @@ export default function WordRow({
   onToggleSelect,
   onOpenDetail,
 }: WordRowProps) {
-  const { t } = useTranslation("study");
+  const { t, i18n } = useTranslation("study");
   const level = srsToLevel(w.srsInterval, w.srsReps);
   const ignored = w.status === "ignored";
   const color = ignored ? "var(--status-ignored)" : levelColor(level);
-  const due = srsDueLabel(w.srsDue);
+  const due = srsDueLabel(w.srsDue, undefined, i18n.language);
 
   return (
     <li

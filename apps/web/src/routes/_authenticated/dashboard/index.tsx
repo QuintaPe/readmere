@@ -150,9 +150,12 @@ export default function Dashboard() {
                   {current.author || t("common:noAuthor")}
                 </p>
                 <div className="mt-auto pt-5">
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground figures">
+                  <div className="flex items-center gap-3 figures">
                     <ProgressRule value={currentPct} />
-                    <span className="shrink-0">{currentPct} %</span>
+                    <span className="shrink-0 font-display text-lg font-medium leading-none">
+                      {currentPct}
+                      <span className="ml-0.5 font-sans text-xs font-normal text-muted-foreground">%</span>
+                    </span>
                   </div>
                   <Link
                     to={`/lector/${current.id}`}
@@ -195,12 +198,25 @@ export default function Dashboard() {
           <p id="dash-today" className="eyebrow">
             {t("today.title")}
           </p>
-          <p className="mt-3 font-display text-5xl font-medium leading-none figures">
-            {due}
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {due === 0 ? t("today.upToDate") : t("today.due", { count: due })}
-          </p>
+          {/* Con repasos pendientes, la cifra manda; sin ellos, un "0" enorme
+              se leía como un error: mejor decirlo con palabras. */}
+          {due > 0 ? (
+            <>
+              <p className="mt-3 font-display text-5xl font-medium leading-none figures">
+                {due}
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t("today.due", { count: due })}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 font-display text-3xl font-medium leading-tight">
+                {t("today.allClear")}
+              </p>
+              <p className="mt-1.5 text-sm text-muted-foreground">{t("today.upToDate")}</p>
+            </>
+          )}
           <Link
             to="/flashcards"
             viewTransition
@@ -237,21 +253,21 @@ export default function Dashboard() {
       </div>
 
       {/* ── Cifras ──────────────────────────────────────────────────────── */}
-      <FigureRow>
+      {/* Tres cifras: en móvil, en una fila (en dos columnas la tercera
+          quedaba huérfana) */}
+      <FigureRow className="max-sm:grid-cols-3 max-sm:divide-x max-sm:[&>*]:px-3 max-sm:[&>*:first-child]:pl-0 max-sm:[&>*:last-child]:pr-0 max-sm:[&_.eyebrow]:tracking-[0.1em]">
         <Figure
           label={t("figures.vocabulary")}
           value={data?.totalWords ?? 0}
           hint={t("figures.vocabularyHint")}
         />
+        {/* Racha y récord en una sola cifra: eran dos columnas casi iguales
+            compitiendo con la racha de la cabecera. */}
         <Figure
           label={t("figures.streak")}
           value={streak}
           unit={t("figures.day", { count: streak })}
-        />
-        <Figure
-          label={t("figures.record")}
-          value={longest}
-          unit={t("figures.day", { count: longest })}
+          hint={t("figures.recordHint", { count: Math.max(longest, streak) })}
         />
         <Figure
           label={t("figures.doneToday")}

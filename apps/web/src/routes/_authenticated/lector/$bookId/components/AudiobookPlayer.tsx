@@ -8,6 +8,7 @@ import { useState } from "react";
 import type { AudiobookState, AudiobookControls } from "../hooks/useAudiobook";
 import SeekBar from "./SeekBar";
 import type { ReaderThemeColors } from "@/types/reader";
+import { useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { readerVars } from "../lib/reader-theme";
 import { useIsPhone } from "@/hooks/use-mobile";
@@ -50,6 +51,7 @@ export default function AudiobookPlayer({
   // Teléfono (táctil + estrecho): layout compacto de 3 filas. iPad y
   // escritorio comparten la fila única clásica.
   const isPhone = useIsPhone();
+  const { t: tr } = useTranslation("reader");
   const [showSpeed, setShowSpeed] = useState(false);
   const [showVolume, setShowVolume] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -75,7 +77,11 @@ export default function AudiobookPlayer({
     return (
       <button
         onClick={controls.pickFile}
-        title={hasStored ? `Reconectar: ${state.savedFileName}` : "Vincular audiolibro"}
+        title={
+          hasStored
+            ? tr("audio.reconnect", { name: state.savedFileName ?? "" })
+            : tr("audio.link")
+        }
         style={readerVars(t)}
         className={cn(
           "reader-ui reader-float fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-50",
@@ -87,7 +93,7 @@ export default function AudiobookPlayer({
         <Headphones size={14} />
         {hasStored
           ? <span className="max-w-36 truncate">{state.savedFileName}</span>
-          : <span>audiolibro</span>}
+          : <span>{tr("audio.audiobookShort")}</span>}
       </button>
     );
   }
@@ -98,7 +104,7 @@ export default function AudiobookPlayer({
     <>
       {sleepTimerLabel && (
         <span
-          title="Temporizador de apagado activo"
+          title={tr("audio.sleepTimerActive")}
           className="flex items-center gap-[3px] text-micro font-semibold text-(--r-accent) figures"
         >
           <Moon size={11} />
@@ -107,7 +113,7 @@ export default function AudiobookPlayer({
       )}
       {state.opfsSaving && (
         <span className="text-micro text-(--r-ink-faint) figures">
-          {Math.round(state.opfsSaveProgress * 100)}%
+          {Math.round(state.opfsSaveProgress * 100)} %
         </span>
       )}
       {mappingLoading && !state.opfsSaving && (
@@ -119,7 +125,7 @@ export default function AudiobookPlayer({
   const speedBtn = (
     <button
       onClick={() => { setShowSpeed((s) => !s); setShowVolume(false); setShowSettings(false); }}
-      aria-label={`Velocidad de reproducción: ${state.playbackRate}×`}
+      aria-label={tr("audio.speedCurrent", { rate: state.playbackRate })}
       aria-expanded={showSpeed}
       className={cn(
         TOGGLE,
@@ -135,8 +141,8 @@ export default function AudiobookPlayer({
   const expandBtn = onEnterAudioMode && (
     <button
       onClick={() => { closeAll(); onEnterAudioMode(); }}
-      title="Modo audiolibro"
-      aria-label="Modo audiolibro a pantalla completa"
+      title={tr("audio.fullMode")}
+      aria-label={tr("audio.fullModeAria")}
       className={cn(ICON_BTN, "text-(--r-ink-dim)")}
     >
       <Expand size={14} />
@@ -146,8 +152,8 @@ export default function AudiobookPlayer({
   const settingsBtn = (
     <button
       onClick={() => { setShowSettings((s) => !s); setShowSpeed(false); setShowVolume(false); }}
-      title="Ajustes"
-      aria-label="Ajustes del audiolibro"
+      title={tr("audio.settings")}
+      aria-label={tr("audio.settingsAria")}
       aria-expanded={showSettings}
       className={cn(ICON_BTN, showSettings || scrollSync ? "text-(--r-accent)" : "text-(--r-ink-dim)")}
     >
@@ -157,27 +163,27 @@ export default function AudiobookPlayer({
 
   const transport = (
     <div className="flex items-center gap-3 touch:gap-2.5">
-      <GhostBtn label="Capítulo anterior" onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev}>
+      <GhostBtn label={tr("prevChapter")} onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev}>
         <SkipBack size={17} />
       </GhostBtn>
 
-      <GhostBtn label="Retroceder 10 segundos" onClick={() => controls.skip(-10)}>
+      <GhostBtn label={tr("audio.back10Long")} onClick={() => controls.skip(-10)}>
         <SkipGlyph dir="back" />
       </GhostBtn>
 
       <button
         onClick={controls.togglePlay}
-        aria-label={state.isPlaying ? "Pausar" : "Reproducir"}
+        aria-label={state.isPlaying ? tr("audio.pause") : tr("audio.play")}
         className="grid size-9 shrink-0 place-items-center rounded-full bg-(--r-accent) text-(--r-on-accent) transition-opacity hover:opacity-85 touch:size-11"
       >
         {state.isPlaying ? <Pause size={15} /> : <Play size={15} />}
       </button>
 
-      <GhostBtn label="Avanzar 10 segundos" onClick={() => controls.skip(10)}>
+      <GhostBtn label={tr("audio.forward10Long")} onClick={() => controls.skip(10)}>
         <SkipGlyph dir="forward" />
       </GhostBtn>
 
-      <GhostBtn label="Capítulo siguiente" onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext}>
+      <GhostBtn label={tr("nextChapter")} onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext}>
         <SkipForward size={17} />
       </GhostBtn>
     </div>
@@ -216,7 +222,7 @@ export default function AudiobookPlayer({
           <VolumeX size={12} className="shrink-0 text-(--r-ink-dim)" />
           <input
             type="range" min={0} max={1} step={0.02}
-            aria-label="Volumen"
+            aria-label={tr("audio.volume")}
             value={volume}
             onChange={(e) => controls.setVolume(Number(e.target.value))}
             className="h-[3px] w-20 cursor-pointer accent-(--r-accent)"
@@ -238,7 +244,7 @@ export default function AudiobookPlayer({
                 key={r}
                 onClick={() => { controls.setRate(r); setShowSpeed(false); }}
                 aria-pressed={on}
-                aria-label={`Velocidad ${r}×`}
+                aria-label={tr("audio.speedValue", { rate: r })}
                 className={cn(
                   "rounded-md px-[9px] py-1 text-micro figures transition-colors touch:px-[11px] touch:py-2.5",
                   on ? "bg-(--r-accent-soft) font-semibold text-(--r-accent)" : "text-(--r-ink-soft)",
@@ -257,13 +263,13 @@ export default function AudiobookPlayer({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
               <Navigation size={12} className={scrollSync ? "text-(--r-accent)" : "text-(--r-ink-dim)"} />
-              <span className="text-micro">Seguir texto</span>
+              <span className="text-micro">{tr("audio.followText")}</span>
             </div>
             <button
               onClick={onToggleScrollSync}
               role="switch"
               aria-checked={!!scrollSync}
-              aria-label="Seguir el texto mientras suena"
+              aria-label={tr("audio.followTextAria")}
               className={cn(
                 "relative h-[18px] w-8 shrink-0 rounded-full transition-colors",
                 scrollSync ? "bg-(--r-accent)" : "bg-(--r-ink-ghost)",
@@ -283,18 +289,18 @@ export default function AudiobookPlayer({
               onClick={() => { onResetMapping(); closeAll(); }}
               className="py-0.5 text-left text-micro text-(--r-ink-soft) transition-opacity hover:opacity-60 touch:py-2"
             >
-              Resetear mapeo de capítulos
+              {tr("audio.resetMapping")}
             </button>
           )}
 
           {/* Desfase de la línea — solo si "seguir" está activo */}
           {scrollSync && onAdjustCursor && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-micro text-(--r-ink-soft)">Línea</span>
+              <span className="text-micro text-(--r-ink-soft)">{tr("audio.line")}</span>
               <div className="flex items-center gap-0.5">
                 <button
                   onClick={() => onAdjustCursor(-2)}
-                  aria-label="Adelantar la línea resaltada 2 segundos"
+                  aria-label={tr("audio.lineEarlier")}
                   className={STEP_BTN}
                 >−</button>
                 <span
@@ -307,7 +313,7 @@ export default function AudiobookPlayer({
                 </span>
                 <button
                   onClick={() => onAdjustCursor(2)}
-                  aria-label="Retrasar la línea resaltada 2 segundos"
+                  aria-label={tr("audio.lineLater")}
                   className={STEP_BTN}
                 >+</button>
               </div>
@@ -321,7 +327,7 @@ export default function AudiobookPlayer({
               onClick={() => { closeAll(); controls.removeFile(); }}
               className="py-2 text-left text-micro text-(--r-danger) transition-opacity hover:opacity-60"
             >
-              Desvincular audiolibro
+              {tr("audio.unlinkAria")}
             </button>
           )}
         </div>
@@ -355,7 +361,7 @@ export default function AudiobookPlayer({
               <div className="flex flex-1 items-center gap-1.5">
                 <button
                   onClick={() => { setShowVolume((s) => !s); setShowSpeed(false); setShowSettings(false); }}
-                  aria-label="Volumen"
+                  aria-label={tr("audio.volume")}
                   aria-expanded={showVolume}
                   className={cn(
                     TOGGLE,
@@ -379,8 +385,8 @@ export default function AudiobookPlayer({
                 <button
                   onClick={controls.removeFile}
                   className="flex p-0.5 text-(--r-ink-faint) transition-opacity hover:opacity-60 touch:p-2.5"
-                  title="Desvincular"
-                  aria-label="Desvincular audiolibro"
+                  title={tr("audio.unlink")}
+                  aria-label={tr("audio.unlinkAria")}
                 >
                   <X size={12} />
                 </button>

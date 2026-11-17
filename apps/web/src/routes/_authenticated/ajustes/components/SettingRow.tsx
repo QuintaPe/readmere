@@ -6,7 +6,7 @@ interface SettingRowProps {
 
 export default function SettingRow({ label, hint, children }: SettingRowProps) {
   return (
-    <div className="flex flex-col gap-3 border-b border-border py-4 last:border-b-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+    <div className="flex flex-col gap-3 border-b border-border py-4 last:border-b-0 sm:min-h-[4.25rem] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">{label}</p>
         {hint && (

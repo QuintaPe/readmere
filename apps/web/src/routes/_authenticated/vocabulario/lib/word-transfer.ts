@@ -60,7 +60,7 @@ export function parseWordsCsv(
   text: string,
 ): { rows: ImportedWordRow[] } | { error: string } {
   const { headers, records } = parseCsv(text);
-  if (!headers.includes("term")) return { error: "CSV debe tener columna 'term'" };
+  if (!headers.includes("term")) return { error: "errors:csvNoTerm" };
   const rows = records
     .map((r) => ({
       term: r.term?.trim(),
@@ -70,6 +70,6 @@ export function parseWordsCsv(
       language: r.language?.trim() || "en",
     }))
     .filter((r): r is ImportedWordRow => !!r.term);
-  if (!rows.length) return { error: "Sin filas válidas" };
+  if (!rows.length) return { error: "errors:csvEmpty" };
   return { rows };
 }

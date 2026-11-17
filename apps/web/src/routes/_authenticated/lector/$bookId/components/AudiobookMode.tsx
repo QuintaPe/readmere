@@ -10,6 +10,7 @@ import SeekBar from "./SeekBar";
 import type { ReaderThemeColors } from "@/types/reader";
 import { cn, isTouchDevice } from "@/lib/utils";
 import { readerVars } from "../lib/reader-theme";
+import { useTranslation } from "@/i18n";
 import { useIsPhone } from "@/hooks/use-mobile";
 
 // Modo solo audiolibro: reproductor a pantalla completa (portada, capítulo,
@@ -49,6 +50,7 @@ export default function AudiobookMode({
   sleepTimer, onExit,
 }: Props) {
   const isPhone = useIsPhone();
+  const { t: tr } = useTranslation("reader");
   const [popup, setPopup] = useState<Popup>("none");
 
   const volume = state.volume ?? 1;
@@ -71,7 +73,10 @@ export default function AudiobookMode({
   const hasPrev = idx > 0;
   const hasNext = idx < state.chapters.length - 1;
 
-  const timerLabel = sleepTimerLabel(sleepTimer.timer);
+  const timerLabel = sleepTimerLabel(
+    sleepTimer.timer,
+    tr("audio.endOfChapterShort"),
+  );
 
   // Esc sale del modo; espacio pausa/reanuda. En captura y cortando la
   // propagación para que el mapa de teclas del lector (Esc = salir de
@@ -103,17 +108,21 @@ export default function AudiobookMode({
       <div className="flex shrink-0 items-center justify-between px-[18px] pt-[max(14px,env(safe-area-inset-top,0px))] pb-3.5">
         <button
           onClick={onExit}
-          title={isTouchDevice ? "Volver a la lectura" : "Volver a la lectura (Esc)"}
+          title={
+            isTouchDevice
+              ? tr("audio.backToReading")
+              : tr("audio.backToReadingEsc")
+          }
           className="flex items-center gap-1.5 rounded-full border border-(--r-line) px-2.5 py-1.5 text-xs font-medium text-(--r-ink-dim) transition-opacity hover:opacity-60 touch:px-3.5 touch:py-2.5"
         >
           <ChevronDown size={14} />
-          <span>Volver a la lectura</span>
+          <span>{tr("audio.backToReading")}</span>
         </button>
 
         {timerLabel && (
           <button
             onClick={(e) => { e.stopPropagation(); setPopup(popup === "sleep" ? "none" : "sleep"); }}
-            title="Temporizador activo"
+            title={tr("audio.timerActive")}
             className="flex items-center gap-1.5 rounded-full border border-(--r-accent-line) bg-(--r-accent-soft) px-3 py-1.5 text-xs font-semibold text-(--r-accent) figures transition-opacity hover:opacity-75"
           >
             <Moon size={13} />
@@ -142,7 +151,7 @@ export default function AudiobookMode({
 
         <div className="max-w-[min(560px,90vw)] text-center">
           <p className="mb-1 truncate font-display text-xl font-medium">
-            {bookTitle ?? state.fileName ?? "Audiolibro"}
+            {bookTitle ?? state.fileName ?? tr("audio.audiobook")}
           </p>
           <p className="truncate text-sm text-(--r-ink-dim)">
             {chTitle || state.fileName}
@@ -173,7 +182,7 @@ export default function AudiobookMode({
             <span>{fmt(chElapsed)}</span>
             {hasChapters && state.duration > 0 && (
               <span className="text-(--r-ink-faint)">
-                total {fmt(state.currentTime)} / {fmt(state.duration)} · {Math.round(totalPct)}%
+                total {fmt(state.currentTime)} / {fmt(state.duration)} · {Math.round(totalPct)} %
               </span>
             )}
             <span>{fmt(chDur)}</span>
@@ -183,11 +192,11 @@ export default function AudiobookMode({
         {/* Transporte. En táctil el hueco cede con el ancho: en un móvil de
             320-375px los cinco botones con su zona pulsable no caben con 26px. */}
         <div className="flex items-center justify-center gap-[26px] touch:gap-[clamp(6px,3vw,26px)]">
-          <BigGhost onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev || !hasChapters} title="Capítulo anterior">
+          <BigGhost onClick={() => hasPrev && controls.goToChapter(idx - 1)} faded={!hasPrev || !hasChapters} title={tr("prevChapter")}>
             <SkipBack size={22} />
           </BigGhost>
 
-          <BigGhost onClick={() => controls.skip(-10)} title="Retroceder 10 s">
+          <BigGhost onClick={() => controls.skip(-10)} title={tr("audio.back10")}>
             <BigSkipGlyph dir="back" />
           </BigGhost>
 
@@ -195,19 +204,19 @@ export default function AudiobookMode({
             onClick={controls.togglePlay}
             title={
               isTouchDevice
-                ? state.isPlaying ? "Pausar" : "Reproducir"
-                : state.isPlaying ? "Pausar (espacio)" : "Reproducir (espacio)"
+                ? state.isPlaying ? tr("audio.pause") : tr("audio.play")
+                : state.isPlaying ? tr("audio.pauseKey") : tr("audio.playKey")
             }
             className="grid size-16 shrink-0 place-items-center rounded-full bg-(--r-accent) text-(--r-on-accent) shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] transition-[opacity,transform] hover:opacity-90 active:scale-95"
           >
             {state.isPlaying ? <Pause size={26} /> : <Play size={26} className="ml-[3px]" />}
           </button>
 
-          <BigGhost onClick={() => controls.skip(10)} title="Avanzar 10 s">
+          <BigGhost onClick={() => controls.skip(10)} title={tr("audio.forward10")}>
             <BigSkipGlyph dir="forward" />
           </BigGhost>
 
-          <BigGhost onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext || !hasChapters} title="Capítulo siguiente">
+          <BigGhost onClick={() => hasNext && controls.goToChapter(idx + 1)} faded={!hasNext || !hasChapters} title={tr("nextChapter")}>
             <SkipForward size={22} />
           </BigGhost>
         </div>
@@ -239,7 +248,7 @@ export default function AudiobookMode({
             <PillBtn
               active={popup === "speed"}
               onClick={() => setPopup(popup === "speed" ? "none" : "speed")}
-              title="Velocidad"
+              title={tr("audio.speed")}
             >
               <Gauge size={14} />
               <span className="figures">{state.playbackRate}×</span>
@@ -255,7 +264,7 @@ export default function AudiobookMode({
                   <VolumeX size={12} className="shrink-0 text-(--r-ink-dim)" />
                   <input
                     type="range" min={0} max={1} step={0.02}
-                    aria-label="Volumen"
+                    aria-label={tr("audio.volume")}
                     value={volume}
                     onChange={(e) => controls.setVolume(Number(e.target.value))}
                     className="h-[3px] w-[110px] cursor-pointer accent-(--r-accent) touch:h-1.5 touch:w-[150px]"
@@ -269,7 +278,7 @@ export default function AudiobookMode({
               <PillBtn
                 active={popup === "volume"}
                 onClick={() => setPopup(popup === "volume" ? "none" : "volume")}
-                title="Volumen"
+                title={tr("audio.volume")}
               >
                 <VolumeIcon size={14} />
               </PillBtn>
@@ -280,14 +289,14 @@ export default function AudiobookMode({
           <div className="relative">
             {popup === "sleep" && (
               <PopupCard column>
-                <span className="px-1 py-0.5 text-micro font-semibold uppercase tracking-[0.22em] text-(--r-ink-dim)">Apagar en</span>
+                <span className="px-1 py-0.5 text-micro font-semibold uppercase tracking-[0.22em] text-(--r-ink-dim)">{tr("audio.sleepIn")}</span>
                 {SLEEP_MINUTES.map((m) => (
                   <SleepOption
                     key={m}
                     active={sleepTimer.timer.mode === "minutes" && sleepTimer.timer.totalSec === m * 60}
                     onClick={() => { sleepTimer.startMinutes(m); setPopup("none"); }}
                   >
-                    {m} min
+                    {tr("audio.minutes", { count: m })}
                   </SleepOption>
                 ))}
                 <SleepOption
@@ -295,11 +304,11 @@ export default function AudiobookMode({
                   disabled={!hasChapters}
                   onClick={() => { sleepTimer.startEndOfChapter(); setPopup("none"); }}
                 >
-                  Final del capítulo
+                  {tr("audio.endOfChapter")}
                 </SleepOption>
                 {sleepTimer.timer.mode !== "off" && (
                   <SleepOption danger onClick={() => { sleepTimer.cancel(); setPopup("none"); }}>
-                    Desactivar
+                    {tr("audio.disable")}
                   </SleepOption>
                 )}
               </PopupCard>
@@ -307,7 +316,7 @@ export default function AudiobookMode({
             <PillBtn
               active={popup === "sleep" || sleepTimer.timer.mode !== "off"}
               onClick={() => setPopup(popup === "sleep" ? "none" : "sleep")}
-              title="Temporizador de apagado"
+              title={tr("audio.sleepTimer")}
             >
               <Moon size={14} />
               {timerLabel && <span className="figures">{timerLabel}</span>}

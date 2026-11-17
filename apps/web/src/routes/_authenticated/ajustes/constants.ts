@@ -1,5 +1,7 @@
 import { Moon, Sun, Monitor } from "lucide-react";
 
+// `label` es solo el respaldo: en pantalla se muestra el nombre en el idioma
+// de la interfaz (lib/language-name.ts).
 export const LANGS = [
   { v: "es", label: "Español", flag: "🇪🇸" },
   { v: "en", label: "Inglés", flag: "🇬🇧" },
@@ -14,8 +16,9 @@ export const LANGS = [
   { v: "ar", label: "Árabe", flag: "🇸🇦" },
 ] as const;
 
+// Etiqueta: settings:theme.<v>
 export const THEMES = [
-  { v: "dark", label: "Oscuro", icon: Moon },
-  { v: "light", label: "Claro", icon: Sun },
-  { v: "system", label: "Sistema", icon: Monitor },
+  { v: "dark", icon: Moon },
+  { v: "light", icon: Sun },
+  { v: "system", icon: Monitor },
 ] as const;

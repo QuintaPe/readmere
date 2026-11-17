@@ -16,6 +16,16 @@ export function createDeck(data: {
   });
 }
 
+export function updateDeck(
+  id: string,
+  data: { name?: string; description?: string | null; color?: string },
+): Promise<void> {
+  return fetchApi(`/decks/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
 export function deleteDeck(id: string): Promise<void> {
   return fetchApi(`/decks/${id}`, { method: "DELETE" });
 }

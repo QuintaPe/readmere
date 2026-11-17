@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { fetchApi } from "@/lib/api";
 import { toast } from "sonner";
+import { tStatic } from "@/i18n/static";
 import type { BookmarkEntry } from "@/types/reader";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -79,9 +80,9 @@ export function useBookmarks({
       setBookmarkNote("");
       setBookmarkPhrase("");
       setShowAddBookmark(false);
-      toast.success("Marcador guardado");
+      toast.success(tStatic("reader:bookmark.saved"));
     } catch {
-      toast.error("Error al guardar el marcador");
+      toast.error(tStatic("errors:bookmarkSave"));
     }
   }
 
@@ -90,7 +91,7 @@ export function useBookmarks({
       await fetchApi(`/bookmarks/${id}`, { method: "DELETE" });
       setBookmarks((prev) => prev.filter((b) => b.id !== id));
     } catch {
-      toast.error("Error al eliminar el marcador");
+      toast.error(tStatic("errors:bookmarkDelete"));
     }
   }
 

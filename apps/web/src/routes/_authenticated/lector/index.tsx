@@ -10,7 +10,7 @@ import { addDemoBook, findDemoBook } from "@/lib/demo-book";
 import { activeAiProvider } from "@/lib/ai.functions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
-import { useTranslation } from "@/i18n";
+import { Trans, useTranslation } from "@/i18n";
 import { EmptyState } from "@/components/EmptyState";
 import { BookCover } from "@/components/BookCover";
 import { ProgressRule } from "@/components/ProgressRule";
@@ -87,7 +87,7 @@ export default function Library() {
       if (filePath) deleteEpubFromStorage(filePath).catch(() => {});
     },
     onDeleted: invalidateBooks,
-    label: "Libro eliminado",
+    label: t("deleted"),
   });
 
   const genres = useMemo(
@@ -148,8 +148,8 @@ export default function Library() {
 
   async function handleUpload(file: File) {
     if (!file.name.toLowerCase().endsWith(".epub"))
-      return toast.error("Solo archivos EPUB");
-    if (file.size > 50 * 1024 * 1024) return toast.error("Máximo 50MB");
+      return toast.error(t("onlyEpub"));
+    if (file.size > 50 * 1024 * 1024) return toast.error(t("tooBig"));
 
     let title = file.name.replace(/\.epub$/i, "");
     let author: string | null = null;
@@ -198,10 +198,10 @@ export default function Library() {
         genre: metadata?.genre,
         publishedYear: metadata?.publishedYear,
       });
-      toast.success("Libro añadido");
+      toast.success(t("added"));
       invalidateBooks();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al subir");
+      toast.error(e instanceof Error ? e.message : t("errors:uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -228,7 +228,7 @@ export default function Library() {
         state: { coverPath: created.coverPath, title: created.title },
       });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al añadir el libro");
+      toast.error(e instanceof Error ? e.message : t("errors:addBookFailed"));
     } finally {
       setAddingDemo(false);
     }
@@ -300,9 +300,12 @@ export default function Library() {
             <p className="mt-1 truncate text-sm text-muted-foreground">
               {reading.author || t("common:noAuthor")}
             </p>
-            <div className="mt-4 flex max-w-sm items-center gap-3 text-xs text-muted-foreground figures">
+            <div className="mt-4 flex max-w-sm items-center gap-3 figures">
               <ProgressRule value={readingPct} />
-              <span className="shrink-0">{readingPct} %</span>
+              <span className="shrink-0 font-display text-lg font-medium leading-none">
+                {readingPct}
+                <span className="ml-0.5 font-sans text-xs font-normal text-muted-foreground">%</span>
+              </span>
             </div>
             <Link
               to={`/lector/${reading.id}`}
@@ -318,8 +321,8 @@ export default function Library() {
 
       {books.length > 0 && (
         <div className="mt-8 space-y-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="h-10 pl-9 touch:h-11"
@@ -335,7 +338,7 @@ export default function Library() {
                 setSortBy(v as "recent" | "alpha" | "progress" | "year")
               }
             >
-              <SelectTrigger className="h-10 w-full touch:h-11 sm:w-44">
+              <SelectTrigger className="h-10 shrink-0 touch:h-11 max-sm:w-36 sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -350,7 +353,7 @@ export default function Library() {
             <div
               role="group"
               aria-label={t("genreFilter")}
-              className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+              className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
             >
               {["all", ...genres].map((g) => {
                 const active = genreFilter === g;
@@ -403,7 +406,7 @@ export default function Library() {
       ) : books.length === 0 ? (
         <EmptyState
           className="mt-10"
-          title="Así funciona Readmere"
+          title={t("empty.title")}
           actions={
             <>
               <Button
@@ -412,7 +415,7 @@ export default function Library() {
                 className="gap-2"
               >
                 <Upload className="h-4 w-4" />
-                {uploading ? "Subiendo..." : "Subir mi primer libro"}
+                {uploading ? t("uploading") : t("empty.uploadFirst")}
               </Button>
               <Button
                 variant="outline"
@@ -421,18 +424,16 @@ export default function Library() {
                 className="gap-2"
               >
                 <BookOpen className="h-4 w-4" />
-                {addingDemo
-                  ? "Preparando..."
-                  : "Probar con Alicia en el País de las Maravillas"}
+                {addingDemo ? t("empty.preparing") : t("empty.tryDemo")}
               </Button>
             </>
           }
         >
           <ol className="mx-auto mt-4 grid max-w-2xl gap-6 text-left sm:grid-cols-3">
             {[
-              "Sube un EPUB (o abre el libro de ejemplo).",
-              "Toca cualquier palabra mientras lees para traducirla y guardarla.",
-              "Repásala con flashcards justo cuando la ibas a olvidar.",
+              t("empty.step1"),
+              t("empty.step2"),
+              t("empty.step3"),
             ].map((text, i) => (
               <li key={i} className="border-t border-border pt-3">
                 <span className="font-display text-2xl font-medium text-muted-foreground figures">
@@ -445,15 +446,18 @@ export default function Library() {
 
           {!activeAiProvider() && (
             <p className="mx-auto mt-8 max-w-sm text-xs leading-relaxed">
-              Las traducciones al tocar una palabra usan una clave de IA
-              gratuita (Groq o Gemini).{" "}
-              <Link
-                to="/ajustes"
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Configúrala en Ajustes
-              </Link>{" "}
-              en un minuto.
+              <Trans
+                t={t}
+                i18nKey="empty.aiNote"
+                components={{
+                  link: (
+                    <Link
+                      to="/ajustes"
+                      className="font-medium text-primary underline-offset-4 hover:underline"
+                    />
+                  ),
+                }}
+              />
             </p>
           )}
         </EmptyState>

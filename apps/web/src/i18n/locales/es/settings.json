@@ -4,7 +4,8 @@
     "languages": "Idiomas",
     "study": "Estudio",
     "appearance": "Apariencia",
-    "ai": "Inteligencia Artificial"
+    "ai": "Inteligencia Artificial",
+    "data": "Tus datos"
   },
   "name": "Nombre",
   "nameHint": "Cómo apareces en la app",
@@ -31,11 +32,29 @@
     "explanation": "La IA traduce las palabras que tocas mientras lees, rellena sus fichas (definición, ejemplo, fonética, sinónimos, nivel CEFR) y busca los datos de tus libros. Elige un servicio y pega su clave; solo se guarda en tu navegador, nunca en nuestro servidor.",
     "service": "Servicio de IA",
     "apiKeyLabel": "Clave API de {{provider}}",
-    "getKey": "Conseguir clave →"
+    "getKey": "Conseguir clave →",
+    "notes": {
+      "freeFast": "gratis y rápido (recomendado)",
+      "free": "gratis",
+      "manyModels": "muchos modelos",
+      "paid": "de pago",
+      "freeTier": "tiene capa gratis",
+      "paidCheap": "de pago (barato)"
+    }
   },
   "saveChanges": "Guardar cambios",
   "saving": "Guardando...",
   "signOut": "Cerrar sesión",
   "saved": "Cambios guardados",
-  "saveError": "Error al guardar"
+  "saveError": "Error al guardar",
+  "dirty": "Tienes cambios sin guardar",
+  "discard": "Descartar",
+  "export": {
+    "title": "Descargar mis datos",
+    "hint": "Vocabulario, libros, mazos y perfil en un archivo JSON. Los EPUB no se incluyen.",
+    "button": "Descargar JSON",
+    "working": "Preparando…",
+    "done": "Datos descargados",
+    "failed": "No se pudieron descargar los datos"
+  }
 }

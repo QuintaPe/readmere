@@ -8,6 +8,8 @@ import { startReviewQueueSync } from "@/lib/review-queue";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import GlobalSearch from "@/components/GlobalSearch";
+import { ConnectionStatus } from "@/components/ConnectionStatus";
+import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { AppLoader } from "@/components/AppLoader";
 import { BrandLogo } from "@/components/BrandLogo";
 import { MobileTabBar } from "@/components/MobileTabBar";
@@ -17,6 +19,7 @@ import { ShieldCheck } from "lucide-react";
 
 function ImpersonationBanner() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   if (!isImpersonating()) return null;
 
   function exitImpersonation() {
@@ -29,13 +32,13 @@ function ImpersonationBanner() {
     <div className="flex items-center justify-between border-b border-warning/40 bg-warning/15 px-4 py-1.5 text-xs text-foreground">
       <div className="flex items-center gap-2">
         <ShieldCheck className="h-3.5 w-3.5" />
-        Estás impersonando a un usuario como administrador
+        {t("impersonation.banner")}
       </div>
       <button
         onClick={exitImpersonation}
         className="font-semibold underline hover:no-underline"
       >
-        Volver al admin
+        {t("impersonation.exit")}
       </button>
     </div>
   );
@@ -128,7 +131,10 @@ export default function ProtectedRoute() {
                   <BrandLogo size="sm" to="/dashboard" markOnly />
                 </span>
                 <SectionTitle />
-                <GlobalSearch />
+                <div className="ml-auto flex items-center gap-2">
+                  <ConnectionStatus />
+                  <GlobalSearch />
+                </div>
               </header>
             )}
             <main
@@ -145,6 +151,7 @@ export default function ProtectedRoute() {
           </div>
         </div>
         {!chromeHidden && !inReader && <MobileTabBar />}
+        <KeyboardShortcuts />
       </SidebarProvider>
     </AuthContext.Provider>
   );

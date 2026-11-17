@@ -18,12 +18,16 @@ function readQueue(): Record<string, QueuedReview> {
   }
 }
 
+/** Evento en window cada vez que cambia la cola (para el indicador). */
+export const REVIEW_QUEUE_EVENT = "review-queue-change";
+
 function writeQueue(q: Record<string, QueuedReview>) {
   try {
     localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
   } catch {
     /* localStorage lleno: el repaso se pierde, igual que antes de la cola */
   }
+  window.dispatchEvent(new Event(REVIEW_QUEUE_EVENT));
 }
 
 export function enqueueReview(wordId: string, update: SrsUpdate) {

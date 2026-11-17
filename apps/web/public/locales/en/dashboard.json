@@ -18,6 +18,7 @@
   },
   "today": {
     "title": "Today",
+    "allClear": "All caught up",
     "due_one": "card to review",
     "due_other": "cards to review",
     "upToDate": "Nothing due: you're all caught up.",
@@ -31,8 +32,9 @@
   "figures": {
     "vocabulary": "Vocabulary",
     "vocabularyHint": "saved words",
-    "streak": "Current streak",
-    "record": "Best streak",
+    "streak": "Streak",
+    "recordHint_one": "best: {{count}} day",
+    "recordHint_other": "best: {{count}} days",
     "day_one": "day",
     "day_other": "days",
     "doneToday": "Done today",
@@ -85,5 +87,58 @@
     "upload": "Upload my EPUB",
     "wordBody": "Open <title>{{title}}</title> and select a word you don't know: you'll see its translation and can save it. That's your first flashcard.",
     "openBook": "Open the book"
+  },
+  "stats": {
+    "eyebrow": "Last 30 days",
+    "title": "Statistics",
+    "figures": {
+      "reviews": "Reviews",
+      "added": "Words added",
+      "reading": "Reading",
+      "activeDays": "Active days"
+    },
+    "minutes": "min",
+    "chapters": {
+      "activity": "Activity",
+      "memory": "Memory",
+      "reading": "Reading"
+    },
+    "daily": "Daily activity",
+    "forecast": "Upcoming reviews",
+    "forecastNote_one": "{{count}} card due today · next 14 days",
+    "forecastNote_other": "{{count}} cards due today · next 14 days",
+    "today": "Today",
+    "cards_one": "{{day}}: {{count}} card",
+    "cards_other": "{{day}}: {{count}} cards",
+    "consistency": "Consistency",
+    "consistencyNote": "Last 26 weeks",
+    "activity_one": "{{day}}: {{count}} activity",
+    "activity_other": "{{day}}: {{count}} activities",
+    "less": "Less",
+    "more": "More",
+    "retention": "Retention",
+    "retentionGood": "Good balance: you remember most of what was scheduled.",
+    "retentionOk": "Acceptable. If it drops further, go over the words marked as hard.",
+    "retentionLow": "Low: too many forgotten. Lower new cards per day or review the hard ones.",
+    "vocabStatus": "Vocabulary status",
+    "readingProgress": "Reading progress",
+    "lastDays_one": "Last day",
+    "lastDays_other": "Last {{count}} days",
+    "period": "Period",
+    "periodOption": "{{count}} d",
+    "periodOptionLabel": "Last {{count}} days",
+    "empty": {
+      "title": "Nothing to count yet",
+      "body": "Statistics fill themselves in as you read and review. Open a book and tap your first word.",
+      "cta": "Go to the library"
+    },
+    "reviewsSeries": "Reviews",
+    "addedSeries": "Words added",
+    "seriesTooltip": "{{day}}: {{count}}",
+    "hardest": "Hardest words",
+    "hardestNote": "The ones you've missed most",
+    "hardestEmpty": "No word is giving you trouble yet.",
+    "lapses_one": "{{count}} lapse",
+    "lapses_other": "{{count}} lapses"
   }
 }

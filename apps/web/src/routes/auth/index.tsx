@@ -23,28 +23,53 @@ const GoogleIcon = () => (
   </svg>
 );
 
+const PASSWORD_MIN = 6;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Mensaje de error bajo el campo, enlazado con aria-describedby. */
+function FieldError({ id, children }: { id: string; children?: string }) {
+  if (!children) return null;
+  return (
+    <p id={id} className="text-xs text-destructive">
+      {children}
+    </p>
+  );
+}
+
 type FieldProps = React.ComponentProps<typeof Input> & {
+  id: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  error?: string;
 };
 
-function Field({ id, label, icon: Icon, ...props }: FieldProps) {
+function Field({ id, label, icon: Icon, error, ...props }: FieldProps) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
         <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input id={id} className="h-11 pl-10" {...props} />
+        <Input
+          id={id}
+          className="h-11 pl-10 aria-invalid:border-destructive/70"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          {...props}
+        />
       </div>
+      <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>
   );
 }
 
-function PasswordField({ id, autoComplete, value, onChange }: {
+function PasswordField({ id, autoComplete, placeholder, value, onChange, onBlur, error }: {
   id: string;
   autoComplete: string;
+  placeholder: string;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: () => void;
+  error?: string;
 }) {
   const { t } = useTranslation("auth");
   const [show, setShow] = useState(false);
@@ -56,36 +81,60 @@ function PasswordField({ id, autoComplete, value, onChange }: {
         <Input
           id={id}
           type={show ? "text" : "password"}
-          className="h-11 px-10"
+          className="h-11 px-10 aria-invalid:border-destructive/70"
           value={value}
           onChange={onChange}
+          onBlur={onBlur}
           autoComplete={autoComplete}
+          placeholder={placeholder}
           required
-          minLength={6}
+          minLength={PASSWORD_MIN}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
         />
         <button
           type="button"
           tabIndex={-1}
           onClick={() => setShow((s) => !s)}
           aria-label={show ? t("hidePassword") : t("showPassword")}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground touch:right-0.5 touch:p-3"
         >
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
+      <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>
   );
 }
 
 export default function AuthPage() {
-  const { t } = useTranslation("auth");
+  const { t } = useTranslation(["auth", "validation"]);
   const authenticated = hasToken();
   const {
     email, setEmail, password, setPassword, name, setName, loading, signIn, signUp,
   } = useAuthForm();
   const [tab, setTab] = useState<"signin" | "signup">("signin");
+  // Un campo se valida al salir de él (no mientras se escribe por primera vez)
+  const [touched, setTouched] = useState({ email: false, password: false });
+  const touch = (f: keyof typeof touched) => () =>
+    setTouched((s) => (s[f] ? s : { ...s, [f]: true }));
 
   if (authenticated) return <Navigate to="/dashboard" replace />;
+
+  const emailError = !touched.email
+    ? undefined
+    : !email.trim()
+      ? t("validation:required")
+      : !EMAIL_RE.test(email.trim())
+        ? t("validation:email")
+        : undefined;
+  const passwordError = !touched.password
+    ? undefined
+    : !password
+      ? t("validation:required")
+      : password.length < PASSWORD_MIN
+        ? t("validation:passwordMinLength", { count: PASSWORD_MIN })
+        : undefined;
 
   const heading =
     tab === "signin"
@@ -96,7 +145,7 @@ export default function AuthPage() {
     <div className="min-h-screen bg-background md:grid md:grid-cols-[1.05fr_1fr]">
 
       {/* ── Brand panel ─────────────────────────────────────────────────────── */}
-      <aside className="relative hidden overflow-hidden border-r border-border/40 bg-gradient-to-br from-card/50 via-background to-background md:flex md:flex-col md:justify-between md:p-14">
+      <aside className="relative hidden overflow-hidden border-r border-border/40 bg-sidebar md:flex md:flex-col md:justify-between md:p-14">
 
         <div className="relative z-10">
           <Wordmark />
@@ -106,7 +155,7 @@ export default function AuthPage() {
           <span aria-hidden className="block font-display text-[96px] leading-[0.4] text-primary/20">
             “
           </span>
-          <p className="mt-4 font-display text-[31px] font-medium leading-[1.25] tracking-tight">
+          <p className="mt-4 font-display text-[31px] font-medium leading-[1.2] tracking-tight text-balance xl:text-[38px]">
             <Trans
               t={t}
               i18nKey="brandPromoQuote"
@@ -119,6 +168,23 @@ export default function AuthPage() {
           <p className="mt-6 text-sm text-muted-foreground">
             {t("brandPromoAttribution", { appName: "Readmere" })}
           </p>
+
+          {/* Muestra del producto: la misma escena que la portada de la
+              landing, en pequeño. Decorativa. */}
+          <div aria-hidden className="card-elevated mt-12 max-w-sm -rotate-[0.6deg] rounded-lg">
+            <p className="px-5 pt-4 font-serif text-sm leading-[1.8] text-foreground/75">
+              …there came through the open door the heavy scent of the{" "}
+              <mark className="rounded-[3px] bg-primary/20 px-[3px] text-primary">
+                lilac
+              </mark>
+              , or the more delicate perfume…
+            </p>
+            <div className="mx-4 mb-4 mt-3 flex items-baseline gap-2 rounded-md border border-primary/25 bg-primary/[0.06] px-3 py-2.5">
+              <span className="font-serif font-semibold">lilac</span>
+              <span className="text-micro text-muted-foreground">/ˈlaɪlək/</span>
+              <span className="truncate text-sm">{t("landing:demo.translation")}</span>
+            </div>
+          </div>
         </div>
 
         <p className="relative z-10 text-xs uppercase tracking-[0.2em] text-muted-foreground/70">
@@ -158,17 +224,23 @@ export default function AuthPage() {
           </div>
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">{t("tabSignIn")}</TabsTrigger>
-              <TabsTrigger value="signup">{t("tabSignUp")}</TabsTrigger>
+            {/* flex-1: cada pestaña ocupa media barra (con `grid` chocaba con el
+                inline-flex del componente y quedaban apiñadas en el centro) */}
+            <TabsList className="w-full touch:h-11">
+              <TabsTrigger value="signin" className="flex-1 touch:h-full">{t("tabSignIn")}</TabsTrigger>
+              <TabsTrigger value="signup" className="flex-1 touch:h-full">{t("tabSignUp")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signin" className="mt-5">
               <form onSubmit={signIn} className="space-y-4">
                 <Field id="e1" label={t("fields.email")} icon={Mail} type="email" autoComplete="email"
-                  value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  placeholder={t("fields.emailPlaceholder")}
+                  value={email} onChange={(e) => setEmail(e.target.value)} required
+                  onBlur={touch("email")} error={emailError} />
                 <PasswordField id="p1" autoComplete="current-password"
-                  value={password} onChange={(e) => setPassword(e.target.value)} />
+                  placeholder={t("fields.passwordPlaceholder")}
+                  value={password} onChange={(e) => setPassword(e.target.value)}
+                  onBlur={touch("password")} error={passwordError} />
                 <Button type="submit" disabled={loading} className="h-11 w-full font-semibold">
                   {loading ? t("signInButtonLoading") : t("signInButton")}
                 </Button>
@@ -180,9 +252,13 @@ export default function AuthPage() {
                 <Field id="n2" label={t("fields.name")} icon={User} autoComplete="name" placeholder={t("fields.namePlaceholder")}
                   value={name} onChange={(e) => setName(e.target.value)} />
                 <Field id="e2" label={t("fields.email")} icon={Mail} type="email" autoComplete="email"
-                  value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  placeholder={t("fields.emailPlaceholder")}
+                  value={email} onChange={(e) => setEmail(e.target.value)} required
+                  onBlur={touch("email")} error={emailError} />
                 <PasswordField id="p2" autoComplete="new-password"
-                  value={password} onChange={(e) => setPassword(e.target.value)} />
+                  placeholder={t("fields.newPasswordPlaceholder")}
+                  value={password} onChange={(e) => setPassword(e.target.value)}
+                  onBlur={touch("password")} error={passwordError} />
                 <Button type="submit" disabled={loading} className="h-11 w-full font-semibold">
                   {loading ? t("signUpButtonLoading") : t("signUpButton")}
                 </Button>

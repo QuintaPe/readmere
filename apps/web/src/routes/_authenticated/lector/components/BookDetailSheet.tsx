@@ -11,10 +11,11 @@ import { BookCover } from "@/components/BookCover";
 import { ProgressRule } from "@/components/ProgressRule";
 import { toast } from "sonner";
 import type { Book } from "@/types";
+import { useTranslation, type TFunction } from "@/i18n";
 
-function readingTimeLabel(progress: number): string | null {
+function readingTimeLabel(progress: number, t: TFunction): string | null {
   if (progress <= 0) return null;
-  if (progress >= 1) return "Terminado";
+  if (progress >= 1) return t("detail.finished");
   const remainingMinutes = Math.round((1 - progress) * 8 * 60);
   if (remainingMinutes < 60) return `~${remainingMinutes} min`;
   const h = Math.floor(remainingMinutes / 60);
@@ -43,6 +44,7 @@ export default function BookDetailSheet({
   onSaved,
 }: BookDetailSheetProps) {
   const [editingBook, setEditingBook] = useState(false);
+  const { t } = useTranslation(["library", "errors", "common"]);
   const [bookDraft, setBookDraft] = useState<BookDraft>({});
 
   async function saveBookEdit() {
@@ -52,9 +54,9 @@ export default function BookDetailSheet({
       const updated = { ...detailBook, ...bookDraft };
       setEditingBook(false);
       onSaved(updated);
-      toast.success("Guardado");
+      toast.success(t("detail.saved"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al guardar");
+      toast.error(e instanceof Error ? e.message : t("errors:saveFailed"));
     }
   }
 
@@ -100,14 +102,14 @@ export default function BookDetailSheet({
                   {detailBook.title}
                 </SheetTitle>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {detailBook.author || "Autor desconocido"}
+                  {detailBook.author || t("detail.unknownAuthor")}
                 </p>
               </div>
               {!editingBook && (
                 <button
                   onClick={startEdit}
-                  aria-label="Editar datos del libro"
-                  title="Editar"
+                  aria-label={t("detail.editAria")}
+                  title={t("detail.edit")}
                   className="tap-target -mt-1 grid shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
                   <Pencil className="h-4 w-4" />
@@ -119,20 +121,24 @@ export default function BookDetailSheet({
               <div className="flex-1 overflow-y-auto p-6 space-y-4">
                 {(
                   [
-                    { label: "Título", key: "title", multiline: false },
-                    { label: "Autor", key: "author", multiline: false },
-                    { label: "Género", key: "genre", multiline: false },
+                    { label: t("detail.fields.title"), key: "title", multiline: false },
+                    { label: t("detail.fields.author"), key: "author", multiline: false },
+                    { label: t("detail.fields.genre"), key: "genre", multiline: false },
                     {
-                      label: "Año de publicación",
+                      label: t("detail.fields.publishedYear"),
                       key: "publishedYear",
                       multiline: false,
                     },
                     {
-                      label: "URL de portada",
+                      label: t("detail.fields.coverPath"),
                       key: "coverPath",
                       multiline: false,
                     },
-                    { label: "Sinopsis", key: "synopsis", multiline: true },
+                    {
+                      label: t("detail.fields.synopsis"),
+                      key: "synopsis",
+                      multiline: true,
+                    },
                   ] as {
                     label: string;
                     key: keyof BookDraft;
@@ -182,12 +188,12 @@ export default function BookDetailSheet({
 
                 <div>
                   <div className="mb-2 flex items-baseline justify-between text-xs text-muted-foreground figures">
-                    <span className="eyebrow">Progreso</span>
+                    <span className="eyebrow">{t("detail.progress")}</span>
                     <span className="flex items-center gap-3">
-                      {readingTimeLabel(detailBook.progress || 0) && (
+                      {readingTimeLabel(detailBook.progress || 0, t) && (
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          {readingTimeLabel(detailBook.progress || 0)}
+                          {readingTimeLabel(detailBook.progress || 0, t)}
                         </span>
                       )}
                       <span className="text-foreground">
@@ -197,13 +203,13 @@ export default function BookDetailSheet({
                   </div>
                   <ProgressRule
                     value={Math.round((detailBook.progress || 0) * 100)}
-                    label="Progreso de lectura"
+                    label={t("detail.progressLabel")}
                   />
                 </div>
 
                 {detailBook.synopsis && (
                   <div>
-                    <p className="eyebrow mb-3">Sinopsis</p>
+                    <p className="eyebrow mb-3">{t("detail.fields.synopsis")}</p>
                     <p className="prose-reading dropcap text-reading text-foreground/90">
                       {detailBook.synopsis}
                     </p>
@@ -220,10 +226,10 @@ export default function BookDetailSheet({
                     className="flex-1"
                     onClick={() => setEditingBook(false)}
                   >
-                    Cancelar
+                    {t("common:actions.cancel")}
                   </Button>
                   <Button className="flex-1 gap-2" onClick={saveBookEdit}>
-                    <Check className="h-4 w-4" /> Guardar
+                    <Check className="h-4 w-4" /> {t("common:actions.save")}
                   </Button>
                 </>
               ) : (
@@ -234,13 +240,15 @@ export default function BookDetailSheet({
                     state={{ coverPath: detailBook.coverPath, title: detailBook.title }}
                     className={buttonVariants({ className: "flex-1" })}
                   >
-                    {(detailBook.progress || 0) > 0 ? "Continuar leyendo" : "Leer ahora"}
+                    {(detailBook.progress || 0) > 0
+                      ? t("detail.continue")
+                      : t("detail.readNow")}
                   </Link>
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Eliminar libro"
-                    title="Eliminar libro"
+                    aria-label={t("detail.delete")}
+                    title={t("detail.delete")}
                     className="text-muted-foreground hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive"
                     onClick={() => onRemove(detailBook.id)}
                   >

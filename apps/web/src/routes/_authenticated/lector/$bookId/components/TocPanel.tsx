@@ -23,14 +23,13 @@ export default function TocPanel({
     <ReaderPanel
       theme={t}
       title={tr("chapters")}
-      width="narrow"
       onClose={onClose}
     >
       <ScrollArea className="h-0 flex-1">
         <nav aria-label={tr("chapters")} className="py-2">
           {chapters.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm" style={{ color: `${t.text}99` }}>
-              No se encontraron capítulos
+              {tr("tocEmpty")}
             </p>
           ) : (
             <ol>

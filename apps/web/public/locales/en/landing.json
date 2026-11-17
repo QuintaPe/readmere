@@ -1,0 +1,109 @@
+{
+  "nav": {
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "how": "How it works",
+    "faq": "Questions"
+  },
+  "hero": {
+    "eyebrow": "Reader · Vocabulary · Memory",
+    "title": "Learn a language",
+    "titleEm": "without putting the book down",
+    "lead": "Languages aren't memorised, they're encountered. Readmere turns any book into your method: tap a word, understand it in context, and it comes back to you before it slips away.",
+    "cta": "Start reading for free",
+    "ctaNote": "No card · account in 30 s",
+    "readIn": "Read in",
+    "languages": "English · français · deutsch · 日本語 · italiano · português · 中文 …"
+  },
+  "demo": {
+    "marginalia1": "it reads the whole sentence,",
+    "marginalia2": "not the lone word",
+    "page": "Ch. 1 · p. 12",
+    "pos": "noun",
+    "translation": "lila — the flowering shrub",
+    "save": "Save word",
+    "know": "I know it",
+    "notebook": "Your notebook",
+    "session": "3 this session",
+    "mastered": "✓ mastered",
+    "reviewing": "in review",
+    "listen": "Listen to the pronunciation"
+  },
+  "idea": {
+    "eyebrow": "The idea",
+    "quote": "Nobody remembers a word from a list.<muted> Everyone remembers </muted><em>where</em><muted> they first read it.</muted>",
+    "coda": "That's all. The rest is making it easy."
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "From any page to a word that's yours for good.",
+    "s1": {
+      "title": "Open the book you already wanted to read",
+      "desc": "Upload any EPUB in the language you're learning. Your novel, your essay, your comic. No textbook sentences nobody would ever say."
+    },
+    "s2": {
+      "title": "Tap the word that resists you",
+      "desc": "AI translates it from the whole sentence —not the dictionary— with a definition, pronunciation and an example. You keep reading without losing the thread."
+    },
+    "s3": {
+      "title": "Review it right before you forget it",
+      "desc": "What you save comes back as a flashcard just as your memory was letting go. Five minutes a day, ordered by the algorithm."
+    }
+  },
+  "inside": {
+    "eyebrow": "What's inside",
+    "s1": {
+      "label": "To read",
+      "title": "A reader that stays out of the way",
+      "desc": "Upload your EPUB and read it with your typography and your progress saved. Tap a word and translate without leaving the page.",
+      "meta": "Any EPUB  ·  Synced progress  ·  Native pronunciation"
+    },
+    "s2": {
+      "label": "To understand",
+      "title": "The meaning you are reading",
+      "desc": "The same word changes with the sentence. AI reads the whole sentence and gives you the real sense, not the first dictionary entry.",
+      "meta": "Translation in context  ·  Definition and example  ·  Grammatical role"
+    },
+    "s3": {
+      "label": "To remember",
+      "title": "Flashcards that pick their moment",
+      "desc": "Built-in spaced repetition (SM-2, like Anki). Each word comes back just when you were about to forget it. No building decks by hand.",
+      "meta": "SM-2 algorithm  ·  5-minute sessions  ·  Real statistics"
+    }
+  },
+  "faq": {
+    "eyebrow": "Before you start",
+    "q1": {
+      "q": "Do I have to use my own books?",
+      "a": "Yes, and that's the best part of the method. You upload the EPUB you already wanted to read and learn from real sentences, not textbook examples nobody would ever say."
+    },
+    "q2": {
+      "q": "Is it really free?",
+      "a": "Yes. No card, no ads and no limit on saved words. Create your account and start reading."
+    },
+    "q3": {
+      "q": "Which languages does it work with?",
+      "a": "Any language you're reading. AI translates into your language from English, French, German, Italian, Portuguese, Japanese, Chinese and more."
+    },
+    "q4": {
+      "q": "Is it like Anki?",
+      "a": "Reviews use the same spaced-repetition algorithm (SM-2), but you don't build decks by hand: flashcards come straight from the words you save while reading."
+    },
+    "q5": {
+      "q": "What does the pronunciation sound like?",
+      "a": "Your browser's own voice reads the word aloud, in its language. Nothing to set up and no cost."
+    }
+  },
+  "cta": {
+    "eyebrow": "Start today",
+    "title": "Your next language is in the next book you open.",
+    "body": "Start with one you already want to read. You'll remember where the first word you save came from.",
+    "note": "No card · no ads · no word limit",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in"
+  },
+  "footer": {
+    "tagline": "For people who learn by reading, not by repeating.",
+    "start": "Get started"
+  }
+}

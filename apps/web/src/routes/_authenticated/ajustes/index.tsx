@@ -9,10 +9,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { Save, LogOut, KeyRound, Bot } from "lucide-react";
+import { Save, LogOut, KeyRound, Bot, Download } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { AI_PROVIDERS } from "@/lib/ai.functions";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LANGS, THEMES } from "./constants";
+import { languageName } from "@/lib/language-name";
 import SettingRow from "./components/SettingRow";
 import SettingSection from "./components/SettingSection";
 import { useSettingsForm } from "./hooks/useSettingsForm";
@@ -26,7 +28,7 @@ const THEME_PREVIEW = {
 } as const;
 
 export default function SettingsPage() {
-  const { t } = useTranslation(["settings", "common", "nav"]);
+  const { t, i18n } = useTranslation(["settings", "common", "nav"]);
   const {
     user,
     initials,
@@ -48,6 +50,10 @@ export default function SettingsPage() {
     setAiApiKey,
     saving,
     save,
+    dirty,
+    discard,
+    exporting,
+    exportData,
     logout,
   } = useSettingsForm();
 
@@ -85,7 +91,7 @@ export default function SettingsPage() {
               onChange={(e) => setDisplayName(e.target.value)}
               aria-label={t("settings:name")}
               placeholder={t("settings:namePlaceholder")}
-              className="h-8 text-sm"
+              className="text-sm"
             />
           </SettingRow>
         </div>
@@ -97,17 +103,17 @@ export default function SettingsPage() {
             label={t("settings:interfaceLanguage")}
             hint={t("settings:interfaceLanguageHint")}
           >
-            <LanguageSwitcher className="h-8 text-sm" />
+            <LanguageSwitcher className="text-sm" />
           </SettingRow>
           <SettingRow label={t("settings:nativeLanguage")}>
             <Select value={nativeLang} onValueChange={setNativeLang}>
-              <SelectTrigger className="h-8 text-sm">
+              <SelectTrigger className="text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {LANGS.map((l) => (
                   <SelectItem key={l.v} value={l.v}>
-                    {l.flag} {l.label}
+                    {l.flag} {languageName(l.v, i18n.language, l.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -115,13 +121,13 @@ export default function SettingsPage() {
           </SettingRow>
           <SettingRow label={t("settings:targetLanguage")}>
             <Select value={targetLang} onValueChange={setTargetLang}>
-              <SelectTrigger className="h-8 text-sm">
+              <SelectTrigger className="text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {LANGS.map((l) => (
                   <SelectItem key={l.v} value={l.v}>
-                    {l.flag} {l.label}
+                    {l.flag} {languageName(l.v, i18n.language, l.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -253,7 +259,7 @@ export default function SettingsPage() {
                     {p.label}
                     {p.note && (
                       <span className="ml-1.5 text-xs text-muted-foreground">
-                        — {p.note}
+                        — {t(`settings:ai.notes.${p.note}`)}
                       </span>
                     )}
                   </SelectItem>
@@ -291,23 +297,70 @@ export default function SettingsPage() {
         </div>
       </SettingSection>
 
-      <div className="space-y-2 pt-1">
-        <Button
-          onClick={save}
-          disabled={saving}
-          className="w-full gap-2"
-          size="lg"
+      <SettingSection title={t("settings:sections.data")}>
+        <div className="px-4">
+          <SettingRow
+            label={t("settings:export.title")}
+            hint={t("settings:export.hint")}
+          >
+            <Button
+              variant="outline"
+              className="w-full gap-2"
+              onClick={exportData}
+              disabled={exporting}
+            >
+              <Download className="h-4 w-4" />
+              {exporting ? t("settings:export.working") : t("settings:export.button")}
+            </Button>
+          </SettingRow>
+        </div>
+      </SettingSection>
+
+      <button
+        onClick={logout}
+        className="flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-sm text-muted-foreground transition-colors hover:text-destructive"
+      >
+        <LogOut className="h-3.5 w-3.5" />
+        {t("settings:signOut")}
+      </button>
+
+      {/* Barra de cambios: aparece solo con algo que guardar y se queda a
+          la vista (por encima de la barra inferior en el móvil). */}
+      <div
+        aria-hidden={!dirty}
+        className={cn(
+          "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 transition-[opacity,translate] duration-250 lg:bottom-6",
+          dirty
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-4 opacity-0",
+        )}
+      >
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-lg border border-border bg-popover py-2.5 pl-4 pr-2.5 shadow-[0_16px_40px_-18px_rgb(0_0_0/0.45)]"
         >
-          <Save className="h-4 w-4" />
-          {saving ? t("settings:saving") : t("settings:saveChanges")}
-        </Button>
-        <button
-          onClick={logout}
-          className="flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-sm text-muted-foreground transition-colors hover:text-destructive"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          {t("settings:signOut")}
-        </button>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-highlight" aria-hidden />
+          <p className="min-w-0 flex-1 truncate text-sm">{t("settings:dirty")}</p>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={discard}
+            disabled={saving}
+            tabIndex={dirty ? 0 : -1}
+          >
+            {t("settings:discard")}
+          </Button>
+          <Button
+            size="sm"
+            onClick={save}
+            disabled={saving || !dirty}
+            className="gap-2"
+            tabIndex={dirty ? 0 : -1}
+          >
+            <Save className="h-3.5 w-3.5" />
+            {saving ? t("settings:saving") : t("settings:saveChanges")}
+          </Button>
+        </div>
       </div>
     </div>
   );

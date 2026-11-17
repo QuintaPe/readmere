@@ -2,9 +2,11 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { setToken } from "@/auth/auth-storage";
 import { toast } from "sonner";
+import { useTranslation } from "@/i18n";
 
 export default function AuthCallback() {
   const navigate = useNavigate();
+  const { t } = useTranslation("auth");
 
   useEffect(() => {
     // El backend manda el token en el fragment (#token=...) para que no toque
@@ -17,21 +19,21 @@ export default function AuthCallback() {
 
     if (token) {
       setToken(token);
-      toast.success("¡Bienvenido!");
+      toast.success(t("callback.welcome"));
       navigate("/dashboard", { replace: true });
     } else {
       toast.error(
-        error === "google"
-          ? "Error al autenticar con Google"
-          : "Error de autenticación",
+        error === "google" ? t("callback.googleError") : t("callback.error"),
       );
       navigate("/auth", { replace: true });
     }
-  }, [navigate]);
+  }, [navigate, t]);
 
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <p className="text-muted-foreground">Autenticando...</p>
+      <p className="font-display text-lg italic text-muted-foreground">
+        {t("callback.loading")}
+      </p>
     </div>
   );
 }

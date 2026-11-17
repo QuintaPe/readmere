@@ -15,7 +15,8 @@
     "continue": "Continuar",
     "retry": "Reintentar",
     "search": "Buscar",
-    "goHome": "Inicio"
+    "goHome": "Inicio",
+    "undo": "Deshacer"
   },
   "states": {
     "loading": "Cargando…",
@@ -27,6 +28,52 @@
     "placeholder": "Buscar palabras, libros, mazos…",
     "short": "Buscar palabras, libros…",
     "title": "Búsqueda global",
-    "noResults": "Sin resultados para «{{q}}»"
+    "noResults": "Sin resultados para «{{q}}»",
+    "groups": {
+      "words": "Palabras",
+      "books": "Libros",
+      "decks": "Mazos"
+    }
+  },
+  "chartEmpty": "Sin actividad todavía",
+  "impersonation": {
+    "banner": "Estás impersonando a un usuario como administrador",
+    "exit": "Volver al admin"
+  },
+  "update": {
+    "title": "Hay una versión nueva de Readmere",
+    "body": "Recarga cuando te venga bien; no perderás tu progreso.",
+    "reload": "Recargar"
+  },
+  "connection": {
+    "offline": "Sin conexión",
+    "offlineHint": "Puedes seguir leyendo y repasando: los repasos se guardan y se sincronizan al volver la conexión.",
+    "pending_one": "{{count}} repaso por sincronizar",
+    "pending_other": "{{count}} repasos por sincronizar",
+    "retry": "Reintentar ahora"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "open": "Atajos de teclado (?)",
+    "groups": {
+      "general": "General",
+      "reader": "Lector",
+      "study": "Flashcards"
+    },
+    "search": "Buscar en todo",
+    "help": "Ver estos atajos",
+    "chapter": "Capítulo anterior / siguiente",
+    "fullscreen": "Pantalla completa",
+    "findInBook": "Buscar en el libro",
+    "bookmarks": "Marcadores",
+    "exit": "Salir de pantalla completa",
+    "start": "Empezar la sesión",
+    "reveal": "Mostrar la respuesta",
+    "rate": "Valorar: de nuevo · difícil · bien · fácil",
+    "undo": "Deshacer la última valoración",
+    "keys": {
+      "space": "Espacio",
+      "enter": "Intro"
+    }
   }
 }

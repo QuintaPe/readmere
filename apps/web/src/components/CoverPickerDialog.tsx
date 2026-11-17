@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, Check } from "lucide-react";
+import { useTranslation } from "@/i18n";
 
 interface Cover {
   url: string;
@@ -33,6 +34,7 @@ export function CoverPickerDialog({
   onSelect,
 }: CoverPickerDialogProps) {
   const [selected, setSelected] = useState<string | null>(null);
+  const { t } = useTranslation("library");
 
   function handleConfirm() {
     onSelect(selected);
@@ -53,7 +55,7 @@ export function CoverPickerDialog({
     >
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Elige una portada</DialogTitle>
+          <DialogTitle>{t("cover.title")}</DialogTitle>
           <DialogDescription>
             <span className="font-display text-foreground">{title}</span>
             {author && <span> · {author}</span>}
@@ -70,17 +72,17 @@ export function CoverPickerDialog({
           <div className="flex flex-col items-center gap-3 py-10 text-center">
             <BookOpen className="h-7 w-7 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
-              No se encontraron portadas para este libro. Se usará una cubierta con su título.
+              {t("cover.none")}
             </p>
           </div>
         ) : (
-          <div role="radiogroup" aria-label="Portadas encontradas" className="grid grid-cols-3 gap-4 py-2 sm:grid-cols-4">
+          <div role="radiogroup" aria-label={t("cover.found")} className="grid grid-cols-3 gap-4 py-2 sm:grid-cols-4">
             {covers.map((c, i) => (
               <button
                 key={i}
                 role="radio"
                 aria-checked={selected === c.url}
-                aria-label={`Portada ${i + 1}`}
+                aria-label={t("cover.item", { n: i + 1 })}
                 onClick={() => setSelected(c.url === selected ? null : c.url)}
                 className={`relative aspect-[2/3] overflow-hidden rounded-[3px] outline-none ring-offset-2 ring-offset-background transition-[box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-ring ${
                   selected === c.url
@@ -112,13 +114,13 @@ export function CoverPickerDialog({
 
         <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={handleSkip}>
-            Sin portada
+            {t("cover.noCover")}
           </Button>
           <Button
             onClick={handleConfirm}
             disabled={!selected && covers.length > 0}
           >
-            {selected ? "Usar esta portada" : "Continuar"}
+            {selected ? t("cover.use") : t("cover.continue")}
           </Button>
         </div>
       </DialogContent>

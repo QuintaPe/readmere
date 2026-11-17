@@ -1,17 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getAdminUserDetail } from "@/modules/admin/users";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  ArrowLeft,
-  BookOpen,
-  Brain,
-  Layers,
-  Calendar,
-  Flame,
-} from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
+import { Figure, FigureRow } from "@/components/Figure";
+import { Section } from "@/components/Section";
+import { ArrowLeft } from "lucide-react";
 
 interface UserDetail {
   id: string;
@@ -81,11 +77,37 @@ export default function AdminUserDetailPage() {
   }, [id]);
 
   if (isLoading)
-    return <div className="p-6 text-sm text-muted-foreground">Cargando...</div>;
+    return (
+      <div aria-busy="true" className="page page-medium space-y-8">
+        <Skeleton className="h-4 w-20" />
+        <div className="space-y-3 border-b border-border pb-5">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-9 w-2/3" />
+          <Skeleton className="h-4 w-1/3" />
+        </div>
+        <Skeleton className="h-24 rounded-none" />
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Skeleton className="h-52 rounded-lg" />
+          <Skeleton className="h-52 rounded-lg" />
+        </div>
+      </div>
+    );
   if (!user)
     return (
-      <div className="p-6 text-sm text-muted-foreground">
-        Usuario no encontrado
+      <div className="page page-medium">
+        <EmptyState
+          variant="plain"
+          title="Usuario no encontrado"
+          actions={
+            <Button variant="outline" asChild>
+              <Link to="/admin/users" viewTransition>
+                Volver a usuarios
+              </Link>
+            </Button>
+          }
+        >
+          Puede que se haya eliminado o que el enlace no sea correcto.
+        </EmptyState>
       </div>
     );
 
@@ -93,154 +115,157 @@ export default function AdminUserDetailPage() {
     (s, w) => s + Number(w.count),
     0,
   );
+  const suspended = user.status === "suspended";
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl">
-      <div className="flex items-center gap-3">
-        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" asChild>
-          <Link to="/admin/users" viewTransition>
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
-        <div>
-          <h1 className="font-display text-3xl font-medium">
-            {user.displayName || user.email}
-          </h1>
-          <p className="text-sm text-muted-foreground">{user.email}</p>
-        </div>
-        <div className="ml-auto flex gap-2">
-          <Badge variant={user.role === "admin" ? "default" : "secondary"}>
-            {user.role}
-          </Badge>
-          <Badge
-            variant={user.status === "suspended" ? "destructive" : "outline"}
-          >
-            {user.status === "suspended" ? "Suspendido" : "Activo"}
-          </Badge>
-        </div>
-      </div>
+    <div className="page page-medium space-y-8">
+      <Link
+        to="/admin/users"
+        viewTransition
+        className="-ml-1 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" /> Usuarios
+      </Link>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {[
-          { label: "Libros", value: user.booksCount, icon: BookOpen },
-          { label: "Palabras", value: user.wordsCount, icon: Brain },
-          { label: "Mazos", value: user.decksCount, icon: Layers },
-          { label: "Racha actual", value: user.streakCurrent, icon: Flame },
-        ].map(({ label, value, icon: Icon }) => (
-          <Card key={label}>
-            <CardHeader className="pb-1 flex flex-row items-center justify-between">
-              <CardTitle className="text-xs font-medium text-muted-foreground">
-                {label}
-              </CardTitle>
-              <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <p className="text-xl font-bold">{value}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <PageHeader
+        eyebrow={
+          <span className="flex items-center gap-2">
+            {user.role === "admin" ? "Administrador" : "Usuario"}
+            <span aria-hidden>·</span>
+            <span className={suspended ? "text-destructive" : undefined}>
+              {suspended ? "Suspendido" : "Activo"}
+            </span>
+          </span>
+        }
+        title={user.displayName || user.email.split("@")[0]}
+        subtitle={user.email}
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Perfil</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
+      <FigureRow>
+        <Figure label="Libros" value={user.booksCount} />
+        <Figure label="Palabras" value={user.wordsCount} />
+        <Figure label="Mazos" value={user.decksCount} />
+        <Figure
+          label="Racha"
+          value={user.streakCurrent}
+          unit={user.streakCurrent === 1 ? "día" : "días"}
+          hint={`Récord: ${user.streakLongest}`}
+        />
+      </FigureRow>
+
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Section title="Perfil">
+          <dl className="divide-y divide-border text-sm">
             {[
-              ["Idioma objetivo", user.targetLanguage?.toUpperCase()],
+              ["Aprende", user.targetLanguage?.toUpperCase()],
               ["Idioma nativo", user.nativeLanguage?.toUpperCase()],
               ["Meta diaria", `${user.dailyGoal} palabras`],
-              ["Racha más larga", `${user.streakLongest} días`],
               [
                 "Miembro desde",
-                new Date(user.createdAt).toLocaleDateString("es-ES"),
+                new Date(user.createdAt).toLocaleDateString("es-ES", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }),
               ],
             ].map(([k, v]) => (
-              <div key={k} className="flex justify-between">
-                <span className="text-muted-foreground">{k}</span>
-                <span className="font-medium">{v || "—"}</span>
+              <div key={k} className="flex justify-between gap-4 py-2 first:pt-0 last:pb-0">
+                <dt className="text-muted-foreground">{k}</dt>
+                <dd className="font-medium figures">{v || "—"}</dd>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </dl>
+        </Section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Vocabulario por estado</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {totalWords === 0 ? (
-              <p className="text-sm text-muted-foreground">Sin palabras</p>
-            ) : (
-              user.wordsByStatus.map((ws) => {
-                const pct =
-                  totalWords > 0
-                    ? Math.round((Number(ws.count) / totalWords) * 100)
-                    : 0;
-                return (
-                  <div key={ws.status} className="space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span>{STATUS_LABELS[ws.status] || ws.status}</span>
-                      <span className="text-muted-foreground">
-                        {ws.count} ({pct}%)
-                      </span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${pct}%`,
-                          backgroundColor:
-                            STATUS_COLORS[ws.status] || "var(--status-ignored)",
-                        }}
-                      />
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm flex items-center gap-2">
-            <Calendar className="h-4 w-4" /> Sesiones recientes
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {user.recentSessions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Sin sesiones registradas
+        <Section title="Vocabulario" note={totalWords > 0 ? `${totalWords} palabras` : undefined}>
+          {totalWords === 0 ? (
+            <p className="font-display text-sm italic text-muted-foreground">
+              Todavía no ha guardado palabras.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border text-muted-foreground text-left">
-                    <th className="pb-2 font-medium">Día</th>
-                    <th className="pb-2 font-medium">Repasos</th>
-                    <th className="pb-2 font-medium">Palabras añadidas</th>
-                    <th className="pb-2 font-medium">Minutos lectura</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {user.recentSessions.map((s) => (
-                    <tr key={s.day}>
-                      <td className="py-2 pr-4">{s.day}</td>
-                      <td className="py-2 pr-4">{s.reviews}</td>
-                      <td className="py-2 pr-4">{s.wordsAdded}</td>
-                      <td className="py-2">{s.readingMinutes}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <>
+              {/* La misma barra apilada que Estadísticas */}
+              <div className="flex h-2 gap-[2px] overflow-hidden rounded-full">
+                {user.wordsByStatus.map((ws) =>
+                  Number(ws.count) > 0 ? (
+                    <div
+                      key={ws.status}
+                      style={{
+                        width: `${(Number(ws.count) / totalWords) * 100}%`,
+                        background: STATUS_COLORS[ws.status] || "var(--status-ignored)",
+                      }}
+                    />
+                  ) : null,
+                )}
+              </div>
+              <dl className="mt-4 divide-y divide-border text-sm">
+                {user.wordsByStatus.map((ws) => {
+                  const pct = Math.round((Number(ws.count) / totalWords) * 100);
+                  return (
+                    <div key={ws.status} className="flex items-center gap-3 py-2 last:pb-0">
+                      <span
+                        aria-hidden
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{
+                          background: STATUS_COLORS[ws.status] || "var(--status-ignored)",
+                        }}
+                      />
+                      <dt className="flex-1">{STATUS_LABELS[ws.status] || ws.status}</dt>
+                      <dd className="figures">
+                        {ws.count}
+                        <span className="ml-2 inline-block w-10 text-right text-muted-foreground">
+                          {pct} %
+                        </span>
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </>
           )}
-        </CardContent>
-      </Card>
+        </Section>
+      </div>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-xl font-medium">Sesiones recientes</h2>
+        {user.recentSessions.length === 0 ? (
+          <p className="font-display text-sm italic text-muted-foreground">
+            Sin sesiones registradas.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left">
+                  <th>Día</th>
+                  <th className="text-right">Repasos</th>
+                  <th className="text-right">Palabras</th>
+                  <th className="text-right">Lectura</th>
+                </tr>
+              </thead>
+              <tbody>
+                {user.recentSessions.map((s) => (
+                  <tr key={s.day}>
+                    <td className="py-2.5 pr-4">
+                      {new Date(`${s.day}T12:00`).toLocaleDateString("es-ES", {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </td>
+                    <td className="py-2.5 pr-4 text-right">{s.reviews}</td>
+                    <td className="py-2.5 pr-4 text-right">{s.wordsAdded}</td>
+                    <td className="py-2.5 text-right">
+                      {s.readingMinutes}
+                      <span className="ml-1 text-muted-foreground">min</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -37,7 +37,101 @@
     "addBookmark": "Añadir marcador",
     "noteless": "Marcador sin nota",
     "missingAi": "Para traducir palabras necesitas una clave de IA (Groq o Gemini, <b>ambas gratuitas</b>). Se configura una sola vez y se guarda solo en tu navegador.",
-    "setupAi": "Configurar IA en Ajustes"
+    "setupAi": "Configurar IA en Ajustes",
+    "savedToast": "Guardada en vocabulario"
   },
-  "panelClose": "Cerrar {{title}}"
+  "panelClose": "Cerrar {{title}}",
+  "opening": "Abriendo el libro…",
+  "followLine": "Ir a la línea",
+  "followingLine": "Siguiendo la línea",
+  "bookmark": {
+    "add": "Añadir marcador",
+    "noteLabel": "Nota del marcador",
+    "notePlaceholder": "Nota opcional…",
+    "save": "Guardar marcador",
+    "empty": "Aún no tienes marcadores.",
+    "emptyHint": "Selecciona una frase y guárdala aquí.",
+    "noChapter": "Sin capítulo",
+    "delete": "Eliminar marcador",
+    "saved": "Marcador guardado"
+  },
+  "searchPanel": {
+    "placeholder": "Buscar en el texto…",
+    "searching": "Buscando…",
+    "noResults": "Sin resultados.",
+    "hint": "Escribe una palabra o frase y pulsa Intro.",
+    "capped": "Mostrando los primeros 50 resultados"
+  },
+  "tocEmpty": "No se encontraron capítulos",
+  "prefs": {
+    "theme": "Tema",
+    "themes": {
+      "dark": "Oscuro",
+      "light": "Claro",
+      "sepia": "Sepia"
+    },
+    "size": "Tamaño",
+    "font": "Fuente",
+    "lineHeight": "Interlineado",
+    "compact": "Compacto",
+    "spacious": "Espacioso",
+    "align": "Alineación",
+    "aligns": {
+      "left": "Izq.",
+      "justify": "Just.",
+      "center": "Centro",
+      "right": "Dcha."
+    },
+    "margins": "Márgenes",
+    "noMargin": "Sin margen",
+    "wide": "Amplio",
+    "reset": "Restablecer valores"
+  },
+  "audio": {
+    "endOfChapterShort": "Fin cap.",
+    "backToReading": "Volver a la lectura",
+    "backToReadingEsc": "Volver a la lectura (Esc)",
+    "timerActive": "Temporizador activo",
+    "audiobook": "Audiolibro",
+    "audiobookShort": "audiolibro",
+    "back10": "Retroceder 10 s",
+    "forward10": "Avanzar 10 s",
+    "back10Long": "Retroceder 10 segundos",
+    "forward10Long": "Avanzar 10 segundos",
+    "pause": "Pausar",
+    "play": "Reproducir",
+    "pauseKey": "Pausar (espacio)",
+    "playKey": "Reproducir (espacio)",
+    "speed": "Velocidad",
+    "speedValue": "Velocidad {{rate}}×",
+    "speedCurrent": "Velocidad de reproducción: {{rate}}×",
+    "volume": "Volumen",
+    "sleepIn": "Apagar en",
+    "minutes": "{{count}} min",
+    "endOfChapter": "Final del capítulo",
+    "disable": "Desactivar",
+    "sleepTimer": "Temporizador de apagado",
+    "sleepTimerActive": "Temporizador de apagado activo",
+    "link": "Vincular audiolibro",
+    "reconnect": "Reconectar: {{name}}",
+    "fullMode": "Modo audiolibro",
+    "fullModeAria": "Modo audiolibro a pantalla completa",
+    "settings": "Ajustes",
+    "settingsAria": "Ajustes del audiolibro",
+    "followText": "Seguir texto",
+    "followTextAria": "Seguir el texto mientras suena",
+    "resetMapping": "Resetear mapeo de capítulos",
+    "line": "Línea",
+    "lineEarlier": "Adelantar la línea resaltada 2 segundos",
+    "lineLater": "Retrasar la línea resaltada 2 segundos",
+    "unlink": "Desvincular",
+    "unlinkAria": "Desvincular audiolibro",
+    "synced": "Capítulos sincronizados con IA",
+    "syncUnusable": "La IA no pudo sincronizar los capítulos. Prueba de nuevo o con otro proveedor en Ajustes.",
+    "syncFailed": "Error al sincronizar los capítulos con IA."
+  },
+  "errors": {
+    "notFound": "Libro no encontrado",
+    "loadFailed": "No se pudo cargar el archivo"
+  }
 }

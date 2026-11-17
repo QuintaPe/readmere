@@ -93,12 +93,16 @@ export function useSleepTimer(
 }
 
 /** Etiqueta corta para mostrar el estado del temporizador (chips, botones). */
-export function sleepTimerLabel(timer: SleepTimerState): string | null {
+export function sleepTimerLabel(
+  timer: SleepTimerState,
+  /** Texto corto de "fin de capítulo" ya traducido. */
+  endOfChapter = "Fin cap.",
+): string | null {
   if (timer.mode === "minutes") {
     const m = Math.floor(timer.remaining / 60);
     const s = timer.remaining % 60;
     return `${m}:${String(s).padStart(2, "0")}`;
   }
-  if (timer.mode === "chapter") return "Fin cap.";
+  if (timer.mode === "chapter") return endOfChapter;
   return null;
 }

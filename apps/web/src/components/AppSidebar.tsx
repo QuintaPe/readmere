@@ -13,7 +13,9 @@ import {
   BarChart3,
   Settings,
   ShieldCheck,
+  Keyboard,
 } from "lucide-react";
+import { OPEN_SHORTCUTS_EVENT } from "@/components/KeyboardShortcuts";
 import { useAuth } from "@/auth/auth-context";
 import { BrandLogo } from "@/components/BrandLogo";
 import {
@@ -134,6 +136,17 @@ export function AppSidebar() {
                 <Settings className="h-4 w-4" />
                 <span>{t("nav:settings")}</span>
               </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          {/* Solo con teclado físico: en táctil no hay atajos que enseñar */}
+          <SidebarMenuItem className="touch:hidden">
+            <SidebarMenuButton
+              onClick={() => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT))}
+              className="text-muted-foreground"
+              tooltip={t("common:shortcuts.open")}
+            >
+              <Keyboard className="h-4 w-4" />
+              <span>{t("common:shortcuts.title")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>

@@ -1,0 +1,109 @@
+{
+  "nav": {
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "how": "Cómo funciona",
+    "faq": "Preguntas"
+  },
+  "hero": {
+    "eyebrow": "Lector · Vocabulario · Memoria",
+    "title": "Aprende un idioma",
+    "titleEm": "sin dejar de leer",
+    "lead": "Los idiomas no se memorizan, se encuentran. Readmere convierte cualquier libro en tu método: tocas una palabra, la entiendes en su contexto, y vuelve a ti antes de que se te escape.",
+    "cta": "Empezar a leer gratis",
+    "ctaNote": "Sin tarjeta · cuenta en 30 s",
+    "readIn": "Lees en",
+    "languages": "inglés · français · deutsch · 日本語 · italiano · português · 中文 …"
+  },
+  "demo": {
+    "marginalia1": "lee la frase entera,",
+    "marginalia2": "no la palabra suelta",
+    "page": "Cap. 1 · pág. 12",
+    "pos": "sustantivo",
+    "translation": "lila — el arbusto en flor",
+    "save": "Guardar palabra",
+    "know": "Ya la sé",
+    "notebook": "Tu cuaderno",
+    "session": "3 esta sesión",
+    "mastered": "✓ dominada",
+    "reviewing": "en repaso",
+    "listen": "Escuchar la pronunciación"
+  },
+  "idea": {
+    "eyebrow": "La idea",
+    "quote": "Nadie recuerda una palabra de una lista.<muted> Todos recuerdan </muted><em>dónde</em><muted> la leyeron por primera vez.</muted>",
+    "coda": "Eso es todo. El resto es ponértelo fácil."
+  },
+  "how": {
+    "eyebrow": "Cómo funciona",
+    "title": "De una página cualquiera a una palabra que ya es tuya.",
+    "s1": {
+      "title": "Abre el libro que ya querías leer",
+      "desc": "Sube cualquier EPUB en el idioma que estás aprendiendo. Tu novela, tu ensayo, tu cómic. Nada de frases de manual que no diría nadie."
+    },
+    "s2": {
+      "title": "Toca la palabra que se te resiste",
+      "desc": "La IA la traduce según la frase entera —no según el diccionario— con definición, pronunciación y un ejemplo. Sigues leyendo sin perder el hilo."
+    },
+    "s3": {
+      "title": "Repásala justo antes de olvidarla",
+      "desc": "Lo que guardas vuelve como flashcard en el momento en que tu memoria empezaba a soltarla. Cinco minutos al día, ordenados por el algoritmo."
+    }
+  },
+  "inside": {
+    "eyebrow": "Qué hay dentro",
+    "s1": {
+      "label": "Para leer",
+      "title": "Un lector que no estorba",
+      "desc": "Sube tu EPUB y léelo con tu tipografía y tu progreso guardado. Tocas una palabra y traduces sin salir de la página.",
+      "meta": "Cualquier EPUB  ·  Progreso sincronizado  ·  Pronunciación nativa"
+    },
+    "s2": {
+      "label": "Para entender",
+      "title": "El significado que estás leyendo",
+      "desc": "La misma palabra cambia según la frase. La IA lee la oración entera y te da el sentido real, no el primero del diccionario.",
+      "meta": "Traducción en contexto  ·  Definición y ejemplo  ·  Función gramatical"
+    },
+    "s3": {
+      "label": "Para no olvidar",
+      "title": "Flashcards que eligen su momento",
+      "desc": "Repetición espaciada (SM-2, como Anki) integrada. Cada palabra reaparece justo cuando ibas a olvidarla. Sin montar mazos a mano.",
+      "meta": "Algoritmo SM-2  ·  Sesiones de 5 min  ·  Estadísticas reales"
+    }
+  },
+  "faq": {
+    "eyebrow": "Antes de empezar",
+    "q1": {
+      "q": "¿Tengo que usar mis propios libros?",
+      "a": "Sí, y es lo mejor del método. Subes el EPUB que ya querías leer y aprendes con frases reales, no con ejemplos de manual que no diría nadie."
+    },
+    "q2": {
+      "q": "¿Es gratis de verdad?",
+      "a": "Sí. Sin tarjeta, sin anuncios y sin límite de palabras guardadas. Creas la cuenta y empiezas a leer."
+    },
+    "q3": {
+      "q": "¿En qué idiomas funciona?",
+      "a": "En cualquiera que estés leyendo. La IA traduce a tu idioma desde inglés, francés, alemán, italiano, portugués, japonés, chino y más."
+    },
+    "q4": {
+      "q": "¿Se parece a Anki?",
+      "a": "El repaso usa el mismo algoritmo de repetición espaciada (SM-2), pero no montas mazos a mano: las flashcards salen solas de las palabras que guardas leyendo."
+    },
+    "q5": {
+      "q": "¿Cómo suena la pronunciación?",
+      "a": "La voz del propio navegador lee la palabra en voz alta, en su idioma. Sin configurar nada y sin coste."
+    }
+  },
+  "cta": {
+    "eyebrow": "Empieza hoy",
+    "title": "Tu próximo idioma está en el próximo libro que abras.",
+    "body": "Empieza con uno que ya tengas ganas de leer. De la primera palabra que guardes, te acordarás de dónde salió.",
+    "note": "Sin tarjeta · sin anuncios · sin límite de palabras",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "signIn": "Inicia sesión"
+  },
+  "footer": {
+    "tagline": "Para quien aprende leyendo, no repitiendo.",
+    "start": "Empezar"
+  }
+}

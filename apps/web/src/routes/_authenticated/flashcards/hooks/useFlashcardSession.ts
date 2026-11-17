@@ -27,7 +27,13 @@ function buildDuePool(cards: Word[], newLimit: number): Word[] {
   return [...due, ...fresh];
 }
 
-export function useFlashcardSession() {
+interface SessionOptions {
+  /** false mientras la página muestra la portada de la sesión: los atajos
+   *  (espacio, 1–4, Ctrl+Z) no deben tocar la primera tarjeta todavía. */
+  keyboard?: boolean;
+}
+
+export function useFlashcardSession({ keyboard = true }: SessionOptions = {}) {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const deckId = searchParams.get("deck");
@@ -311,6 +317,7 @@ export function useFlashcardSession() {
   }
 
   useEffect(() => {
+    if (!keyboard) return;
     function onKey(e: KeyboardEvent) {
       if (
         e.target instanceof HTMLInputElement ||
@@ -335,7 +342,7 @@ export function useFlashcardSession() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showAnswer, rate, undo]);
+  }, [keyboard, showAnswer, rate, undo]);
 
   return {
     deckId,

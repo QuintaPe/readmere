@@ -16,6 +16,7 @@ import { useReaderKeyboard, type ReaderPanel } from "./hooks/useReaderKeyboard";
 import { useReaderSwipe } from "./hooks/useReaderSwipe";
 import { Button } from "@/components/ui/button";
 import { Loader2, Locate, BookOpen } from "lucide-react";
+import { useTranslation } from "@/i18n";
 
 import { highlightPhrasesInDoc } from "./lib/epub-highlight";
 import { displayCfiAlignedTop } from "./lib/epub-navigation";
@@ -46,6 +47,8 @@ import { useIsPhone } from "@/hooks/use-mobile";
 
 export default function Reader() {
   const { bookId } = useParams();
+  // `t` ya es el tema del lector en este archivo: las traducciones van en `tr`.
+  const { t: tr } = useTranslation("reader");
   const { user } = useAuth();
   const isPhone = useIsPhone();
 
@@ -528,8 +531,8 @@ export default function Reader() {
     return (
       <div className="flex h-[calc(100dvh-var(--app-header-h,3.5rem))] items-center justify-center">
         <div className="text-center space-y-4">
-          <p className="text-lg text-muted-foreground">{error}</p>
-          <Button asChild><Link to="/lector" viewTransition>Volver a la biblioteca</Link></Button>
+          <p className="text-lg text-muted-foreground">{tr(error)}</p>
+          <Button asChild><Link to="/lector" viewTransition>{tr("back")}</Link></Button>
         </div>
       </div>
     );
@@ -686,7 +689,7 @@ export default function Reader() {
               })()}
               <div className="flex items-center gap-2 text-sm" style={{ color: t.text }}>
                 <Loader2 className="h-4 w-4 animate-spin" style={{ color: t.link }} />
-                Abriendo el libro…
+                {tr("opening")}
               </div>
             </div>
           )}
@@ -737,7 +740,7 @@ export default function Reader() {
           {audiobookState.hasFile && audioScrollSync && (
             <button
               onClick={handleFollowClick}
-              title={followScroll ? "Siguiendo la línea" : "Ir a la línea"}
+              title={followScroll ? tr("followingLine") : tr("followLine")}
               style={{
                 position: "fixed",
                 // En móvil el reproductor tiene tres filas (más alto) y llega
@@ -773,7 +776,10 @@ export default function Reader() {
             aiChapterTitles={aiChapterTitles}
             onResetMapping={resetMapping}
             onEnterAudioMode={() => setAudioOnlyMode(true)}
-            sleepTimerLabel={sleepTimerLabel(sleepTimer.timer)}
+            sleepTimerLabel={sleepTimerLabel(
+              sleepTimer.timer,
+              tr("audio.endOfChapterShort"),
+            )}
           />
         </div>
       </div>

@@ -36,9 +36,9 @@ export default function BookmarkPanel({
           {bookmarks.length === 0 ? (
             <div className="px-6 py-14 text-center text-sm leading-relaxed" style={{ color: `${t.text}99` }}>
               <BookmarkPlus className="mx-auto mb-3 h-6 w-6" style={{ color: AMBER }} />
-              Aún no tienes marcadores.
+              {tr("bookmark.empty")}
               <br />
-              Selecciona una frase y guárdala aquí.
+              {tr("bookmark.emptyHint")}
             </div>
           ) : (
             bookmarks.map((bm) => (
@@ -57,7 +57,7 @@ export default function BookmarkPanel({
                   {/* Chapter */}
                   <div className="mb-2 flex items-center gap-1" style={{ color: `${t.text}99` }}>
                     <span className="min-w-0 flex-1 truncate text-micro font-semibold uppercase tracking-[0.14em]">
-                      {bm.chapter || "Sin capítulo"}
+                      {bm.chapter || tr("bookmark.noChapter")}
                     </span>
                     <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
@@ -96,8 +96,8 @@ export default function BookmarkPanel({
                     onClick={() => onDelete(bm.id)}
                     className="-mr-2 grid h-9 w-9 place-items-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 touch:h-11 touch:w-11"
                     style={{ color: t.text }}
-                    title="Eliminar marcador"
-                    aria-label="Eliminar marcador"
+                    title={tr("bookmark.delete")}
+                    aria-label={tr("bookmark.delete")}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

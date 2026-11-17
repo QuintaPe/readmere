@@ -33,6 +33,8 @@ export default function SessionComplete({
   onReviewFailed,
 }: SessionCompleteProps) {
   const { t } = useTranslation("study");
+  // Llegar sin nada pendiente (sin haber repasado) no es terminar una sesión
+  const idle = sessionDone === 0 && !cramMode;
   // Sin una sola tarjeta y sin sesión hecha no hay nada que celebrar: guiar
   // al lector en vez de mostrar un "Todo al día" engañoso.
   if (!hasCards && sessionDone === 0) {
@@ -76,10 +78,18 @@ export default function SessionComplete({
         <span aria-hidden className="asterism">
         ⁂
         </span>
-        <p className="eyebrow mt-6">{t("summary.eyebrow")}</p>
+        {/* Sin sesión hecha no es un "fin de sesión": se explica qué pasa */}
+        <p className="eyebrow mt-6">
+          {idle ? t("summary.idleEyebrow") : t("summary.eyebrow")}
+        </p>
         <h1 className="mt-3 font-display text-4xl font-medium leading-tight md:text-5xl">
           {cramMode ? t("summary.freeDone") : t("summary.allDone")}
         </h1>
+        {idle && (
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            {t("summary.idleBody")}
+          </p>
+        )}
 
         {sessionDone > 0 && (
           <FigureRow className="mt-10 w-full text-left">
@@ -142,14 +152,14 @@ export default function SessionComplete({
           {hasCards && (
             <Button
               onClick={onRefetch}
-              variant={failedWords.length > 0 ? "outline" : "default"}
+              variant={failedWords.length > 0 || idle ? "outline" : "default"}
               className="gap-2"
             >
               <RotateCcw className="h-4 w-4" /> {t("summary.again")}
             </Button>
           )}
           {hasCards && (
-            <Button variant="secondary" onClick={onCram} className="gap-2">
+            <Button variant={idle ? "default" : "secondary"} onClick={onCram} className={idle ? "order-first gap-2" : "gap-2"}>
               <Sparkles className="h-4 w-4" /> {t("summary.free")}
             </Button>
           )}

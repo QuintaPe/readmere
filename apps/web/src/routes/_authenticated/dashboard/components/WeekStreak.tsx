@@ -11,7 +11,7 @@ interface WeekStreakProps {
 
 /**
  * La semana como una fila de círculos, como el calendario de una libreta:
- * vacío si no hubo actividad, a medio entintar si la hubo y con marca si se
+ * apenas un punto si no hubo actividad, a medio entintar si la hubo y con marca si se
  * cumplió la meta. Sustituye a las barras, que vacías parecían un hueco.
  */
 export default function WeekStreak({ sessions, goal, loading }: WeekStreakProps) {
@@ -42,12 +42,17 @@ export default function WeekStreak({ sessions, goal, loading }: WeekStreakProps)
                       ? "bg-highlight text-[oklch(0.2_0.02_60)]"
                       : d.total > 0
                         ? "bg-highlight/30"
-                        : "border-[1.5px] border-dashed border-foreground/25"
+                        : "bg-muted/60"
                 } ${d.isToday ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}
               >
                 {!loading && met && <Check className="h-4 w-4" strokeWidth={2.5} />}
                 {!loading && !met && d.total > 0 && (
                   <span className="text-micro font-semibold figures">{d.total}</span>
+                )}
+                {/* Día sin actividad: un punto de tinta, no un círculo
+                    punteado que parecía algo sin cargar */}
+                {!loading && d.total === 0 && (
+                  <span aria-hidden className="size-1 rounded-full bg-foreground/30" />
                 )}
               </span>
               <span

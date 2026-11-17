@@ -3,10 +3,11 @@
 // Hex de 6 dígitos porque se guardan tal cual en la base de datos; los
 // mazos existentes conservan el color que ya tenían.
 export const COLORS = [
-  { hex: "#3d5a99", name: "Azul tinta" },
-  { hex: "#4f7a55", name: "Musgo" },
-  { hex: "#8a3b3b", name: "Burdeos" },
-  { hex: "#a8792b", name: "Ocre" },
-  { hex: "#6e4a7a", name: "Ciruela" },
-  { hex: "#4a5a66", name: "Pizarra" },
+// `key` → study:newDeck.colors.<key>
+  { hex: "#3d5a99", key: "ink" },
+  { hex: "#4f7a55", key: "moss" },
+  { hex: "#8a3b3b", key: "burgundy" },
+  { hex: "#a8792b", key: "ochre" },
+  { hex: "#6e4a7a", key: "plum" },
+  { hex: "#4a5a66", key: "slate" },
 ] as const;

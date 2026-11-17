@@ -15,6 +15,7 @@ import dashboard from "./locales/es/dashboard.json";
 import library from "./locales/es/library.json";
 import reader from "./locales/es/reader.json";
 import study from "./locales/es/study.json";
+import landing from "./locales/es/landing.json";
 
 import { DEFAULT_LANGUAGE, type Namespace } from "./languages";
 
@@ -38,6 +39,7 @@ export const DEFAULT_BUNDLE = {
   library,
   reader,
   study,
+  landing,
 } as const;
 
 /** Resources iniciales en memoria: solo el idioma por defecto, ya cargado. */
