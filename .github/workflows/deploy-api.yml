@@ -20,10 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      # El script `readmere-backend` vive en el VPS. Tras migrar al monorepo
-      # debe hacer pull de este repo y construir desde apps/api, p. ej.:
-      #   git pull && npm ci -w @readmere/api --include-workspace-root \
-      #     && npm run build -w @readmere/api && pm2 restart readmere-api
+      # La clave de despliegue tiene un forced command en el VPS
+      # (~/bin/deploy.sh) que recibe el nombre del proyecto como comando.
+      # ~/bin/deploy.d/readmere-backend.conf (WORKSPACE=apps/api) hace que
+      # solo instale y construya la API y que PM2 la ejecute desde apps/api,
+      # donde está su .env.
       - name: Deploy to VPS
         uses: appleboy/ssh-action@v1.0.3
         with:
