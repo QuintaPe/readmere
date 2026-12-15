@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.epub binary
+package-lock.json linguist-generated=true -diff
+apps/api/drizzle/meta/*.json linguist-generated=true
