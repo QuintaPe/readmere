@@ -1,0 +1,33 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - 'packages/**'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-api.yml'
+  workflow_dispatch:
+
+# Nunca dos despliegues a la vez; el que llega después espera.
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      # El script `readmere-backend` vive en el VPS. Tras migrar al monorepo
+      # debe hacer pull de este repo y construir desde apps/api, p. ej.:
+      #   git pull && npm ci -w @readmere/api --include-workspace-root \
+      #     && npm run build -w @readmere/api && pm2 restart readmere-api
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: readmere-backend
