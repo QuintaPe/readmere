@@ -1,19 +1,18 @@
 {
-  "name": "readmere-backend",
+  "name": "@readmere/api",
   "version": "1.0.0",
+  "private": true,
   "description": "Readmere — API (Express + Drizzle + libsql)",
-  "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "commonjs",
   "dependencies": {
     "@libsql/client": "^0.17.4",
