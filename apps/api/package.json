@@ -21,7 +21,7 @@
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
     "express": "^5.2.1",
-    "express-rate-limit": "^7.5.1",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.2.0",
     "jsonwebtoken": "^9.0.3",
     "passport": "^0.7.0",
