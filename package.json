@@ -23,7 +23,7 @@
     "db:generate": "npm run db:generate -w @readmere/api"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^10.1.0"
   },
   "overrides": {
     "@xmldom/xmldom": "^0.9.10"
