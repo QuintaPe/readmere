@@ -1,0 +1,33 @@
+{
+  "notFoundTitle": "Page not found",
+  "notFoundBody": "The page you're looking for doesn't exist.",
+  "generic": "Something went wrong",
+  "genericBody": "An unexpected error occurred. Please try again.",
+  "deleteFailed": "Could not delete",
+  "createFailed": "Could not create",
+  "saveFailed": "Could not save",
+  "aiFailed": "AI request failed",
+  "updateFailed": "Could not update",
+  "importFailed": "Could not import",
+  "csvNoTerm": "The CSV must have a “term” column",
+  "csvEmpty": "The CSV has no valid rows",
+  "uploadFailed": "Upload failed",
+  "addBookFailed": "Could not add the book",
+  "boundary": {
+    "eyebrow": "Unexpected error",
+    "title": "Something went wrong",
+    "body": "We lost the thread of this page. Try again or go back home; your reading progress is safe."
+  },
+  "notFoundEyebrow": "Torn-out page",
+  "ai": {
+    "notConfigured": "AI is not set up. Add your API key in Settings.",
+    "rateLimited": "Too many requests; try again later.",
+    "invalidKey": "Invalid API key. Check your Settings.",
+    "timeout": "Gemini is not responding (timed out). Try again.",
+    "noResponse": "The AI is not responding.",
+    "status": "AI error ({{status}})"
+  },
+  "bookmarkSave": "Could not save the bookmark",
+  "bookmarkDelete": "Could not delete the bookmark",
+  "enrichFailed": "AI completion failed"
+}

@@ -1,0 +1,144 @@
+{
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "withName": "{{greeting}}, {{name}}"
+  },
+  "streak_one": "day in a row",
+  "streak_other": "days in a row",
+  "reading": {
+    "continue": "Keep reading",
+    "library": "Your library",
+    "continueBtn": "Continue",
+    "startBtn": "Start reading",
+    "emptyTitle": "You haven't opened a book yet",
+    "emptyBody": "Upload an EPUB and tap the words you don't know: that's where your reviews come from.",
+    "goLibrary": "Go to the library"
+  },
+  "today": {
+    "title": "Today",
+    "allClear": "All caught up",
+    "due_one": "card to review",
+    "due_other": "cards to review",
+    "upToDate": "Nothing due: you're all caught up.",
+    "startReview": "Start reviewing",
+    "freeReview": "Free review",
+    "goal": "Daily goal",
+    "goalDone": "Today's goal reached.",
+    "goalLeft_one": "1 action left to reach it.",
+    "goalLeft_other": "{{count}} actions left to reach it."
+  },
+  "figures": {
+    "vocabulary": "Vocabulary",
+    "vocabularyHint": "saved words",
+    "streak": "Streak",
+    "recordHint_one": "best: {{count}} day",
+    "recordHint_other": "best: {{count}} days",
+    "day_one": "day",
+    "day_other": "days",
+    "doneToday": "Done today",
+    "doneTodayHint": "reviews and words"
+  },
+  "week": {
+    "title": "This week",
+    "seeStats": "See statistics",
+    "aria": "Activity over the last 7 days",
+    "today": "Today",
+    "none": "no activity",
+    "actions_one": "{{count}} action",
+    "actions_other": "{{count}} actions",
+    "goalMet": "goal reached",
+    "summaryNone": "No activity this week: open a book or review a few cards.",
+    "summaryAll": "Active all 7 days. That's how you learn.",
+    "summary": "Active {{count}} of 7 days."
+  },
+  "shelf": {
+    "title": "Also on your nightstand",
+    "seeAll": "See all"
+  },
+  "wotd": {
+    "eyebrow": "Word of the day",
+    "listen": "Listen to how {{term}} sounds",
+    "listenShort": "Listen",
+    "seeCard": "See the card"
+  },
+  "guide": {
+    "eyebrow": "Getting started",
+    "title": "Learn with the book you already wanted to read",
+    "progress": "{{done}} of {{total}}",
+    "progressLabel": "Getting-started steps completed",
+    "hide": "Hide the getting-started guide",
+    "hideShort": "Hide",
+    "done": " (done)",
+    "steps": {
+      "lang": "Choose the language you're learning",
+      "ai": "Turn on instant translation",
+      "book": "Open a book",
+      "word": "Tap your first word"
+    },
+    "langGroup": "Language you're learning",
+    "langError": "Couldn't save the language. Please try again.",
+    "aiBody": "When you tap a word, an AI translates it in context. It needs a free Groq or Gemini key: paste it once in Settings and it stays only in your browser.",
+    "aiCta": "Set it up in Settings",
+    "demo": "Try Alice in Wonderland",
+    "preparing": "Preparing…",
+    "demoError": "Couldn't prepare the sample book.",
+    "upload": "Upload my EPUB",
+    "wordBody": "Open <title>{{title}}</title> and select a word you don't know: you'll see its translation and can save it. That's your first flashcard.",
+    "openBook": "Open the book"
+  },
+  "stats": {
+    "eyebrow": "Last 30 days",
+    "title": "Statistics",
+    "figures": {
+      "reviews": "Reviews",
+      "added": "Words added",
+      "reading": "Reading",
+      "activeDays": "Active days"
+    },
+    "minutes": "min",
+    "chapters": {
+      "activity": "Activity",
+      "memory": "Memory",
+      "reading": "Reading"
+    },
+    "daily": "Daily activity",
+    "forecast": "Upcoming reviews",
+    "forecastNote_one": "{{count}} card due today · next 14 days",
+    "forecastNote_other": "{{count}} cards due today · next 14 days",
+    "today": "Today",
+    "cards_one": "{{day}}: {{count}} card",
+    "cards_other": "{{day}}: {{count}} cards",
+    "consistency": "Consistency",
+    "consistencyNote": "Last 26 weeks",
+    "activity_one": "{{day}}: {{count}} activity",
+    "activity_other": "{{day}}: {{count}} activities",
+    "less": "Less",
+    "more": "More",
+    "retention": "Retention",
+    "retentionGood": "Good balance: you remember most of what was scheduled.",
+    "retentionOk": "Acceptable. If it drops further, go over the words marked as hard.",
+    "retentionLow": "Low: too many forgotten. Lower new cards per day or review the hard ones.",
+    "vocabStatus": "Vocabulary status",
+    "readingProgress": "Reading progress",
+    "lastDays_one": "Last day",
+    "lastDays_other": "Last {{count}} days",
+    "period": "Period",
+    "periodOption": "{{count}} d",
+    "periodOptionLabel": "Last {{count}} days",
+    "empty": {
+      "title": "Nothing to count yet",
+      "body": "Statistics fill themselves in as you read and review. Open a book and tap your first word.",
+      "cta": "Go to the library"
+    },
+    "reviewsSeries": "Reviews",
+    "addedSeries": "Words added",
+    "seriesTooltip": "{{day}}: {{count}}",
+    "hardest": "Hardest words",
+    "hardestNote": "The ones you've missed most",
+    "hardestEmpty": "No word is giving you trouble yet.",
+    "lapses_one": "{{count}} lapse",
+    "lapses_other": "{{count}} lapses"
+  }
+}

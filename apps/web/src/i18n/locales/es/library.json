@@ -1,0 +1,75 @@
+{
+  "title": "Biblioteca",
+  "count_one": "{{count}} libro",
+  "count_other": "{{count}} libros",
+  "shelfEyebrow": "Tu estantería",
+  "subtitle": "Toca cualquier palabra para traducirla mientras lees.",
+  "subtitleEmpty": "Sube tus EPUB y léelos con traducción al instante.",
+  "upload": "Subir EPUB",
+  "uploading": "Subiendo...",
+  "readingNow": "Leyendo ahora",
+  "continueReading": "Continuar leyendo",
+  "searchPlaceholder": "Título o autor…",
+  "searchLabel": "Buscar libros por título o autor",
+  "sort": {
+    "recent": "Más recientes",
+    "alpha": "Alfabético",
+    "progress": "Por progreso",
+    "year": "Por año"
+  },
+  "genreFilter": "Filtrar por género",
+  "allGenres": "Todos",
+  "shelf": "Estantería",
+  "noMatches": "No hay libros que coincidan con tu búsqueda.",
+  "card": {
+    "continue": "Continuar",
+    "read": "Leer",
+    "details": "Detalles de {{title}}",
+    "progress": "Progreso de {{title}}",
+    "finished": "Leído",
+    "notStarted": "Sin empezar"
+  },
+  "deleted": "Libro eliminado",
+  "added": "Libro añadido",
+  "onlyEpub": "Solo se admiten archivos EPUB",
+  "tooBig": "El archivo supera el máximo de 50 MB",
+  "empty": {
+    "title": "Así funciona Readmere",
+    "uploadFirst": "Subir mi primer libro",
+    "preparing": "Preparando…",
+    "tryDemo": "Probar con Alicia en el País de las Maravillas",
+    "step1": "Sube un EPUB (o abre el libro de ejemplo).",
+    "step2": "Toca cualquier palabra mientras lees para traducirla y guardarla.",
+    "step3": "Repásala con flashcards justo cuando la ibas a olvidar.",
+    "aiNote": "Las traducciones al tocar una palabra usan una clave de IA gratuita (Groq o Gemini). <link>Configúrala en Ajustes</link> en un minuto."
+  },
+  "detail": {
+    "finished": "Terminado",
+    "unknownAuthor": "Autor desconocido",
+    "edit": "Editar",
+    "editAria": "Editar datos del libro",
+    "fields": {
+      "title": "Título",
+      "author": "Autor",
+      "genre": "Género",
+      "publishedYear": "Año de publicación",
+      "coverPath": "URL de portada",
+      "synopsis": "Sinopsis"
+    },
+    "progress": "Progreso",
+    "progressLabel": "Progreso de lectura",
+    "saved": "Guardado",
+    "continue": "Continuar leyendo",
+    "readNow": "Leer ahora",
+    "delete": "Eliminar libro"
+  },
+  "cover": {
+    "title": "Elige una portada",
+    "none": "No se encontraron portadas para este libro. Se usará una cubierta con su título.",
+    "found": "Portadas encontradas",
+    "noCover": "Sin portada",
+    "use": "Usar esta portada",
+    "continue": "Continuar",
+    "item": "Portada {{n}}"
+  }
+}
