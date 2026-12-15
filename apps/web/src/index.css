@@ -1,0 +1,535 @@
+@import "tailwindcss" source(none);
+@source "..";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Puntero grueso (iPad, móvil, cualquier pantalla táctil). Permite engordar
+   zonas pulsables SOLO en táctil con `touch:` sin tocar el layout de ratón. */
+@custom-variant touch (@media (pointer: coarse));
+
+/* Zona pulsable mínima cómoda (~44px) para controles icónicos en táctil. */
+/* Fila desplazable en horizontal (chips en móvil) sin barra visible. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@utility tap-target {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-highlight: var(--highlight);
+  --color-status-new: var(--status-new);
+  --color-status-learning: var(--status-learning);
+  --color-status-known: var(--status-known);
+  --color-status-ignored: var(--status-ignored);
+  --color-rating-again: var(--rating-again);
+  --color-rating-hard: var(--rating-hard);
+  --color-rating-good: var(--rating-good);
+  --color-rating-easy: var(--rating-easy);
+  /* Interfaz · títulos · texto largo (definiciones, ejemplos, lector) */
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-reading: "Literata Variable", "Literata", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --shadow-sheet: var(--sheet-shadow);
+
+  /* Escala tipográfica: por debajo de 20 px solo hay 6 pasos.
+     micro 11 · xs 12 · sm 14 · reading 15 · base 16 · lg 18.
+     11 px es el mínimo legible: nada más pequeño en la interfaz. */
+  /* Movimiento: una curva y tres duraciones para toda la app.
+     · fast (150 ms): color, opacidad, hovers, pulsaciones.
+     · base (250 ms): algo que aparece o se desplaza (popups, diálogos,
+       paneles, fundido de página).
+     · slow (400 ms): entradas de contenido, fichas, barras de progreso,
+       hojas laterales y la portada que viaja al lector.
+     Los transition-* de Tailwind sin duración explícita usan fast + paper. */
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-animation-duration: 250ms;
+  --default-animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-reading: 0.9375rem;
+  --text-reading--line-height: 1.6;
+}
+
+/* ── Contenedores de página ─────────────────────────────────────────
+   Un único margen lateral y ritmo vertical para todas las pantallas, y
+   tres anchos según lo que se muestra:
+   wide (72rem)   · paneles con rejillas y listas (Inicio, Biblioteca…)
+   medium (56rem) · una sola columna con tabla o lista (detalle de mazo)
+   narrow (42rem) · formularios y lectura enfocada (Ajustes, Flashcards) */
+@utility page {
+  margin-inline: auto;
+  width: 100%;
+  padding-inline: 1rem;
+  padding-block: 1.5rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+    padding-block: 2.5rem;
+  }
+}
+@utility page-wide { max-width: 72rem; }
+@utility page-medium { max-width: 56rem; }
+@utility page-narrow { max-width: 42rem; }
+
+/* Título compuesto en Fraunces con sus ejes "de imprenta": cuerpo óptico
+   grande, trazo blando y las formas alternativas (WONK). Un único sitio
+   para la voz tipográfica de la marca. */
+@utility font-display {
+  font-family: var(--font-serif);
+  font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 1;
+}
+
+/* Cifras de tabla: alineadas y de altura de mayúscula, para estadísticas. */
+@utility figures {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   Theming · tokens semánticos.
+   `:root`  → tema CLARO (por defecto sin la clase .dark).
+   `.dark`  → tema OSCURO (la clase la togglea lib/theme.ts en <html>).
+   Ambos temas comparten el tono de marca (--primary, 265) como azul de
+   tinta; cambian papel, texto y bordes.
+
+   La sombra de las hojas y el resplandor se exponen como variables
+   (--sheet-shadow) para que futuros temas solo tengan que
+   redefinir tokens, nunca reglas CSS.
+   ───────────────────────────────────────────────────────────────── */
+
+/* ── Tema claro (default) · papel marfil, tinta cálida, azul de tinta ── */
+:root {
+  --radius: 0.5rem;
+  /* Movimiento (ver la escala en @theme) */
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-slow: 400ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Papel: marfil cálido; las hojas (tarjetas) un punto más claras */
+  --background:            oklch(0.972 0.012 85);
+  --foreground:            oklch(0.22 0.014 60);
+
+  --card:                  oklch(0.988 0.008 85);
+  --card-foreground:       oklch(0.22 0.014 60);
+
+  --popover:               oklch(0.992 0.006 85);
+  --popover-foreground:    oklch(0.22 0.014 60);
+
+  /* Azul de tinta — el índigo de marca (tono 265), más profundo y sobrio */
+  --primary:               oklch(0.42 0.14 265);
+  --primary-foreground:    oklch(0.985 0.008 85);
+
+  --secondary:             oklch(0.94 0.014 85);
+  --secondary-foreground:  oklch(0.30 0.014 60);
+
+  --muted:                 oklch(0.945 0.012 85);
+  --muted-foreground:      oklch(0.47 0.016 60);
+
+  --accent:                oklch(0.93 0.016 85);
+  --accent-foreground:     oklch(0.26 0.014 60);
+
+  --destructive:           oklch(0.52 0.19 28);
+  --destructive-foreground: oklch(0.985 0.008 85);
+
+  --success:               oklch(0.50 0.11 150);
+  --warning:               oklch(0.53 0.12 65);
+  /* Significado de los dos colores de marca (no usarlos como adorno):
+     · azul de tinta (--primary): lo que se puede pulsar o es "ahora"
+       (botones, enlaces, selección, activo, hoy, progreso, foco) y la
+       traducción de una palabra (la tinta del lector).
+     · ocre (--highlight): lo que hace el lector: racha, meta cumplida,
+       marcadores, la palabra subrayada en su frase.
+     Lo decorativo (iconos de estados vacíos, numerales) va en neutro. */
+  /* Ocre de subrayador: racha, marcadores, lo que el lector señala */
+  --highlight:             oklch(0.63 0.13 72);
+
+  /* Estado de una palabra y valoración de un repaso */
+  --status-new:            oklch(0.52 0.10 240);
+  --status-learning:       oklch(0.62 0.13 70);
+  --status-known:          oklch(0.50 0.11 150);
+  --status-ignored:        oklch(0.62 0.01 60);
+  --rating-again:          oklch(0.52 0.19 28);
+  --rating-hard:           oklch(0.56 0.14 50);
+  --rating-good:           oklch(0.42 0.14 265);
+  --rating-easy:           oklch(0.48 0.10 190);
+
+  --border:                oklch(0.86 0.016 80);
+  --input:                 oklch(0.84 0.016 80);
+  --ring:                  oklch(0.42 0.14 265 / 45%);
+
+  --sidebar:               oklch(0.955 0.014 85);
+  --sidebar-foreground:    oklch(0.32 0.014 60);
+  --sidebar-primary:       oklch(0.42 0.14 265);
+  --sidebar-primary-foreground: oklch(0.985 0.008 85);
+  --sidebar-accent:        oklch(0.92 0.016 85);
+  --sidebar-accent-foreground: oklch(0.24 0.014 60);
+  --sidebar-border:        oklch(0.87 0.016 80);
+  --sidebar-ring:          oklch(0.42 0.14 265);
+
+  /* Sombra de una hoja apoyada sobre la mesa: corta y cálida */
+  --sheet-shadow:          0 1px 0 oklch(0.22 0.014 60 / 0.04), 0 8px 24px -16px oklch(0.22 0.014 60 / 0.22);
+  /* Grano de papel: ruido cálido muy tenue sobre fondo y hojas */
+  --grain:                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.18 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Tema oscuro · lectura nocturna: negro cálido, papel apagado ── */
+.dark {
+  --background:            oklch(0.155 0.006 70);
+  --foreground:            oklch(0.93 0.012 85);
+
+  --card:                  oklch(0.22 0.008 70);
+  --card-foreground:       oklch(0.93 0.012 85);
+
+  --popover:               oklch(0.24 0.009 70);
+  --popover-foreground:    oklch(0.93 0.012 85);
+
+  --primary:               oklch(0.74 0.11 265);
+  --primary-foreground:    oklch(0.17 0.02 265);
+
+  --secondary:             oklch(0.26 0.008 70);
+  --secondary-foreground:  oklch(0.87 0.012 85);
+
+  --muted:                 oklch(0.24 0.008 70);
+  --muted-foreground:      oklch(0.67 0.012 80);
+
+  --accent:                oklch(0.275 0.009 70);
+  --accent-foreground:     oklch(0.93 0.012 85);
+
+  --destructive:           oklch(0.67 0.17 28);
+  --destructive-foreground: oklch(0.17 0.02 28);
+
+  --success:               oklch(0.72 0.12 150);
+  --warning:               oklch(0.78 0.12 78);
+  --highlight:             oklch(0.78 0.12 78);
+
+  --status-new:            oklch(0.72 0.09 240);
+  --status-learning:       oklch(0.78 0.12 78);
+  --status-known:          oklch(0.72 0.12 150);
+  --status-ignored:        oklch(0.55 0.01 70);
+  --rating-again:          oklch(0.70 0.16 28);
+  --rating-hard:           oklch(0.74 0.12 55);
+  --rating-good:           oklch(0.74 0.11 265);
+  --rating-easy:           oklch(0.74 0.09 190);
+
+  --border:                oklch(0.345 0.009 70);
+  --input:                 oklch(0.36 0.009 70);
+  --ring:                  oklch(0.74 0.11 265 / 55%);
+
+  --sidebar:               oklch(0.13 0.006 70);
+  --sidebar-foreground:    oklch(0.80 0.012 85);
+  --sidebar-primary:       oklch(0.74 0.11 265);
+  --sidebar-primary-foreground: oklch(0.17 0.02 265);
+  --sidebar-accent:        oklch(0.215 0.008 70);
+  --sidebar-accent-foreground: oklch(0.93 0.012 85);
+  --sidebar-border:        oklch(0.29 0.008 70);
+  --sidebar-ring:          oklch(0.74 0.11 265);
+
+  --sheet-shadow:          0 1px 0 oklch(0 0 0 / 0.25), 0 10px 28px -18px oklch(0 0 0 / 0.7);
+  --grain:                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.85 0 0 0 0 0.75 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html, body { background-color: var(--color-background); color: var(--color-foreground); }
+  /* Grano de papel. Va en el fondo (no en una capa encima) para que no
+     cueste nada al hacer scroll en el móvil. Sin luces ni resplandores. */
+  body {
+    background-image: var(--grain);
+    background-repeat: repeat;
+    background-size: 180px 180px;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,h4 { letter-spacing: -0.02em; font-weight: 600; }
+
+  /* ── Táctil ──
+     Sin el flash gris de iOS/Android al tocar cualquier control. */
+  html { -webkit-tap-highlight-color: transparent; }
+
+  /* Iconos con trazo algo más fino (1,75), más acorde con la tipografía
+     editorial. Solo los que llevan el grosor por defecto (2): los que
+     fijan otro a propósito (marcas ✓ a 2,5…) no cambian. */
+  svg.lucide[stroke-width="2"] { stroke-width: 1.75; }
+
+  /* Seleccionar texto = pasar el subrayador ocre */
+  ::selection {
+    background: color-mix(in oklch, var(--highlight) 38%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Barras de scroll finas, del color del filete */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  /* `manipulation` desactiva el zoom por doble toque sobre controles (causa
+     de zooms accidentales al pulsar rápido play/pausa o +10s) sin bloquear
+     el scroll ni el pellizco. */
+  button, a, [role="button"], input, select, textarea, label {
+    touch-action: manipulation;
+  }
+  /* iOS hace zoom automático al enfocar inputs con fuente < 16px. Subirla
+     solo en táctil evita ese salto de zoom al buscar o escribir notas. */
+  @media (pointer: coarse) {
+    input, select, textarea { font-size: max(16px, 1em); }
+  }
+}
+
+/* Una hoja: plana, filete fino y una sombra corta. Sin degradados. */
+.card-elevated {
+  background: var(--grain), var(--color-card);
+  background-size: 180px 180px, auto;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--sheet-shadow);
+}
+
+/* Texto largo (definiciones, ejemplos): la serif de lectura */
+.prose-reading {
+  font-family: var(--font-reading);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* ── Landing · editorial layer over the app's indigo theme ────────
+   Keeps the platform's blue tokens; adds typographic / textural detail
+   that hand-made marketing pages have and AI templates skip. */
+
+/* Faint paper grain — texture AI mockups never bother with */
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Etiqueta en versalitas para índices y cifras. En la capa components
+   para que las utilidades (text-*, tracking-*) puedan ajustarla. */
+@layer components {
+  .eyebrow {
+    font-size: var(--text-micro);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+}
+
+/* Book-style drop cap — opens body copy like a printed page */
+.dropcap::first-letter {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  float: left;
+  font-size: 3.05em;
+  line-height: 0.8;
+  margin: 0.06em 0.09em 0 0;
+  color: var(--color-primary);
+}
+
+/* Typographic asterism — the section ornament books use, AI never does */
+.asterism {
+  color: var(--color-muted-foreground);
+  letter-spacing: 0.5em;
+  font-size: 19px;
+  line-height: 1;
+}
+
+/* ── Movimiento ───────────────────────────────────────────────────
+   Todo usa --motion-ease y una de las tres duraciones. Solo hay una
+   animación de entrada ("rise"); la cascada y el hero la reutilizan. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise var(--motion-slow) var(--motion-ease) both; }
+
+/* Flashcards: la ficha nueva se "reparte" (entra desde la derecha) y al
+   revelar la respuesta gira sobre su eje, como una ficha de papel. Son dos
+   animaciones con nombre distinto a propósito: al cambiar el estado cambia
+   el nombre y el navegador relanza la animación sin remontar la ficha (lo
+   que borraría lo escrito en el modo "escribir"). */
+@keyframes card-deal {
+  from { opacity: 0; transform: translateX(32px) rotate(1.5deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes card-flip {
+  0%   { transform: perspective(1400px) rotateY(0deg); }
+  45%  { transform: perspective(1400px) rotateY(-14deg) scale(0.985); }
+  100% { transform: perspective(1400px) rotateY(0deg); }
+}
+.card-deal { animation: card-deal var(--motion-slow) var(--motion-ease) both; }
+.card-flip { animation: card-flip var(--motion-slow) var(--motion-ease) both; }
+
+/* Cascada para listas (estantería, vocabulario, mazos) y para el hero:
+   cada elemento sube 40 ms después del anterior, con tope en el 12º para
+   que una lista larga no tarde en aparecer. */
+.stagger > *, .hero-stagger > * { animation: rise var(--motion-slow) var(--motion-ease) both; }
+.stagger > *:nth-child(2),  .hero-stagger > *:nth-child(2)  { animation-delay: 40ms; }
+.stagger > *:nth-child(3),  .hero-stagger > *:nth-child(3)  { animation-delay: 80ms; }
+.stagger > *:nth-child(4),  .hero-stagger > *:nth-child(4)  { animation-delay: 120ms; }
+.stagger > *:nth-child(5),  .hero-stagger > *:nth-child(5)  { animation-delay: 160ms; }
+.stagger > *:nth-child(6)  { animation-delay: 200ms; }
+.stagger > *:nth-child(7)  { animation-delay: 240ms; }
+.stagger > *:nth-child(8)  { animation-delay: 280ms; }
+.stagger > *:nth-child(9)  { animation-delay: 320ms; }
+.stagger > *:nth-child(10) { animation-delay: 360ms; }
+.stagger > *:nth-child(11) { animation-delay: 400ms; }
+.stagger > *:nth-child(n+12) { animation-delay: 440ms; }
+
+/* Landing: el cursor de demostración que toca la palabra. Es un bucle
+   decorativo, así que su periodo no sigue la escala de duraciones. */
+@keyframes cursor-tap {
+  0%, 42%, 100% { transform: scale(1); }
+  50%           { transform: scale(0.78); }
+  62%           { transform: scale(1); }
+}
+.cursor-tap { animation: cursor-tap 2.8s ease-in-out infinite; transform-origin: 22% 22%; }
+
+/* Popup de traducción del lector: sube desde el borde al que se ancla.
+   Solo translateY; el centrado horizontal es la propiedad `translate` de
+   Tailwind (-translate-x-1/2), distinta, así que no se pisan. */
+@keyframes popup-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.popup-rise { animation: popup-rise var(--motion-base) var(--motion-ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .stagger > *, .card-deal, .card-flip, .hero-stagger > *, .cursor-tap, .popup-rise { animation: none; }
+}
+
+/* ── Interfaz sobre el libro (reproductor, modo audiolibro) ──────
+   Sigue el tema del LECTOR, no el de la app (se puede leer en sepia con
+   la app en oscuro). readerVars() fija las cuatro tintas base; aquí se
+   derivan las demás para que los componentes solo usen clases. */
+@layer components {
+  .reader-ui {
+    color: var(--r-ink);
+    --r-ink-soft:    color-mix(in srgb, var(--r-ink) 70%, transparent);
+    --r-ink-dim:     color-mix(in srgb, var(--r-ink) 60%, transparent);
+    --r-ink-faint:   color-mix(in srgb, var(--r-ink) 50%, transparent);
+    --r-ink-ghost:   color-mix(in srgb, var(--r-ink) 22%, transparent);
+    --r-line:        color-mix(in srgb, var(--r-ink) 12%, transparent);
+    --r-wash:        color-mix(in srgb, var(--r-ink) 4%, transparent);
+    --r-accent-soft: color-mix(in srgb, var(--r-accent) 12%, transparent);
+    --r-accent-line: color-mix(in srgb, var(--r-accent) 22%, transparent);
+    /* Rojo mezclado con la tinta: se oscurece sobre papel claro y se aclara
+       en oscuro, así se lee en los tres temas. */
+    --r-danger:      color-mix(in oklab, oklch(0.6 0.2 25) 72%, var(--r-ink));
+  }
+}
+@utility reader-float {
+  background: color-mix(in srgb, var(--r-paper) 95%, transparent);
+  border: 1px solid var(--r-line);
+  backdrop-filter: blur(24px);
+  /* Sombra neutra: teñida con la tinta salía un halo claro en oscuro. */
+  box-shadow: 0 16px 40px -18px rgb(0 0 0 / 0.45);
+}
+
+/* ── Admin: tablas ────────────────────────────────────────────────
+   Las cinco tablas del panel comparten marcado; aquí reciben el mismo
+   tratamiento editorial que el resto de la app: cabeceras en versalitas,
+   filas separadas por filete, resalte al pasar y cifras alineadas. */
+.admin-main table { border-collapse: collapse; }
+.admin-main thead th {
+  padding: 0 0.75rem 0.6rem 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+.admin-main thead tr { border-bottom: 1px solid color-mix(in oklch, var(--color-foreground) 75%, transparent); }
+.admin-main tbody tr {
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--motion-fast);
+}
+.admin-main tbody tr:hover { background: var(--color-accent); }
+.admin-main tbody td { font-variant-numeric: tabular-nums; }
+
+/* ── View transitions ─────────────────────────────────────────────
+   Solo el área de contenido (`<main class="app-main">`) se nombra
+   "page", así el sidebar y la cabecera —capturados en `root`, sin
+   cambios— se quedan quietos mientras la página entra y sale. */
+main.app-main { view-transition-name: page; }
+
+/* Easing común (springy) para TODOS los grupos, incluida la portada
+   que viaja de la Biblioteca al Lector. */
+::view-transition-group(*) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--motion-ease);
+}
+
+/* Fade simple: la página saliente se desvanece y la entrante aparece.
+   Sin desplazamientos ni escalado. */
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+::view-transition-old(page) {
+  animation: vt-fade-out var(--motion-fast) ease-out both;
+}
+::view-transition-new(page) {
+  animation: vt-fade-in var(--motion-base) var(--motion-ease) both;
+}
+
+/* La portada del libro (name `book-cover-<id>`) usa el default de grupo:
+   morphea posición/tamaño de la miniatura al lector y cross-fadea la
+   imagen — ese es el "view transition guapo". */
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(page),
+  ::view-transition-new(page),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}

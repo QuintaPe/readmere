@@ -1,0 +1,33 @@
+{
+  "notFoundTitle": "Página no encontrada",
+  "notFoundBody": "La página que buscas no existe.",
+  "generic": "Algo ha ido mal",
+  "genericBody": "Ha ocurrido un error inesperado. Inténtalo de nuevo.",
+  "deleteFailed": "Error al eliminar",
+  "createFailed": "Error al crear",
+  "saveFailed": "Error al guardar",
+  "aiFailed": "Error con la IA",
+  "updateFailed": "Error al actualizar",
+  "importFailed": "Error al importar",
+  "csvNoTerm": "El CSV debe tener una columna «term»",
+  "csvEmpty": "El CSV no tiene filas válidas",
+  "uploadFailed": "Error al subir",
+  "addBookFailed": "Error al añadir el libro",
+  "boundary": {
+    "eyebrow": "Error inesperado",
+    "title": "Algo salió mal",
+    "body": "Hemos perdido el hilo de la página. Vuelve a intentarlo o regresa al inicio; tu progreso de lectura está a salvo."
+  },
+  "notFoundEyebrow": "Página arrancada",
+  "ai": {
+    "notConfigured": "IA no configurada. Añade tu clave API en Ajustes.",
+    "rateLimited": "Demasiadas solicitudes; inténtalo más tarde.",
+    "invalidKey": "Clave API inválida. Revisa los Ajustes.",
+    "timeout": "Gemini no responde (tiempo agotado). Inténtalo de nuevo.",
+    "noResponse": "La IA no responde.",
+    "status": "Error de la IA ({{status}})"
+  },
+  "bookmarkSave": "Error al guardar el marcador",
+  "bookmarkDelete": "Error al eliminar el marcador",
+  "enrichFailed": "Error al completar con IA"
+}

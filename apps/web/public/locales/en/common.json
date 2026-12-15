@@ -1,0 +1,79 @@
+{
+  "appName": "Readmere",
+  "tagline": "Learn languages",
+  "actions": {
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "create": "Create",
+    "close": "Close",
+    "confirm": "Confirm",
+    "back": "Back",
+    "continue": "Continue",
+    "retry": "Retry",
+    "search": "Search",
+    "goHome": "Home",
+    "undo": "Undo"
+  },
+  "states": {
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "empty": "Nothing here yet"
+  },
+  "noAuthor": "No author",
+  "globalSearch": {
+    "placeholder": "Search words, books, decks…",
+    "short": "Search words, books…",
+    "title": "Global search",
+    "noResults": "No results for “{{q}}”",
+    "groups": {
+      "words": "Words",
+      "books": "Books",
+      "decks": "Decks"
+    }
+  },
+  "chartEmpty": "No activity yet",
+  "impersonation": {
+    "banner": "You are impersonating a user as an administrator",
+    "exit": "Back to admin"
+  },
+  "update": {
+    "title": "A new version of Readmere is available",
+    "body": "Reload whenever suits you; you won't lose your progress.",
+    "reload": "Reload"
+  },
+  "connection": {
+    "offline": "Offline",
+    "offlineHint": "You can keep reading and reviewing: reviews are saved and synced when you're back online.",
+    "pending_one": "{{count}} review to sync",
+    "pending_other": "{{count}} reviews to sync",
+    "retry": "Retry now"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "open": "Keyboard shortcuts (?)",
+    "groups": {
+      "general": "General",
+      "reader": "Reader",
+      "study": "Flashcards"
+    },
+    "search": "Search everything",
+    "help": "Show these shortcuts",
+    "chapter": "Previous / next chapter",
+    "fullscreen": "Full screen",
+    "findInBook": "Search the book",
+    "bookmarks": "Bookmarks",
+    "exit": "Exit full screen",
+    "start": "Start the session",
+    "reveal": "Reveal the answer",
+    "rate": "Rate: again · hard · good · easy",
+    "undo": "Undo the last rating",
+    "keys": {
+      "space": "Space",
+      "enter": "Enter"
+    }
+  }
+}
